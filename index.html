@@ -3,33 +3,28 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>PulseCord v1.0 (Beta)</title>
+<title>PulseCord v1.0</title>
 <style>
 :root{
-  --bg-app:#09080c; --bg-surface:#111017; --bg-elevated:#181622; --bg-card:#14121d;
-  --bg-input:#1d1a29; --bg-hover:#211e30; --text-primary:#f6f5fb; --text-secondary:#a29db8;
-  --text-muted:#6c6782; --border:rgba(255,255,255,.08); --accent:#8b5cf6; --accent-2:#a855f7;
-  --accent-soft:rgba(139,92,246,.16); --accent-glow:0 0 24px rgba(139,92,246,.35);
-  --success:#22c55e; --warning:#f59e0b; --danger:#ef4444; --cookie:#fbbf24;
-  --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
-  --shadow:0 18px 45px rgba(0,0,0,.55);
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  --bg-app:#09080c;--bg-surface:#111017;--bg-elevated:#181622;--bg-card:#14121d;
+  --bg-input:#1d1a29;--bg-hover:#211e30;--text-primary:#f6f5fb;--text-secondary:#a29db8;
+  --text-muted:#6c6782;--border:rgba(255,255,255,.08);--accent:#8b5cf6;--accent-2:#a855f7;
+  --accent-soft:rgba(139,92,246,.16);--accent-glow:0 0 24px rgba(139,92,246,.35);
+  --success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--cookie:#fbbf24;
+  --radius-lg:20px;--radius-md:14px;--radius-sm:10px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
-[data-theme="light"]{
-  --bg-app:#f3f1fa; --bg-surface:#fff; --bg-elevated:#ece8f8; --bg-card:#f8f7fc;
-  --bg-input:#e9e4f5; --bg-hover:#e2dcf2; --text-primary:#14121f; --text-secondary:#4e4966;
-  --text-muted:#7a7494; --border:rgba(20,18,31,.1); --shadow:0 14px 35px rgba(42,27,94,.12);
-}
-[data-accent="cyan"]{--accent:#06b6d4;--accent-2:#3b82f6;--accent-soft:rgba(6,182,212,.16);--accent-glow:0 0 24px rgba(6,182,212,.35);}
-[data-accent="pink"]{--accent:#ec4899;--accent-2:#a855f7;--accent-soft:rgba(236,72,153,.16);--accent-glow:0 0 24px rgba(236,72,153,.35);}
-[data-accent="emerald"]{--accent:#10b981;--accent-2:#06b6d4;--accent-soft:rgba(16,185,129,.16);--accent-glow:0 0 24px rgba(16,185,129,.35);}
-[data-accent="amber"]{--accent:#f59e0b;--accent-2:#ef4444;--accent-soft:rgba(245,158,11,.16);--accent-glow:0 0 24px rgba(245,158,11,.35);}
+[data-theme="light"]{--bg-app:#f3f1fa;--bg-surface:#fff;--bg-elevated:#ece8f8;--bg-card:#f8f7fc;--bg-input:#e9e4f5;--bg-hover:#e2dcf2;--text-primary:#14121f;--text-secondary:#4e4966;--text-muted:#7a7494;--border:rgba(20,18,31,.1)}
+[data-accent="cyan"]{--accent:#06b6d4;--accent-2:#3b82f6;--accent-soft:rgba(6,182,212,.16)}
+[data-accent="pink"]{--accent:#ec4899;--accent-2:#a855f7;--accent-soft:rgba(236,72,153,.16)}
+[data-accent="emerald"]{--accent:#10b981;--accent-2:#06b6d4;--accent-soft:rgba(16,185,129,.16)}
+[data-accent="amber"]{--accent:#f59e0b;--accent-2:#ef4444;--accent-soft:rgba(245,158,11,.16)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg-app);color:var(--text-primary);font-family:var(--font);overflow:hidden}
 button,input,textarea,select{font-family:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 input,textarea,select{outline:none}
-@keyframes pulseAnim{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
 .app-shell{position:relative;width:100%;max-width:520px;height:100dvh;margin:0 auto;background:var(--bg-surface);display:flex;flex-direction:column;overflow:hidden}
 .auth-screen{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface);display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
 .auth-brand{text-align:center;margin-bottom:22px}
@@ -43,11 +38,9 @@ input,textarea,select{outline:none}
 .field-group{margin-bottom:14px}
 .field-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:600}
 .field-input,.field-textarea,.field-select{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-size:14px}
-.field-input:focus,.field-textarea:focus,.field-select:focus{border-color:var(--accent)}
-.field-textarea{min-height:76px;resize:vertical}
+.field-input:focus,.field-textarea:focus{border-color:var(--accent)}
 .field-hint{font-size:11px;margin-top:5px;color:var(--text-muted)}
-.field-hint.ok{color:var(--success)}
-.field-hint.err{color:var(--danger)}
+.field-hint.ok{color:var(--success)}.field-hint.err{color:var(--danger)}
 .btn-primary{width:100%;padding:12px 16px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;font-size:14px;box-shadow:var(--accent-glow)}
 .btn-primary:active{transform:scale(.98)}
 .btn-secondary{padding:9px 13px;border-radius:var(--radius-sm);background:var(--bg-input);border:1px solid var(--border);font-size:13px;font-weight:600}
@@ -55,7 +48,7 @@ input,textarea,select{outline:none}
 .main-app{display:none;flex-direction:column;height:100%}
 .top-header{padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-surface)}
 .brand-title{font-size:21px;font-weight:800;display:flex;align-items:center;gap:6px}
-.pulse-wave{width:24px;height:24px;color:var(--accent);animation:pulseAnim 2.2s infinite}
+.pulse-wave{width:24px;height:24px;color:var(--accent);animation:pulse 2.2s infinite}
 .header-actions{display:flex;align-items:center;gap:8px}
 .vpn-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg-elevated);border:1px solid var(--border);color:var(--text-secondary)}
 .vpn-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--success)}
@@ -70,84 +63,94 @@ input,textarea,select{outline:none}
 .icon-round-btn{width:40px;height:40px;border-radius:50%;background:var(--bg-input);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
 .icon-round-btn.accent{background:var(--accent);color:#fff;border:none;box-shadow:var(--accent-glow)}
 .main-scroll{flex:1;overflow-y:auto;padding:0 16px 24px}
-.section-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.section-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 8px}
 .bot-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
 .bot-icon{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
 .badge-new{background:#14b8a6;color:#052e2b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
 .empty-state{text-align:center;padding:36px 18px;background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius-lg);margin-top:8px}
-.empty-state p{color:var(--text-secondary);font-size:13px;margin:8px 0 14px;line-height:1.45}
-.empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg-surface);border-top:1px solid var(--border);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:12}
-.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:10px;color:var(--text-muted);font-size:11px;font-weight:600}
+.empty-state p{color:var(--text-secondary);font-size:13px;margin:8px 0 14px}
+.bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg-surface);border-top:1px solid var(--border);padding:7px 6px}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:var(--text-muted);font-size:11px;font-weight:600}
 .nav-btn.active{color:var(--accent)}
-.nav-btn span.ico{font-size:18px;line-height:1}
+.nav-btn span.ico{font-size:18px}
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
 .card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg-elevated);border:1px solid var(--accent);color:var(--text-primary);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;transition:transform .25s ease;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg-elevated);border:1px solid var(--accent);color:var(--text-primary);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.shop-item{display:flex;align-items:center;gap:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
-.shop-icon{font-size:28px}
-.shop-info{flex:1;min-width:0}
-.shop-info h3{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
-.shop-info p{font-size:12px;color:var(--text-secondary);line-height:1.4}
-.buy-btn{padding:8px 14px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
-.buy-btn.owned{background:var(--bg-input);color:var(--text-secondary);border:1px solid var(--border)}
-.sale-badge{background:#14b8a6;color:#052e2b;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
-.timer-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
-.task-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.task-info{flex:1}
-.task-info h4{font-size:14px;font-weight:700;margin-bottom:3px}
-.task-info p{font-size:12px;color:var(--text-muted)}
-.task-status{font-size:11px;color:var(--text-secondary);white-space:nowrap}
-.balance-card{background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(251,191,36,.08));border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
-.balance-amount{font-size:32px;font-weight:800;color:var(--cookie)}
-.balance-status{font-size:12px;color:var(--text-secondary);margin-top:4px}
-.settings-section{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px}
-.statuses-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
-.statuses-strip::-webkit-scrollbar{display:none}
-.status-item{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex-shrink:0;cursor:pointer}
-.status-ring{width:56px;height:56px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center}
-.status-ring.add{background:var(--bg-elevated);border:1.5px dashed var(--text-muted);padding:0;font-size:22px;color:var(--text-muted)}
-.status-ring-inner{width:100%;height:100%;border-radius:50%;background:var(--bg-card);border:2px solid var(--bg-surface);display:flex;align-items:center;justify-content:center;font-weight:700}
-.status-label{font-size:11px;color:var(--text-secondary);max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.admin-badge{background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
-.give-item-row{display:flex;align-items:center;gap:10px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin-bottom:8px}
-.give-item-row select,.give-item-row input{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:13px;color:var(--text-primary)}
-
-/* Модальные окна */
+.chat-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer}
+.chat-item:hover{background:var(--bg-hover)}
+.chat-avatar{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;overflow:hidden}
+.chat-avatar img{width:100%;height:100%;object-fit:cover}
+.chat-info{flex:1;min-width:0}
+.chat-name{font-size:15px;font-weight:700}
+.chat-last-msg{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chat-time{font-size:11px;color:var(--text-muted)}
+.chat-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+.chat-screen{position:absolute;inset:0;z-index:40;background:var(--bg-surface);display:none;flex-direction:column}
+.chat-screen.open{display:flex}
+.chat-header{padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:var(--bg-surface)}
+.chat-header-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.chat-header-avatar img{width:100%;height:100%;object-fit:cover}
+.chat-header-info{flex:1}
+.chat-header-name{font-size:15px;font-weight:700}
+.chat-header-status{font-size:11px;color:var(--text-muted)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.message{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-break:break-word;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.message.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-bottom-right-radius:4px}
+.message.them{align-self:flex-start;background:var(--bg-elevated);border:1px solid var(--border);border-bottom-left-radius:4px}
+.message.bot{align-self:flex-start;background:var(--accent-soft);border:1px solid var(--accent);border-bottom-left-radius:4px}
+.message-sender{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:3px}
+.message-time{font-size:10px;opacity:.7;margin-top:4px}
+.chat-input-bar{padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:6px}
+.chat-input-bar input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:14px}
 .modal-overlay{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
 .modal-overlay.open{display:flex}
 .modal-content{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .modal-title{font-size:18px;font-weight:700}
 .modal-close{width:32px;height:32px;border-radius:50%;background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-size:18px}
-
-/* Результаты поиска */
-.search-result{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer}
-.search-result:hover{background:var(--bg-hover)}
-.search-avatar{width:44px;height:44px;border-radius:50%;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.search-result{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px}
+.search-avatar{width:44px;height:44px;border-radius:50%;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;overflow:hidden}
+.search-avatar img{width:100%;height:100%;object-fit:cover}
 .search-info{flex:1;min-width:0}
 .search-name{font-size:14px;font-weight:700}
 .search-username{font-size:12px;color:var(--accent)}
-.search-actions{display:flex;gap:6px}
-.search-actions button{padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600}
-
-/* Список чатов */
-.chat-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer}
-.chat-item:hover{background:var(--bg-hover)}
-.chat-avatar{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
-.chat-info{flex:1;min-width:0}
-.chat-name{font-size:15px;font-weight:700}
-.chat-last-msg{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat-time{font-size:11px;color:var(--text-muted)}
-.chat-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
-
-/* Профиль */
+.settings-section{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px}
+.admin-badge{background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.shop-item{display:flex;align-items:center;gap:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
+.shop-icon{font-size:28px}
+.shop-info{flex:1;min-width:0}
+.shop-info h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.shop-info p{font-size:12px;color:var(--text-secondary)}
+.buy-btn{padding:8px 14px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.buy-btn.owned{background:var(--bg-input);color:var(--text-secondary);border:1px solid var(--border)}
+.sale-badge{background:#14b8a6;color:#052e2b;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
+.balance-card{background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(251,191,36,.08));border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.balance-amount{font-size:32px;font-weight:800;color:var(--cookie)}
+.task-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.task-info h4{font-size:14px;font-weight:700;margin-bottom:3px}
+.task-info p{font-size:12px;color:var(--text-muted)}
+.statuses-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.statuses-strip::-webkit-scrollbar{display:none}
+.status-item{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex-shrink:0;cursor:pointer}
+.status-ring{width:56px;height:56px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center}
+.status-ring.add{background:var(--bg-elevated);border:1.5px dashed var(--text-muted);padding:0;font-size:22px;color:var(--text-muted)}
+.status-ring-inner{width:100%;height:100%;border-radius:50%;background:var(--bg-card);border:2px solid var(--bg-surface);display:flex;align-items:center;justify-content:center;font-weight:700}
+.status-label{font-size:11px;color:var(--text-secondary)}
+.status-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px;cursor:pointer}
+.status-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.status-card-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;overflow:hidden}
+.status-card-avatar img{width:100%;height:100%;object-fit:cover}
+.status-card-name{font-size:14px;font-weight:700}
+.status-card-time{font-size:11px;color:var(--text-muted)}
+.status-card-content{font-size:14px;line-height:1.5}
+.status-card-content img{width:100%;border-radius:8px;margin-top:8px}
 .profile-overlay{position:absolute;inset:0;z-index:50;background:var(--bg-surface);display:none;flex-direction:column;overflow-y:auto}
 .profile-overlay.open{display:flex}
 .profile-banner{height:120px;background:linear-gradient(135deg,var(--accent),var(--accent-2),#1e1b4b);position:relative;cursor:pointer;overflow:hidden}
 .profile-banner img{width:100%;height:100%;object-fit:cover}
-.profile-banner-edit{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.profile-banner-edit{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
 .profile-avatar-wrap{position:absolute;left:16px;bottom:-40px;width:90px;height:90px;border-radius:50%;border:5px solid var(--bg-surface);background:var(--bg-elevated);overflow:hidden;cursor:pointer}
 .profile-avatar-wrap img{width:100%;height:100%;object-fit:cover}
 .profile-avatar-edit{position:absolute;bottom:0;right:0;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid var(--bg-surface)}
@@ -158,32 +161,29 @@ input,textarea,select{outline:none}
 .profile-handle{font-size:14px;color:var(--accent);margin-bottom:4px}
 .profile-meta{font-size:12px;color:var(--text-muted);margin-bottom:16px}
 .profile-bio{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:16px}
-.profile-bio h4{font-size:12px;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.profile-bio h4{font-size:12px;color:var(--text-secondary);margin-bottom:6px;text-transform:uppercase}
 .profile-bio p{font-size:14px;line-height:1.5}
 .profile-section{margin-bottom:16px}
-.profile-section h4{font-size:12px;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.profile-section h4{font-size:12px;color:var(--text-secondary);margin-bottom:8px;text-transform:uppercase}
 .profile-input{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;color:var(--text-primary);margin-bottom:10px}
-.profile-input:focus{border-color:var(--accent)}
 .profile-textarea{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;color:var(--text-primary);min-height:80px;resize:vertical;margin-bottom:10px}
-.profile-textarea:focus{border-color:var(--accent)}
 .profile-actions{display:flex;gap:10px;margin-top:10px}
-.profile-actions .btn-primary{flex:1}
-.profile-actions .btn-secondary{flex:1}
+.profile-actions .btn-primary,.profile-actions .btn-secondary{flex:1}
 .file-input-hidden{display:none}
+.typing-indicator{font-size:12px;color:var(--text-muted);padding:4px 14px;font-style:italic}
 </style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
 <div class="app-shell" id="appShell">
 
-<!-- AUTH -->
 <div class="auth-screen" id="authScreen">
   <div class="auth-brand">
     <div class="auth-logo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12h4l2-6 4 12 3-8 2 2h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>PulseCord</span>
     </div>
-    <div class="auth-slogan">Твой ритм. Твои правила. Твоя свобода. • v1.0 Beta</div>
+    <div class="auth-slogan">Твой ритм. Твои правила. Твоя свобода.</div>
   </div>
   <div class="auth-card">
     <div class="auth-tabs">
@@ -191,11 +191,11 @@ input,textarea,select{outline:none}
       <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Вход</button>
     </div>
     <div id="regForm">
-      <div class="field-group"><div class="field-label"><span>Электронная почта *</span><span>Без телефона</span></div><input class="field-input" id="regEmail" type="email" placeholder="you@example.com"></div>
-      <div class="field-group"><div class="field-label"><span>Уникальный @username *</span><span>Начинается с @</span></div><input class="field-input" id="regHandle" type="text" placeholder="@your_nick" oninput="checkRegHandle()"><div class="field-hint" id="regHandleHint">Укажите уникальный юзернейм, например @neo_wave</div></div>
+      <div class="field-group"><div class="field-label"><span>Email *</span><span>Без телефона</span></div><input class="field-input" id="regEmail" type="email" placeholder="you@example.com"></div>
+      <div class="field-group"><div class="field-label"><span>@username *</span><span>Уникальный</span></div><input class="field-input" id="regHandle" type="text" placeholder="@your_nick" oninput="checkRegHandle()"><div class="field-hint" id="regHandleHint">Например @neo_wave</div></div>
       <div class="field-group"><div class="field-label"><span>Отображаемое имя</span></div><input class="field-input" id="regName" type="text" placeholder="Как вас зовут"></div>
       <div class="field-group"><div class="field-label"><span>Пароль *</span></div><input class="field-input" id="regPass" type="password" placeholder="Минимум 6 символов"></div>
-      <button class="btn-primary" onclick="registerNewUser()">Создать аккаунт и получить 100 🍪</button>
+      <button class="btn-primary" onclick="registerNewUser()">Создать аккаунт + 100 🍪</button>
     </div>
     <div id="loginForm" style="display:none">
       <div class="field-group"><div class="field-label"><span>Email или @username</span></div><input class="field-input" id="loginEmail" type="text" placeholder="you@example.com или @nick"></div>
@@ -205,7 +205,6 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
-<!-- MAIN APP -->
 <div class="main-app" id="mainApp">
   <div class="top-header">
     <div class="brand-title">
@@ -213,7 +212,7 @@ input,textarea,select{outline:none}
       PulseCord
     </div>
     <div class="header-actions">
-      <div class="vpn-chip"><span class="dot"></span>VPN: ON</div>
+      <div class="vpn-chip"><span class="dot"></span>ON</div>
       <div class="cookie-pill">🍪 <span id="headerCookies">100</span></div>
       <div class="avatar-mini-wrap" onclick="openProfile()">
         <div class="avatar-mini" id="headerAvatar">U</div>
@@ -230,58 +229,53 @@ input,textarea,select{outline:none}
 
   <div class="main-scroll">
 
-    <!-- ЧАТЫ -->
     <div id="screen-chats" style="display:none">
-      <div class="bot-card" onclick="openChat('bot')">
+      <div class="bot-card" onclick="openBotChat()">
         <div class="bot-icon">🤖</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px">PulseCord Bot <span class="badge-new">New</span></div>
-          <div style="font-size:13px;color:var(--text-secondary);margin-top:3px">👋 Привет! Я бот-помощник.</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:3px">👋 Напиши /help</div>
         </div>
       </div>
-      <div class="section-title"><span>Чаты (<span id="chatCount">0</span>)</span></div>
+      <div class="section-title">💬 Личные чаты (<span id="chatCount">0</span>)</div>
       <div id="chatList"></div>
       <div class="empty-state" id="chatsEmpty">
         <div style="font-size:32px">💬</div>
-        <h3 style="margin:8px 0">Список чатов пуст</h3>
-        <p>Нажмите "+" чтобы создать новый чат или найдите пользователя через поиск.</p>
+        <h3 style="margin:8px 0">Чатов пока нет</h3>
+        <p>Найди друга через поиск 👥 и начни общение!</p>
       </div>
     </div>
 
-    <!-- СТАТУСЫ -->
     <div id="screen-statuses" style="display:none">
-      <div class="section-title">Активные статусы (48 часов)</div>
-      <div class="statuses-strip">
-        <div class="status-item" onclick="showToast('⭕ Выложить статус — в разработке')">
-          <div class="status-ring add">+</div>
-          <div class="status-label">Добавить</div>
-        </div>
+      <div class="section-title">⭕ Статусы (48 часов)</div>
+      <div class="statuses-strip" id="statusesStrip">
+        <div class="status-item" onclick="openAddStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>
       </div>
-      <div class="card">
-        <h3 style="margin-bottom:6px">Новый статус</h3>
-        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Длительность 48 часов, после чего сохраняется в архиве.</p>
-        <button class="btn-primary" onclick="showToast('⭕ Выложить статус — в разработке')">Выложить статус</button>
+      <div class="section-title">Лента</div>
+      <div id="statusesFeed"></div>
+      <div class="empty-state" id="statusesEmpty">
+        <div style="font-size:32px">⭕</div>
+        <h3 style="margin:8px 0">Нет статусов</h3>
+        <button class="btn-primary" style="width:auto;margin-top:10px" onclick="openAddStatus()">Выложить</button>
       </div>
     </div>
 
-    <!-- МАГАЗИН -->
     <div id="screen-shop" style="display:none">
       <div class="balance-card">
         <div>
-          <div style="font-size:12px;color:var(--text-secondary)">Ваш баланс</div>
+          <div style="font-size:12px;color:var(--text-secondary)">Баланс</div>
           <div class="balance-amount">🍪 <span id="shopCookies">100</span></div>
-          <div class="balance-status">Статус: <span id="shopVip">Обычный</span></div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">Статус: <span id="shopVip">Обычный</span></div>
         </div>
         <div style="font-size:48px">🍪</div>
       </div>
-      <div class="section-title"><span>Витрина магазина</span><span class="timer-chip">⏳ <span id="shopTimer">10:00</span></span></div>
+      <div class="section-title">Витрина</div>
       <div id="shopItems"></div>
-      <div class="section-title">Задания за 🍪</div>
-      <div class="task-item"><div class="task-info"><h4>Отправьте 10 сообщений <span style="color:var(--cookie)">+25 🍪</span></h4><p>Прогресс: 0/10</p></div><div class="task-status">В процессе</div></div>
-      <div class="task-item"><div class="task-info"><h4>Выложите 1 статус <span style="color:var(--cookie)">+20 🍪</span></h4><p>Прогресс: 0/1</p></div><div class="task-status">В процессе</div></div>
+      <div class="section-title">Задания</div>
+      <div class="task-item"><div class="task-info"><h4>10 сообщений <span style="color:var(--cookie)">+25 🍪</span></h4><p>Прогресс: <span id="task1">0</span>/10</p></div></div>
+      <div class="task-item"><div class="task-info"><h4>1 статус <span style="color:var(--cookie)">+20 🍪</span></h4><p>Прогресс: 0/1</p></div></div>
     </div>
 
-    <!-- НАСТРОЙКИ -->
     <div id="screen-settings" style="display:none">
       <div class="card">
         <div class="card-row">
@@ -296,65 +290,31 @@ input,textarea,select{outline:none}
           <button class="btn-secondary" onclick="openProfile()">Профиль</button>
         </div>
       </div>
-
       <div class="card">
         <div class="card-row">
-          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">🎟️ Промокоды</h3><p style="font-size:12px;color:var(--text-secondary)">Активация промокодов</p></div>
-          <button class="btn-primary" style="width:auto;padding:8px 14px" onclick="openPromoInput()">Ввести код</button>
+          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">🎟️ Промокоды</h3><p style="font-size:12px;color:var(--text-secondary)">PULSE100 или ADMINROOT</p></div>
+          <button class="btn-primary" style="width:auto;padding:8px 14px" onclick="openPromoInput()">Ввести</button>
         </div>
       </div>
-
-      <div class="settings-section">🛡️ Права администратора</div>
+      <div class="settings-section">🛡️ Админ-панель</div>
       <div class="card">
         <div class="card-row">
-          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">Админ-панель</h3><p style="font-size:12px;color:var(--text-secondary)">Статус: <span id="adminStatus">Выключен</span></p></div>
+          <div><h3 style="font-size:14px;font-weight:700">Статус: <span id="adminStatus">Выключен</span></h3></div>
           <span id="adminBadge" style="display:none" class="admin-badge">АКТИВЕН</span>
         </div>
-        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Введите промокод <b style="color:var(--accent)">ADMINROOT</b> чтобы получить права.</p>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Введи ADMINROOT в промокодах</p>
         <div id="adminTools" style="display:none;margin-top:12px">
-          <button class="btn-primary" style="margin-bottom:8px" onclick="showToast('🎟️ Создание промокодов — в разработке')">🎟️ Создать промокод</button>
-          <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:8px">
-            <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--accent)">🎁 Выдать предмет</h4>
-            <div class="give-item-row">
-              <select id="giveItemType">
-                <option value="cookies">🍪 Печеньки</option>
-                <option value="vip">👑 VIP-статус</option>
-                <option value="accessory">✨ Аксессуар</option>
-              </select>
-            </div>
-            <div class="give-item-row">
-              <input id="giveItemAmount" type="number" placeholder="Количество">
-            </div>
-            <div class="give-item-row">
-              <input id="giveItemUser" type="text" placeholder="@username">
-            </div>
-            <button class="btn-primary" style="margin-top:8px" onclick="giveItem()">Выдать</button>
-          </div>
-          <button class="btn-secondary" style="width:100%" onclick="refreshShop()">🔄 Обновить витрину</button>
+          <button class="btn-secondary" style="width:100%;margin-bottom:8px" onclick="refreshShop()">🔄 Обновить витрину</button>
         </div>
       </div>
-
-      <div class="settings-section">💾 Хранилище</div>
+      <div class="settings-section">🎨 Тема</div>
       <div class="card">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
-          <div>🎬 Видео: <b>0 МБ</b></div><div>📦 APK: <b>0 МБ</b></div>
-          <div>🖼️ Фото: <b>0 МБ</b></div><div>📄 Документы: <b>0</b></div>
-          <div>🎵 Аудио: <b>0 МБ</b></div><div>🧹 Кэш: <b>12 МБ</b></div>
-        </div>
-        <button class="btn-secondary" style="margin-top:12px" onclick="showToast('🧹 Кэш очищен')">Очистить кэш</button>
+        <div class="card-row" style="margin-bottom:10px"><span>Режим</span><select class="field-select" style="width:auto" id="themeSelect" onchange="changeTheme(this.value)"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div>
+        <div class="card-row"><span>Цвет</span><select class="field-select" style="width:auto" id="accentSelect" onchange="changeAccent(this.value)"><option value="purple">Фиолетовый</option><option value="cyan">Циан</option><option value="pink">Розовый</option><option value="emerald">Изумрудный</option><option value="amber">Янтарный</option></select></div>
       </div>
-
-      <div class="settings-section">🎨 Стиль и тема</div>
-      <div class="card">
-        <div class="card-row" style="margin-bottom:10px"><span style="font-weight:600">Режим темы</span><select class="field-select" style="width:auto" id="themeSelect" onchange="changeTheme(this.value)"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div>
-        <div class="card-row"><span style="font-weight:600">Цвет интерфейса</span><select class="field-select" style="width:auto" id="accentSelect" onchange="changeAccent(this.value)"><option value="purple">Фиолетовый</option><option value="cyan">Циан</option><option value="pink">Розовый</option><option value="emerald">Изумрудный</option><option value="amber">Янтарный</option></select></div>
-      </div>
-
       <div class="settings-section">🔐 Безопасность</div>
       <div class="card">
-        <p style="font-size:12px;color:var(--success);margin-bottom:10px">🔒 Шифрование: активно</p>
-        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">PIN-код</div>
-        <div class="card-row"><input class="field-input" id="pinSet" type="password" placeholder="PIN" style="flex:1"><button class="btn-primary" style="width:auto;padding:8px 14px" onclick="savePin()">Сохранить</button></div>
+        <p style="font-size:12px;color:var(--success);margin-bottom:10px">🔒 Шифрование активно</p>
         <div class="card-row" style="margin-top:12px">
           <button class="btn-secondary" onclick="logoutUser()">Выйти</button>
           <button class="btn-danger" onclick="resetAll()">Сброс</button>
@@ -372,11 +332,27 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
-<!-- МОДАЛКА ПОИСКА -->
+<div class="chat-screen" id="chatScreen">
+  <div class="chat-header">
+    <button class="icon-round-btn" onclick="closeChatScreen()">←</button>
+    <div class="chat-header-avatar" id="chatScreenAvatar">U</div>
+    <div class="chat-header-info">
+      <div class="chat-header-name" id="chatScreenName">Chat</div>
+      <div class="chat-header-status" id="chatScreenStatus">онлайн</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="typing-indicator" id="typingIndicator" style="display:none">печатает...</div>
+  <div class="chat-input-bar">
+    <input id="chatMessageInput" type="text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="icon-round-btn accent" style="width:36px;height:36px" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="searchModal">
   <div class="modal-content">
     <div class="modal-header">
-      <div class="modal-title">🔍 Поиск пользователей</div>
+      <div class="modal-title">🔍 Поиск</div>
       <button class="modal-close" onclick="closeSearchModal()">✕</button>
     </div>
     <div class="field-group">
@@ -386,30 +362,28 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
-<!-- МОДАЛКА СОЗДАНИЯ ЧАТА -->
-<div class="modal-overlay" id="newChatModal">
+<div class="modal-overlay" id="addStatusModal">
   <div class="modal-content">
     <div class="modal-header">
-      <div class="modal-title">💬 Новый чат</div>
-      <button class="modal-close" onclick="closeNewChatModal()">✕</button>
+      <div class="modal-title">⭕ Новый статус</div>
+      <button class="modal-close" onclick="closeAddStatus()">✕</button>
     </div>
     <div class="field-group">
-      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Название чата</label>
-      <input class="field-input" id="newChatName" type="text" placeholder="Например: Общий чат">
+      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Текст</label>
+      <textarea class="field-textarea" id="statusText" placeholder="Что нового?"></textarea>
     </div>
     <div class="field-group">
-      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Добавить участников (@username)</label>
-      <input class="field-input" id="newChatMembers" type="text" placeholder="@user1, @user2">
+      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Или фото</label>
+      <input type="file" id="statusImage" accept="image/*" class="field-input">
     </div>
-    <button class="btn-primary" onclick="createNewChat()">Создать чат</button>
+    <button class="btn-primary" onclick="publishStatus()">Опубликовать (48ч)</button>
   </div>
 </div>
 
-<!-- ПРОФИЛЬ -->
 <div class="profile-overlay" id="profileOverlay">
-  <div class="profile-banner" id="profileBanner" onclick="document.getElementById('bannerInput').click()">
+  <div class="profile-banner" onclick="document.getElementById('bannerInput').click()">
     <img id="bannerImg" src="" style="display:none">
-    <div class="profile-banner-edit">📷 Изменить баннер</div>
+    <div class="profile-banner-edit">📷 Баннер</div>
     <div class="profile-avatar-wrap" onclick="event.stopPropagation();document.getElementById('avatarInput').click()">
       <img id="avatarImg" src="" style="display:none">
       <div class="profile-avatar-edit" id="avatarLetter">U</div>
@@ -417,7 +391,6 @@ input,textarea,select{outline:none}
   </div>
   <input type="file" id="bannerInput" class="file-input-hidden" accept="image/*" onchange="handleBannerUpload(event)">
   <input type="file" id="avatarInput" class="file-input-hidden" accept="image/*" onchange="handleAvatarUpload(event)">
-  
   <div class="profile-body">
     <div class="profile-name-row">
       <div class="profile-name" id="profName">User</div>
@@ -425,14 +398,10 @@ input,textarea,select{outline:none}
     </div>
     <div class="profile-handle" id="profHandle">@user</div>
     <div class="profile-meta" id="profMeta">email • 🍪 100</div>
-
     <div class="profile-section">
       <h4>О себе</h4>
-      <div class="profile-bio">
-        <p id="profBioText">Привет! Я в PulseCord.</p>
-      </div>
+      <div class="profile-bio"><p id="profBioText">Привет!</p></div>
     </div>
-
     <div class="profile-section">
       <h4>Редактировать</h4>
       <input class="profile-input" id="profNameInput" type="text" placeholder="Имя">
@@ -448,7 +417,7 @@ input,textarea,select{outline:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAq3xVH768KLNl9Moig9AX9ydW506KKYoE",
@@ -467,17 +436,31 @@ setPersistence(auth, browserLocalPersistence).catch(()=>{});
 let currentUser = null;
 let userData = null;
 let currentScreen = 'chats';
-let chats = [];
+let currentChatId = null;
+let currentChatPartner = null;
+let messagesUnsub = null;
+let chatsUnsub = null;
+let userChats = [];
+let statuses = [];
 
 const shopItems = [
-  {icon:'💗', name:'Тема: Кибер Пинк', desc:'Розовый акцент.', price:51, sale:true, accent:'pink'},
-  {icon:'💚', name:'Тема: Изумруд', desc:'Изумрудный акцент.', price:60, accent:'emerald'},
-  {icon:'🧡', name:'Тема: Янтарь', desc:'Янтарный акцент.', price:60, accent:'amber'},
-  {icon:'✨', name:'Анимация аватара', desc:'Свечение профиля.', price:80},
-  {icon:'🔮', name:'Неоновая рамка', desc:'Редкая рамка.', price:119, sale:true}
+  {icon:'💗',name:'Кибер Пинк',desc:'Розовый акцент',price:51,sale:true,accent:'pink'},
+  {icon:'💚',name:'Изумруд',desc:'Зелёный акцент',price:60,accent:'emerald'},
+  {icon:'🧡',name:'Янтарь',desc:'Жёлтый акцент',price:60,accent:'amber'},
+  {icon:'✨',name:'Анимация',desc:'Свечение аватара',price:80},
+  {icon:'🔮',name:'Неон рамка',desc:'Редкая рамка',price:119,sale:true}
 ];
+const promos=[{code:'PULSE100',reward:'cookies',amount:100},{code:'ADMINROOT',reward:'admin',amount:0}];
 
-let promos=[{code:'PULSE100',reward:'cookies',amount:100},{code:'ADMINROOT',reward:'admin',amount:0}];
+const botResponses = {
+  '/help':'🤖 **Команды:**\n/help — помощь\n/guide — гайд\n/cookies — печеньки\n/status — статусы\n/chat — чаты\n/shop — магазин\n/vip — VIP',
+  '/guide':'📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Статусы: вкладка ⭕ → + → фото/текст на 48ч\n\n4️⃣ Магазин: покупай темы за 🍪\n\n5️⃣ Промокоды: PULSE100 (+100🍪) или ADMINROOT (админ)',
+  '/cookies':'🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за статус\n+15 за друга\nПромокод PULSE100 = +100🍪',
+  '/status':'⭕ **Статусы:**\nВкладка Статусы → + → текст/фото → Опубликовать\nВидно 48 часов, потом в архив.',
+  '/chat':'💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nСообщения в реальном времени!',
+  '/shop':'🛒 **Магазин:**\nТемы 51-60🍪\nАнимация 80🍪\nРамка 119🍪\nКупи → Активировать',
+  '/vip':'👑 **VIP:**\nОбычный → King → King+ → Toster → CopyCat (админ, ∞🍪)\nADMINROOT = CopyCat'
+};
 
 function showToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
 
@@ -486,8 +469,7 @@ function showAuth(){document.getElementById('authScreen').style.display='flex';d
 
 window.switchScreen = function(name) {
   currentScreen = name;
-  const screens = ['chats','statuses','shop','settings'];
-  screens.forEach(s => {
+  ['chats','statuses','shop','settings'].forEach(s => {
     const el = document.getElementById('screen-' + s);
     if (el) el.style.display = 'none';
     const btn = document.getElementById('nav-' + s);
@@ -497,13 +479,14 @@ window.switchScreen = function(name) {
   if (target) target.style.display = 'block';
   const targetBtn = document.getElementById('nav-' + name);
   if (targetBtn) targetBtn.classList.add('active');
+  if (name === 'chats') subscribeToChats();
+  if (name === 'statuses') loadStatuses();
 };
 
 window.handlePlusButton = function() {
-  if (currentScreen === 'chats') openNewChatModal();
-  else if (currentScreen === 'statuses') showToast('⭕ Новый статус — в разработке');
-  else if (currentScreen === 'shop') showToast('🛒 Корзина — в разработке');
-  else if (currentScreen === 'settings') showToast('⚙️ Настройки');
+  if (currentScreen === 'chats') openSearchModal();
+  else if (currentScreen === 'statuses') openAddStatus();
+  else showToast('⚙️ Раздел в разработке');
 };
 
 window.switchAuthTab=function(tab){
@@ -526,7 +509,7 @@ window.registerNewUser=async function(){
     if(!snap.empty){showToast('❌ Ник занят!');return}
     const cred=await createUserWithEmailAndPassword(auth,email,pass);
     const u=cred.user;
-    const profile={uid:u.uid,email,username:handle,displayName:name||handle,cookies:100,vipStatus:'Обычный',isAdmin:false,bio:'Привет! Я в PulseCord.',createdAt:new Date().toISOString(),theme:'dark',accent:'purple',pin:'',avatar:'',banner:'',chats:[]};
+    const profile={uid:u.uid,email,username:handle,displayName:name||handle,cookies:100,vipStatus:'Обычный',isAdmin:false,bio:'Привет! Я в PulseCord.',createdAt:Date.now(),theme:'dark',accent:'purple',avatar:'',banner:'',messagesSent:0};
     await setDoc(doc(db,'users',u.uid),profile);
     localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid}));
     userData=profile;currentUser=u;
@@ -551,7 +534,7 @@ window.loginUser=async function(){
     const cred=await signInWithEmailAndPassword(auth,email,p);
     const u=cred.user;
     const docSnap=await getDoc(doc(db,'users',u.uid));
-    if(docSnap.exists()){userData=docSnap.data();localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid}));chats=userData.chats||[]}
+    if(docSnap.exists()){userData=docSnap.data();localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid}))}
     currentUser=u;
     showToast('✅ Добро пожаловать!');
     applyUserTheme();renderAll();showApp();
@@ -571,24 +554,17 @@ window.checkRegHandle=async function(){
   }catch(e){hint.textContent='Проверка...';hint.className='field-hint'}
 };
 
-window.savePin=function(){
-  const v=document.getElementById('pinSet').value;
-  if(!userData)return;
-  userData.pin=v;
-  updateDoc(doc(db,'users',currentUser.uid),{pin:v}).then(()=>showToast(v?'🔒 PIN сохранён':'🔓 PIN снят')).catch(()=>showToast('❌ Ошибка'));
-};
-
-window.logoutUser=async function(){try{await signOut(auth);localStorage.removeItem('pulsecord_session');showToast('👋 Вышли');showAuth()}catch(e){showToast('❌ Ошибка')}};
+window.logoutUser=async function(){try{await signOut(auth);localStorage.removeItem('pulsecord_session');if(chatsUnsub)chatsUnsub();if(messagesUnsub)messagesUnsub();showToast('👋 Вышли');showAuth()}catch(e){showToast('❌ Ошибка')}};
 window.resetAll=function(){if(confirm('Сбросить всё?')){localStorage.clear();location.reload()}};
 
-window.changeTheme=function(v){document.documentElement.setAttribute('data-theme',v);if(userData)updateDoc(doc(db,'users',currentUser.uid),{theme:v})};
-window.changeAccent=function(v){document.documentElement.setAttribute('data-accent',v);if(userData)updateDoc(doc(db,'users',currentUser.uid),{accent:v})};
+window.changeTheme=function(v){document.documentElement.setAttribute('data-theme',v);if(userData)updateDoc(doc(db,'users',currentUser.uid),{theme:v}).catch(()=>{})};
+window.changeAccent=function(v){document.documentElement.setAttribute('data-accent',v);if(userData)updateDoc(doc(db,'users',currentUser.uid),{accent:v}).catch(()=>{})};
 function applyUserTheme(){if(!userData)return;document.documentElement.setAttribute('data-theme',userData.theme||'dark');document.documentElement.setAttribute('data-accent',userData.accent||'purple');const ts=document.getElementById('themeSelect');const as=document.getElementById('accentSelect');if(ts)ts.value=userData.theme||'dark';if(as)as.value=userData.accent||'purple'}
 
 function renderAll(){
   if(!userData)return;
-  const c=document.getElementById('headerCookies');if(c)c.textContent=userData.cookies===Infinity?'∞':userData.cookies;
-  const sc=document.getElementById('shopCookies');if(sc)sc.textContent=userData.cookies===Infinity?'∞':userData.cookies;
+  const c=document.getElementById('headerCookies');if(c)c.textContent=userData.cookies===999999?'∞':userData.cookies;
+  const sc=document.getElementById('shopCookies');if(sc)sc.textContent=userData.cookies===999999?'∞':userData.cookies;
   const sv=document.getElementById('shopVip');if(sv)sv.textContent=userData.vipStatus;
   const av=document.getElementById('headerAvatar');
   if(av){if(userData.avatar){av.innerHTML=`<img src="${userData.avatar}">`}else{av.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}}
@@ -600,246 +576,455 @@ function renderAll(){
   const as=document.getElementById('adminStatus');if(as)as.textContent=userData.isAdmin?'Активирован':'Выключен';
   const ab=document.getElementById('adminBadge');if(ab)ab.style.display=userData.isAdmin?'inline-block':'none';
   const at=document.getElementById('adminTools');if(at)at.style.display=userData.isAdmin?'block':'none';
+  const t1=document.getElementById('task1');if(t1)t1.textContent=userData.messagesSent||0;
   renderShop();
-  renderChats();
 }
 
-function renderChats(){
-  const list=document.getElementById('chatList');
-  const empty=document.getElementById('chatsEmpty');
-  const count=document.getElementById('chatCount');
-  if(!list)return;
-  count.textContent=chats.length;
-  if(chats.length===0){list.innerHTML='';empty.style.display='block';return}
-  empty.style.display='none';
-  list.innerHTML=chats.map((chat,i)=>`
-    <div class="chat-item" onclick="openChat(${i})">
-      <div class="chat-avatar">${chat.name.charAt(0).toUpperCase()}</div>
-      <div class="chat-info">
-        <div class="chat-name">${chat.name}</div>
-        <div class="chat-last-msg">${chat.lastMsg||'Нет сообщений'}</div>
+// ===== ЧАТЫ (РАБОЧИЕ!) =====
+function subscribeToChats() {
+  if (chatsUnsub) chatsUnsub();
+  if (!currentUser) return;
+  
+  const q = query(collection(db, 'chats'), where('participants', 'array-contains', currentUser.uid));
+  chatsUnsub = onSnapshot(q, async (snapshot) => {
+    userChats = [];
+    for (const chatDoc of snapshot.docs) {
+      const data = chatDoc.data();
+      const partnerUid = data.participants.find(p => p !== currentUser.uid);
+      let partnerData = null;
+      if (partnerUid) {
+        const ps = await getDoc(doc(db, 'users', partnerUid));
+        if (ps.exists()) partnerData = ps.data();
+      }
+      userChats.push({
+        id: chatDoc.id,
+        partnerUid,
+        partnerData,
+        lastMessage: data.lastMessage || '',
+        lastMessageTime: data.lastMessageTime,
+        isGroup: data.isGroup || false,
+        groupName: data.groupName || ''
+      });
+    }
+    userChats.sort((a, b) => {
+      const ta = a.lastMessageTime?.toMillis?.() || 0;
+      const tb = b.lastMessageTime?.toMillis?.() || 0;
+      return tb - ta;
+    });
+    renderChats();
+  });
+}
+
+function renderChats() {
+  const list = document.getElementById('chatList');
+  const empty = document.getElementById('chatsEmpty');
+  const count = document.getElementById('chatCount');
+  if (!list) return;
+  count.textContent = userChats.length;
+  if (userChats.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = userChats.map((chat, i) => {
+    const name = chat.isGroup ? chat.groupName : (chat.partnerData?.displayName || 'Пользователь');
+    const avatar = chat.partnerData?.avatar || '';
+    const time = chat.lastMessageTime ? formatTime(chat.lastMessageTime) : '';
+    return `
+      <div class="chat-item" onclick="openUserChat('${chat.id}')">
+        <div class="chat-avatar">${avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase()}</div>
+        <div class="chat-info">
+          <div class="chat-name">${name}</div>
+          <div class="chat-last-msg">${chat.lastMessage || 'Нет сообщений'}</div>
+        </div>
+        <div class="chat-time">${time}</div>
       </div>
-      <div class="chat-time">${chat.time||''}</div>
-    </div>
-  `).join('');
-}
-
-function renderShop(){
-  const box=document.getElementById('shopItems');if(!box)return;
-  box.innerHTML=shopItems.map((it,i)=>{
-    const owned=userData&&userData.owned&&userData.owned.includes(i);
-    return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name} ${it.sale?'<span class="sale-badge">SALE</span>':''}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':it.price+' 🍪'}</button></div>`;
+    `;
   }).join('');
 }
 
-window.buyItem=function(i){
-  if(!userData)return;
-  const it=shopItems[i];
-  if(userData.owned&&userData.owned.includes(i)){if(it.accent)changeAccent(it.accent);showToast('✅ Активировано: '+it.name);return}
-  if(userData.cookies!=='∞'&&userData.cookies<it.price){showToast('❌ Не хватает 🍪!');return}
-  if(userData.cookies!=='∞')userData.cookies-=it.price;
-  userData.owned=userData.owned||[];userData.owned.push(i);
-  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,owned:userData.owned}).catch(()=>{});
-  if(it.accent)changeAccent(it.accent);
-  showToast('✅ Куплено: '+it.name);
-  renderAll();
+function formatTime(ts) {
+  if (!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 60000) return 'только что';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'м';
+  if (diff < 86400000) return d.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString('ru-RU', {day:'2-digit',month:'2-digit'});
+}
+
+function getChatId(uid1, uid2) {
+  return [uid1, uid2].sort().join('_');
+}
+
+window.openUserChat = async function(chatId) {
+  const chat = userChats.find(c => c.id === chatId);
+  if (!chat) return;
+  
+  currentChatId = chatId;
+  currentChatPartner = chat.partnerData;
+  
+  const name = chat.isGroup ? chat.groupName : (chat.partnerData?.displayName || 'Пользователь');
+  const avatar = chat.partnerData?.avatar || '';
+  
+  document.getElementById('chatScreenName').textContent = name;
+  document.getElementById('chatScreenAvatar').innerHTML = avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase();
+  document.getElementById('chatScreenStatus').textContent = '@' + (chat.partnerData?.username || 'user');
+  document.getElementById('chatScreen').classList.add('open');
+  
+  loadMessages(chatId);
 };
 
-window.refreshShop=function(){showToast('🔄 Витрина обновлена');renderShop()};
-
-window.openPromoInput=function(){
-  const c=prompt('Введите промокод:');
-  if(!c)return;
-  const p=promos.find(x=>x.code===c.toUpperCase());
-  if(!p){showToast('❌ Не найден');return}
-  if(p.reward==='cookies'){userData.cookies+=p.amount;showToast('🍪+'+p.amount)}
-  if(p.reward==='admin'){userData.isAdmin=true;userData.cookies='∞';userData.vipStatus='CopyCat';showToast('👑 ADMINROOT активирован!')}
-  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies==='∞'?999999:userData.cookies,vipStatus:userData.vipStatus,isAdmin:userData.isAdmin}).catch(()=>{});
-  renderAll();
+window.closeChatScreen = function() {
+  document.getElementById('chatScreen').classList.remove('open');
+  if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
+  currentChatId = null;
+  currentChatPartner = null;
 };
 
-window.giveItem = function() {
-  if (!userData || !userData.isAdmin) {showToast('❌ Нужны права админа!');return}
-  const type = document.getElementById('giveItemType').value;
-  const amount = document.getElementById('giveItemAmount').value;
-  const user = document.getElementById('giveItemUser').value.trim();
-  if (!amount || !user) {showToast('❌ Заполните поля!');return}
-  showToast('✅ Выдано: ' + amount + ' ' + type + ' для ' + user);
-  document.getElementById('giveItemAmount').value = '';
-  document.getElementById('giveItemUser').value = '';
+function loadMessages(chatId) {
+  if (messagesUnsub) messagesUnsub();
+  const messagesRef = collection(db, 'chats', chatId, 'messages');
+  const q = query(messagesRef, orderBy('timestamp', 'asc'));
+  
+  messagesUnsub = onSnapshot(q, (snapshot) => {
+    const messagesDiv = document.getElementById('chatMessages');
+    messagesDiv.innerHTML = '';
+    snapshot.forEach(docSnap => {
+      const msg = docSnap.data();
+      const isMe = msg.senderId === currentUser.uid;
+      const isBot = msg.senderId === 'bot';
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message ' + (isMe ? 'me' : (isBot ? 'bot' : 'them'));
+      const time = msg.timestamp ? formatTime(msg.timestamp) : '';
+      let html = '';
+      if (!isMe && !isBot && currentChatPartner) {
+        // В личных чатах имя не показываем
+      }
+      html += `<div>${escapeHtml(msg.text)}</div>`;
+      html += `<div class="message-time">${time}</div>`;
+      msgDiv.innerHTML = html;
+      messagesDiv.appendChild(msgDiv);
+    });
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+window.sendMessage = async function() {
+  const input = document.getElementById('chatMessageInput');
+  const text = input.value.trim();
+  if (!text || !currentChatId) return;
+  input.value = '';
+  
+  if (currentChatId === 'bot') {
+    addBotMessage(text);
+    return;
+  }
+  
+  await addDoc(collection(db, 'chats', currentChatId, 'messages'), {
+    text: text,
+    senderId: currentUser.uid,
+    senderName: userData.displayName,
+    timestamp: serverTimestamp()
+  });
+  
+  await updateDoc(doc(db, 'chats', currentChatId), {
+    lastMessage: text,
+    lastMessageTime: serverTimestamp()
+  });
+  
+  userData.messagesSent = (userData.messagesSent || 0) + 1;
+  updateDoc(doc(db,'users',currentUser.uid),{messagesSent:userData.messagesSent}).catch(()=>{});
 };
 
-// ПОИСК ПОЛЬЗОВАТЕЛЕЙ
+window.openBotChat = function() {
+  currentChatId = 'bot';
+  currentChatPartner = null;
+  document.getElementById('chatScreenName').textContent = 'PulseCord Bot';
+  document.getElementById('chatScreenAvatar').textContent = '🤖';
+  document.getElementById('chatScreenStatus').textContent = 'онлайн • бот-помощник';
+  document.getElementById('chatScreen').classList.add('open');
+  
+  if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
+  
+  const messagesDiv = document.getElementById('chatMessages');
+  messagesDiv.innerHTML = '';
+  
+  const welcomeMsg = document.createElement('div');
+  welcomeMsg.className = 'message bot';
+  welcomeMsg.innerHTML = `<div>👋 Привет! Я бот-помощник PulseCord.<br><br>Напиши <b>/help</b> чтобы увидеть команды.<br><br>Или задай любой вопрос!</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+  messagesDiv.appendChild(welcomeMsg);
+};
+
+function addBotMessage(userText) {
+  const messagesDiv = document.getElementById('chatMessages');
+  const userMsg = document.createElement('div');
+  userMsg.className = 'message me';
+  userMsg.innerHTML = `<div>${escapeHtml(userText)}</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+  messagesDiv.appendChild(userMsg);
+  
+  const lowerText = userText.toLowerCase();
+  let response = '🤖 Не понял команду. Напиши /help';
+  for (const [cmd, resp] of Object.entries(botResponses)) {
+    if (lowerText.includes(cmd)) { response = resp; break; }
+  }
+  
+  setTimeout(() => {
+    const botMsg = document.createElement('div');
+    botMsg.className = 'message bot';
+    botMsg.innerHTML = `<div>${response.replace(/\n/g,'<br>')}</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+    messagesDiv.appendChild(botMsg);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }, 500);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// ===== ПОИСК И СОЗДАНИЕ ЧАТА =====
 window.openSearchModal = function() {
   document.getElementById('searchModal').classList.add('open');
   document.getElementById('searchModalInput').value = '';
   document.getElementById('searchResults').innerHTML = '';
 };
-
-window.closeSearchModal = function() {
-  document.getElementById('searchModal').classList.remove('open');
-};
+window.closeSearchModal = function() { document.getElementById('searchModal').classList.remove('open'); };
 
 window.searchUsers = async function() {
   const input = document.getElementById('searchModalInput').value.trim().replace('@','').toLowerCase();
   const results = document.getElementById('searchResults');
-  if (input.length < 2) {results.innerHTML = '';return}
-  
+  if (input.length < 2) { results.innerHTML = ''; return; }
   try {
     const q = query(collection(db,'users'), where('username','>=',input), where('username','<=',input+'\uf8ff'));
     const snap = await getDocs(q);
-    if (snap.empty) {results.innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:20px">Никого не найдено</p>';return}
-    
+    if (snap.empty) { results.innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:20px">Никого не найдено</p>'; return; }
     results.innerHTML = snap.docs.map(d => {
       const u = d.data();
       if (u.uid === currentUser.uid) return '';
+      const avatar = u.avatar || '';
       return `
         <div class="search-result">
-          <div class="search-avatar">${(u.displayName||'U').charAt(0).toUpperCase()}</div>
+          <div class="search-avatar">${avatar ? `<img src="${avatar}">` : (u.displayName||'U').charAt(0).toUpperCase()}</div>
           <div class="search-info">
             <div class="search-name">${u.displayName}</div>
             <div class="search-username">@${u.username}</div>
           </div>
-          <div class="search-actions">
-            <button class="btn-secondary" onclick="addToFriends('${u.username}')">Добавить</button>
-            <button class="btn-primary" style="width:auto;padding:6px 12px" onclick="startChatWith('${u.username}','${u.displayName}')">Чат</button>
-          </div>
+          <button class="btn-primary" style="width:auto;padding:6px 12px" onclick="startChatWith('${u.username}','${u.displayName}','${u.uid}','${avatar.replace(/'/g,"\\'")}')">💬 Чат</button>
         </div>
       `;
     }).join('');
-  } catch(e) {
-    results.innerHTML = '<p style="color:var(--danger);text-align:center;padding:20px">Ошибка поиска</p>';
-  }
+  } catch(e) { results.innerHTML = '<p style="color:var(--danger);text-align:center;padding:20px">Ошибка</p>'; }
 };
 
-window.addToFriends = function(username) {
-  showToast('✅ @' + username + ' добавлен в друзья!');
-};
-
-window.startChatWith = function(username, displayName) {
-  const chatName = displayName || username;
-  chats.push({name: chatName, username: username, lastMsg: '', time: 'Сейчас', messages: []});
-  userData.chats = chats;
-  updateDoc(doc(db,'users',currentUser.uid),{chats:chats}).catch(()=>{});
-  renderChats();
-  closeSearchModal();
-  switchScreen('chats');
-  showToast('💬 Чат с @' + username + ' создан!');
-};
-
-// СОЗДАНИЕ НОВОГО ЧАТА
-window.openNewChatModal = function() {
-  document.getElementById('newChatModal').classList.add('open');
-  document.getElementById('newChatName').value = '';
-  document.getElementById('newChatMembers').value = '';
-};
-
-window.closeNewChatModal = function() {
-  document.getElementById('newChatModal').classList.remove('open');
-};
-
-window.createNewChat = function() {
-  const name = document.getElementById('newChatName').value.trim();
-  const members = document.getElementById('newChatMembers').value.trim();
-  if (!name) {showToast('❌ Введите название чата!');return}
+window.startChatWith = async function(username, displayName, partnerUid, avatar) {
+  const chatId = getChatId(currentUser.uid, partnerUid);
+  const chatRef = doc(db, 'chats', chatId);
+  const chatSnap = await getDoc(chatRef);
   
-  chats.push({name: name, members: members, lastMsg: '', time: 'Сейчас', messages: []});
-  userData.chats = chats;
-  updateDoc(doc(db,'users',currentUser.uid),{chats:chats}).catch(()=>{});
-  renderChats();
-  closeNewChatModal();
-  showToast('💬 Чат "' + name + '" создан!');
-};
-
-window.openChat = function(index) {
-  if (index === 'bot') {
-    showToast('🤖 Чат с ботом — в разработке');
-    return;
+  if (!chatSnap.exists()) {
+    await setDoc(chatRef, {
+      participants: [currentUser.uid, partnerUid],
+      participantNames: {[currentUser.uid]: userData.displayName, [partnerUid]: displayName},
+      participantUsernames: {[currentUser.uid]: userData.username, [partnerUid]: username},
+      participantAvatars: {[currentUser.uid]: userData.avatar||'', [partnerUid]: avatar||''},
+      lastMessage: '',
+      lastMessageTime: serverTimestamp(),
+      createdAt: serverTimestamp()
+    });
   }
-  showToast('💬 Открыт чат: ' + chats[index].name);
+  
+  closeSearchModal();
+  setTimeout(() => {
+    openUserChat(chatId);
+  }, 300);
+  showToast('💬 Чат с @' + username + ' открыт!');
 };
 
-// ПРОФИЛЬ
+// ===== СТАТУСЫ =====
+window.openAddStatus = function() { document.getElementById('addStatusModal').classList.add('open'); document.getElementById('statusText').value=''; document.getElementById('statusImage').value=''; };
+window.closeAddStatus = function() { document.getElementById('addStatusModal').classList.remove('open'); };
+
+window.publishStatus = async function() {
+  const text = document.getElementById('statusText').value.trim();
+  const imageFile = document.getElementById('statusImage').files[0];
+  if (!text && !imageFile) { showToast('❌ Текст или фото!'); return; }
+  let imageData = null;
+  if (imageFile) {
+    imageData = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsDataURL(imageFile);
+    });
+  }
+  await addDoc(collection(db, 'statuses'), {
+    userId: currentUser.uid,
+    username: userData.username,
+    displayName: userData.displayName,
+    avatar: userData.avatar || '',
+    text: text,
+    image: imageData,
+    timestamp: serverTimestamp(),
+    expiresAt: Date.now() + (48 * 60 * 60 * 1000)
+  });
+  closeAddStatus();
+  showToast('✅ Статус опубликован!');
+  loadStatuses();
+};
+
+async function loadStatuses() {
+  const feed = document.getElementById('statusesFeed');
+  const strip = document.getElementById('statusesStrip');
+  const empty = document.getElementById('statusesEmpty');
+  if (!feed) return;
+  const q = query(collection(db, 'statuses'), orderBy('timestamp', 'desc'));
+  const snap = await getDocs(q);
+  statuses = [];
+  snap.forEach(doc => { const s = doc.data(); if (s.expiresAt > Date.now()) statuses.push({id: doc.id, ...s}); });
+  if (statuses.length === 0) { feed.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  strip.innerHTML = '<div class="status-item" onclick="openAddStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>' +
+    statuses.filter(s => s.userId === currentUser.uid).map(s => `<div class="status-item" onclick="viewStatus('${s.id}')"><div class="status-ring"><div class="status-ring-inner">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(s.displayName||'U').charAt(0).toUpperCase()}</div></div><div class="status-label">Вы</div></div>`).join('');
+  feed.innerHTML = statuses.map(s => {
+    const hoursLeft = Math.floor((s.expiresAt - Date.now()) / (60*60*1000));
+    return `<div class="status-card" onclick="viewStatus('${s.id}')"><div class="status-card-header"><div class="status-card-avatar">${s.avatar?`<img src="${s.avatar}">`:(s.displayName||'U').charAt(0).toUpperCase()}</div><div style="flex:1"><div class="status-card-name">${s.displayName} ${s.userId===currentUser.uid?'(Вы)':''}</div><div class="status-card-time">@${s.username} • ${hoursLeft}ч</div></div></div>${s.text?`<div class="status-card-content">${escapeHtml(s.text)}</div>`:''}${s.image?`<div class="status-card-content"><img src="${s.image}"></div>`:''}</div>`;
+  }).join('');
+}
+
+window.viewStatus = function(id) {
+  const s = statuses.find(x => x.id === id);
+  if (!s) return;
+  const viewer = document.createElement('div');
+  viewer.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column';
+  viewer.innerHTML = `
+    <div style="padding:16px;display:flex;align-items:center;gap:12px;color:#fff">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover">`:(s.displayName||'U').charAt(0).toUpperCase()}</div>
+      <div><div style="font-weight:700">${s.displayName}</div><div style="font-size:11px;opacity:.7">@${s.username}</div></div>
+      <button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px">✕</button>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">
+      ${s.image?`<img src="${s.image}" style="max-width:100%;max-height:100%">`:''}
+      ${s.text?`<p style="color:#fff;font-size:18px;text-align:center;max-width:400px">${escapeHtml(s.text)}</p>`:''}
+    </div>
+  `;
+  document.body.appendChild(viewer);
+};
+
+// ===== МАГАЗИН =====
+function renderShop() {
+  const box = document.getElementById('shopItems');
+  if (!box) return;
+  box.innerHTML = shopItems.map((it,i) => {
+    const owned = userData?.owned?.includes(i);
+    return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name} ${it.sale?'<span class="sale-badge">SALE</span>':''}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':it.price+' 🍪'}</button></div>`;
+  }).join('');
+}
+
+window.buyItem = function(i) {
+  if (!userData) return;
+  const it = shopItems[i];
+  if (userData.owned?.includes(i)) { if (it.accent) changeAccent(it.accent); showToast('✅ Активировано: '+it.name); return; }
+  if (userData.cookies !== 999999 && userData.cookies < it.price) { showToast('❌ Не хватает 🍪!'); return; }
+  if (userData.cookies !== 999999) userData.cookies -= it.price;
+  userData.owned = userData.owned || [];
+  userData.owned.push(i);
+  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,owned:userData.owned}).catch(()=>{});
+  if (it.accent) changeAccent(it.accent);
+  showToast('✅ Куплено: '+it.name);
+  renderAll();
+};
+
+window.refreshShop = function() { showToast('🔄 Витрина обновлена'); renderShop(); };
+
+window.openPromoInput = function() {
+  const c = prompt('Введите промокод:');
+  if (!c) return;
+  const p = promos.find(x => x.code === c.toUpperCase());
+  if (!p) { showToast('❌ Не найден'); return; }
+  if (p.reward === 'cookies') { userData.cookies += p.amount; showToast('🍪+'+p.amount); }
+  if (p.reward === 'admin') { userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; showToast('👑 ADMINROOT активирован!'); }
+  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,vipStatus:userData.vipStatus,isAdmin:userData.isAdmin}).catch(()=>{});
+  renderAll();
+};
+
+// ===== ПРОФИЛЬ =====
 window.openProfile = function() {
   if (!userData) return;
   document.getElementById('profName').textContent = userData.displayName;
   document.getElementById('profVip').textContent = userData.vipStatus;
   document.getElementById('profHandle').textContent = '@' + userData.username;
-  document.getElementById('profMeta').textContent = userData.email + ' • 🍪 ' + (userData.cookies === '∞' ? '∞' : userData.cookies);
-  document.getElementById('profBioText').textContent = userData.bio || 'Привет! Я в PulseCord.';
+  document.getElementById('profMeta').textContent = userData.email + ' • 🍪 ' + (userData.cookies===999999?'∞':userData.cookies);
+  document.getElementById('profBioText').textContent = userData.bio || 'Привет!';
   document.getElementById('profNameInput').value = userData.displayName;
   document.getElementById('profBioInput').value = userData.bio || '';
-  
   const avatarImg = document.getElementById('avatarImg');
   const avatarLetter = document.getElementById('avatarLetter');
-  if (userData.avatar) {avatarImg.src = userData.avatar;avatarImg.style.display = 'block';avatarLetter.style.display = 'none'}
-  else {avatarImg.style.display = 'none';avatarLetter.style.display = 'flex';avatarLetter.textContent = (userData.displayName || 'U').charAt(0).toUpperCase()}
-  
+  if (userData.avatar) { avatarImg.src = userData.avatar; avatarImg.style.display='block'; avatarLetter.style.display='none'; }
+  else { avatarImg.style.display='none'; avatarLetter.style.display='flex'; avatarLetter.textContent = (userData.displayName||'U').charAt(0).toUpperCase(); }
   const bannerImg = document.getElementById('bannerImg');
-  if (userData.banner) {bannerImg.src = userData.banner;bannerImg.style.display = 'block'}
-  else {bannerImg.style.display = 'none'}
-  
+  if (userData.banner) { bannerImg.src = userData.banner; bannerImg.style.display='block'; }
+  else { bannerImg.style.display='none'; }
   document.getElementById('profileOverlay').classList.add('open');
 };
-
-window.closeProfile = function() {document.getElementById('profileOverlay').classList.remove('open')};
-
+window.closeProfile = function() { document.getElementById('profileOverlay').classList.remove('open'); };
 window.saveProfile = function() {
   if (!userData) return;
   const newName = document.getElementById('profNameInput').value.trim();
   const newBio = document.getElementById('profBioInput').value.trim();
   if (newName) userData.displayName = newName;
   if (newBio) userData.bio = newBio;
-  updateDoc(doc(db, 'users', currentUser.uid), {displayName: userData.displayName, bio: userData.bio}).then(() => {showToast('✅ Профиль сохранён!');renderAll();closeProfile()}).catch(() => showToast('❌ Ошибка'));
+  updateDoc(doc(db,'users',currentUser.uid),{displayName:userData.displayName,bio:userData.bio}).then(()=>{showToast('✅ Сохранено!');renderAll();closeProfile()}).catch(()=>showToast('❌ Ошибка'));
 };
-
 window.handleAvatarUpload = function(event) {
-  const file = event.target.files[0];if (!file) return;
+  const file = event.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      const canvas = document.createElement('canvas');const size = 200;canvas.width = size;canvas.height = size;
-      const ctx = canvas.getContext('2d');const minDim = Math.min(img.width, img.height);
-      const sx = (img.width - minDim) / 2;const sy = (img.height - minDim) / 2;
+      const canvas = document.createElement('canvas'); const size = 200; canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d'); const minDim = Math.min(img.width, img.height);
+      const sx = (img.width - minDim)/2; const sy = (img.height - minDim)/2;
       ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-      const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      userData.avatar = croppedDataUrl;
-      document.getElementById('avatarImg').src = croppedDataUrl;document.getElementById('avatarImg').style.display = 'block';document.getElementById('avatarLetter').style.display = 'none';
-      updateDoc(doc(db, 'users', currentUser.uid), {avatar: croppedDataUrl}).catch(()=>{});
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      userData.avatar = dataUrl;
+      document.getElementById('avatarImg').src = dataUrl; document.getElementById('avatarImg').style.display='block'; document.getElementById('avatarLetter').style.display='none';
+      updateDoc(doc(db,'users',currentUser.uid),{avatar:dataUrl}).catch(()=>{});
       showToast('✅ Фото обновлено!');
-    };img.src = e.target.result;
-  };reader.readAsDataURL(file);
+    }; img.src = e.target.result;
+  }; reader.readAsDataURL(file);
 };
-
 window.handleBannerUpload = function(event) {
-  const file = event.target.files[0];if (!file) return;
+  const file = event.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      const canvas = document.createElement('canvas');canvas.width = 600;canvas.height = 200;
-      const ctx = canvas.getContext('2d');const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-      const x = (canvas.width - img.width * scale) / 2;const y = (canvas.height - img.height * scale) / 2;
-      ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
-      const bannerDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      userData.banner = bannerDataUrl;
-      document.getElementById('bannerImg').src = bannerDataUrl;document.getElementById('bannerImg').style.display = 'block';
-      updateDoc(doc(db, 'users', currentUser.uid), {banner: bannerDataUrl}).catch(()=>{});
+      const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 200;
+      const ctx = canvas.getContext('2d'); const scale = Math.max(canvas.width/img.width, canvas.height/img.height);
+      const x = (canvas.width - img.width*scale)/2; const y = (canvas.height - img.height*scale)/2;
+      ctx.drawImage(img, x, y, img.width*scale, img.height*scale);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      userData.banner = dataUrl;
+      document.getElementById('bannerImg').src = dataUrl; document.getElementById('bannerImg').style.display='block';
+      updateDoc(doc(db,'users',currentUser.uid),{banner:dataUrl}).catch(()=>{});
       showToast('✅ Баннер обновлён!');
-    };img.src = e.target.result;
-  };reader.readAsDataURL(file);
+    }; img.src = e.target.result;
+  }; reader.readAsDataURL(file);
 };
 
 onAuthStateChanged(auth, async user => {
   if (user) {
     currentUser = user;
     const snap = await getDoc(doc(db, 'users', user.uid));
-    if (snap.exists()) {userData = snap.data();chats = userData.chats || [];applyUserTheme();renderAll();showApp()}
-    else {showAuth()}
+    if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); }
+    else { showAuth(); }
   } else {
     const saved = localStorage.getItem('pulsecord_session');
-    if (saved) {try {const s = JSON.parse(saved);const snap = await getDoc(doc(db, 'users', s.uid));if (snap.exists()) {userData = snap.data();chats = userData.chats || [];applyUserTheme();renderAll();showApp();return}} catch (e) {}}
+    if (saved) { try { const s = JSON.parse(saved); const snap = await getDoc(doc(db,'users',s.uid)); if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); return; } } catch(e) {} }
     showAuth();
   }
 });
