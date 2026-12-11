@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-accent="purple">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PulseCord v1.0 (Beta)</title>
+<style>
+:root{
+  --bg-app:#09080c; --bg-surface:#111017; --bg-elevated:#181622; --bg-card:#14121d;
+  --bg-input:#1d1a29; --bg-hover:#211e30; --text-primary:#f6f5fb; --text-secondary:#a29db8;
+  --text-muted:#6c6782; --border:rgba(255,255,255,.08); --accent:#8b5cf6; --accent-2:#a855f7;
+  --accent-soft:rgba(139,92,246,.16); --accent-glow:0 0 24px rgba(139,92,246,.35);
+  --success:#22c55e; --warning:#f59e0b; --danger:#ef4444; --cookie:#fbbf24;
+  --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
+  --shadow:0 18px 45px rgba(0,0,0,.55);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+}
+[data-theme="light"]{
+  --bg-app:#f3f1fa; --bg-surface:#fff; --bg-elevated:#ece8f8; --bg-card:#f8f7fc;
+  --bg-input:#e9e4f5; --bg-hover:#e2dcf2; --text-primary:#14121f; --text-secondary:#4e4966;
+  --text-muted:#7a7494; --border:rgba(20,18,31,.1); --shadow:0 14px 35px rgba(42,27,94,.12);
+}
+[data-accent="cyan"]{--accent:#06b6d4;--accent-2:#3b82f6;--accent-soft:rgba(6,182,212,.16);--accent-glow:0 0 24px rgba(6,182,212,.35);}
+[data-accent="pink"]{--accent:#ec4899;--accent-2:#a855f7;--accent-soft:rgba(236,72,153,.16);--accent-glow:0 0 24px rgba(236,72,153,.35);}
+[data-accent="emerald"]{--accent:#10b981;--accent-2:#06b6d4;--accent-soft:rgba(16,185,129,.16);--accent-glow:0 0 24px rgba(16,185,129,.35);}
+[data-accent="amber"]{--accent:#f59e0b;--accent-2:#ef4444;--accent-soft:rgba(245,158,11,.16);--accent-glow:0 0 24px rgba(245,158,11,.35);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg-app);color:var(--text-primary);font-family:var(--font);overflow:hidden}
+button,input,textarea,select{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+input,textarea,select{outline:none}
+@keyframes pulseAnim{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+@keyframes floatGlow{0%,100%{box-shadow:0 0 12px var(--accent)}50%{box-shadow:0 0 24px var(--accent-2)}}
+.anim-avatar{animation:floatGlow 2.4s infinite ease-in-out}
+.app-shell{position:relative;width:100%;max-width:520px;height:100dvh;margin:0 auto;background:var(--bg-surface);display:flex;flex-direction:column;overflow:hidden}
+.auth-screen{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface);display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
+.auth-brand{text-align:center;margin-bottom:22px}
+.auth-logo{display:inline-flex;align-items:center;gap:10px;font-size:28px;font-weight:800}
+.auth-logo svg{width:34px;height:34px;color:var(--accent);filter:drop-shadow(0 0 10px var(--accent))}
+.auth-slogan{font-size:13px;color:var(--text-secondary);margin-top:6px}
+.auth-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg-input);border-radius:var(--radius-sm);padding:4px;margin-bottom:18px}
+.auth-tab{padding:9px;border-radius:8px;font-weight:600;font-size:14px;color:var(--text-secondary)}
+.auth-tab.active{background:var(--accent);color:#fff}
+.field-group{margin-bottom:14px}
+.field-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:600}
+.field-input,.field-textarea,.field-select{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-size:14px}
+.field-input:focus,.field-textarea:focus,.field-select:focus{border-color:var(--accent)}
+.field-textarea{min-height:76px;resize:vertical}
+.field-hint{font-size:11px;margin-top:5px;color:var(--text-muted)}
+.field-hint.ok{color:var(--success)}
+.field-hint.err{color:var(--danger)}
+.btn-primary{width:100%;padding:12px 16px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;font-size:14px;box-shadow:var(--accent-glow)}
+.btn-primary:active{transform:scale(.98)}
+.btn-secondary{padding:9px 13px;border-radius:var(--radius-sm);background:var(--bg-input);border:1px solid var(--border);font-size:13px;font-weight:600}
+.btn-danger{padding:9px 13px;border-radius:var(--radius-sm);background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);font-size:13px;font-weight:600}
+.main-app{display:none;flex-direction:column;height:100%}
+.top-header{padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-surface)}
+.brand-title{font-size:21px;font-weight:800;display:flex;align-items:center;gap:6px}
+.pulse-wave{width:24px;height:24px;color:var(--accent);animation:pulseAnim 2.2s infinite}
+.header-actions{display:flex;align-items:center;gap:8px}
+.vpn-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg-elevated);border:1px solid var(--border);color:var(--text-secondary)}
+.vpn-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--success)}
+.cookie-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.35);color:var(--cookie);font-size:12px;font-weight:700}
+.avatar-mini-wrap{position:relative;width:36px;height:36px;cursor:pointer}
+.avatar-mini{width:36px;height:36px;border-radius:50%;background:var(--bg-elevated);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;overflow:hidden}
+.status-dot-badge{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg-surface);background:var(--success)}
+.search-bar-wrap{padding:4px 16px 10px;display:flex;gap:8px}
+.search-box{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:9px 14px}
+.search-box input{width:100%;background:none;font-size:14px}
+.icon-round-btn{width:40px;height:40px;border-radius:50%;background:var(--bg-input);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.icon-round-btn.accent{background:var(--accent);color:#fff;border:none;box-shadow:var(--accent-glow)}
+.main-scroll{flex:1;overflow-y:auto;padding:0 16px 24px}
+.section-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.bot-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
+.bot-icon{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.badge-new{background:#14b8a6;color:#052e2b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+.list-row{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:var(--radius-md);cursor:pointer}
+.list-row:hover{background:var(--bg-hover)}
+.row-avatar{width:48px;height:48px;border-radius:50%;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex-shrink:0;overflow:hidden}
+.row-body{flex:1;min-width:0}
+.row-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.row-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:5px}
+.row-time{font-size:11px;color:var(--text-muted)}
+.row-sub{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.vip-tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(139,92,246,.35)}
+.empty-state{text-align:center;padding:36px 18px;background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius-lg);margin-top:8px}
+.empty-state p{color:var(--text-secondary);font-size:13px;margin:8px 0 14px;line-height:1.45}
+.empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg-surface);border-top:1px solid var(--border);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:12}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:10px;color:var(--text-muted);font-size:11px;font-weight:600}
+.nav-btn.active{color:var(--accent)}
+.nav-btn span.ico{font-size:18px;line-height:1}
+.overlay-panel{position:absolute;inset:0;z-index:35;background:var(--bg-surface);display:none;flex-direction:column}
+.overlay-panel.open{display:flex}
+.panel-header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border)}
+.panel-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.panel-body{flex:1;overflow-y:auto;padding:14px}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg-bubble{max-width:82%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.42;word-break:break-word}
+.msg-bubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-bottom-right-radius:4px}
+.msg-bubble.them{align-self:flex-start;background:var(--bg-elevated);border:1px solid var(--border);border-bottom-left-radius:4px}
+.msg-bubble.sys{align-self:center;max-width:92%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-size:12px;border-radius:999px;padding:6px 14px}
+.chat-input-bar{padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:6px}
+.chat-input-bar input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:14px}
+.call-overlay{position:absolute;inset:0;z-index:55;background:radial-gradient(circle at center,rgba(139,92,246,.28),#07060a 75%);display:none;flex-direction:column;justify-content:space-between;padding:28px 20px;color:#fff}
+.call-overlay.open{display:flex}
+.call-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.call-controls{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.call-btn{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:20px}
+.call-btn.active{background:var(--accent)}
+.call-btn.hangup{background:var(--danger)}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
+.card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.discord-banner{height:86px;border-radius:var(--radius-md);background:linear-gradient(120deg,var(--accent),var(--accent-2),#1e1b4b);position:relative;margin-bottom:36px}
+.discord-avatar-big{position:absolute;left:14px;bottom:-30px;width:68px;height:68px;border-radius:50%;border:4px solid var(--bg-card);background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg-elevated);border:1px solid var(--accent);color:var(--text-primary);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;transition:transform .25s ease;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.pin-screen{position:absolute;inset:0;z-index:70;background:var(--bg-surface);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px}
+.pin-screen.open{display:flex}
+.shop-item{display:flex;align-items:center;gap:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
+.shop-icon{font-size:28px}
+.shop-info{flex:1;min-width:0}
+.shop-info h3{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.shop-info p{font-size:12px;color:var(--text-secondary);line-height:1.4}
+.buy-btn{padding:8px 14px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.buy-btn.owned{background:var(--bg-input);color:var(--text-secondary);border:1px solid var(--border)}
+.sale-badge{background:#14b8a6;color:#052e2b;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px}
+.timer-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.task-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.task-info{flex:1}
+.task-info h4{font-size:14px;font-weight:700;margin-bottom:3px}
+.task-info p{font-size:12px;color:var(--text-muted)}
+.task-status{font-size:11px;color:var(--text-secondary);white-space:nowrap}
+.balance-card{background:linear-gradient(135deg,rgba(139,92,246,.18),rgba(251,191,36,.08));border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.balance-amount{font-size:32px;font-weight:800;color:var(--cookie)}
+.balance-status{font-size:12px;color:var(--text-secondary);margin-top:4px}
+.settings-section{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px}
+.statuses-strip{display:flex;gap:12px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.statuses-strip::-webkit-scrollbar{display:none}
+.status-item{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex-shrink:0;cursor:pointer}
+.status-ring{width:56px;height:56px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center}
+.status-ring.add{background:var(--bg-elevated);border:1.5px dashed var(--text-muted);padding:0;font-size:22px;color:var(--text-muted)}
+.status-ring-inner{width:100%;height:100%;border-radius:50%;background:var(--bg-card);border:2px solid var(--bg-surface);display:flex;align-items:center;justify-content:center;font-weight:700}
+.status-label{font-size:11px;color:var(--text-secondary);max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app-shell" id="appShell">
+
+<!-- AUTH -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-brand">
+    <div class="auth-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12h4l2-6 4 12 3-8 2 2h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>PulseCord</span>
+    </div>
+    <div class="auth-slogan">Твой ритм. Твои правила. Твоя свобода. • v1.0 Beta</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabReg" onclick="switchAuthTab('reg')">Регистрация</button>
+      <button class="auth-tab" id="tabLogin" onclick="switchAuthTab('login')">Вход</button>
+    </div>
+    <div id="regForm">
+      <div class="field-group"><div class="field-label"><span>Электронная почта *</span><span>Без телефона</span></div><input class="field-input" id="regEmail" type="email" placeholder="you@example.com"></div>
+      <div class="field-group"><div class="field-label"><span>Уникальный @username *</span><span>Начинается с @</span></div><input class="field-input" id="regHandle" type="text" placeholder="@your_nick" oninput="checkRegHandle()"><div class="field-hint" id="regHandleHint">Укажите уникальный юзернейм, например @neo_wave</div></div>
+      <div class="field-group"><div class="field-label"><span>Отображаемое имя</span></div><input class="field-input" id="regName" type="text" placeholder="Как вас зовут"></div>
+      <div class="field-group"><div class="field-label"><span>Пароль *</span></div><input class="field-input" id="regPass" type="password" placeholder="Минимум 6 символов"></div>
+      <button class="btn-primary" onclick="registerNewUser()">Создать аккаунт и получить 100 🍪</button>
+    </div>
+    <div id="loginForm" style="display:none">
+      <div class="field-group"><div class="field-label"><span>Email или @username</span></div><input class="field-input" id="loginEmail" type="text" placeholder="you@example.com или @nick"></div>
+      <div class="field-group"><div class="field-label"><span>Пароль</span></div><input class="field-input" id="loginPass" type="password" placeholder="Введите пароль"></div>
+      <button class="btn-primary" onclick="loginUser()">Войти в PulseCord</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div class="pin-screen" id="pinScreen">
+  <div style="font-size:48px">🔐</div>
+  <h2 style="font-weight:800">Вход по PIN-коду</h2>
+  <p style="color:var(--text-secondary);font-size:13px;text-align:center">Введите ваш код безопасности для доступа к чатам</p>
+  <input class="field-input" id="pinInput" type="password" placeholder="PIN-код" style="max-width:260px;text-align:center;font-size:18px;letter-spacing:6px">
+  <button class="btn-primary" style="max-width:260px" onclick="unlockPin()">Разблокировать PulseCord</button>
+</div>
+
+<!-- MAIN APP -->
+<div class="main-app" id="mainApp">
+  <div class="top-header">
+    <div class="brand-title">
+      <svg class="pulse-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12h4l2-6 4 12 3-8 2 2h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PulseCord
+    </div>
+    <div class="header-actions">
+      <div class="vpn-chip"><span class="dot"></span>VPN: ON</div>
+      <div class="cookie-pill">🍪 <span id="headerCookies">100</span></div>
+      <div class="avatar-mini-wrap" onclick="openProfile()">
+        <div class="avatar-mini" id="headerAvatar">U</div>
+        <div class="status-dot-badge"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-bar-wrap">
+    <div class="search-box">🔍 <input id="searchInput" type="text" placeholder="Поиск по @юзеру, друзьям или..."></div>
+    <button class="icon-round-btn" onclick="openAddFriend()">👥</button>
+    <button class="icon-round-btn accent" onclick="openNewChat()">＋</button>
+  </div>
+
+  <div class="main-scroll">
+    <!-- ЧАТЫ -->
+    <div class="screen active" id="screen-chats">
+      <div class="bot-card" onclick="openBotChat()">
+        <div class="bot-icon">🤖</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px">PulseCord Bot <span class="badge-new">New</span></div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:3px">👋 Привет! Я бот-помощник. Подскажу по 🍪, статусам и ботам.</div>
+        </div>
+      </div>
+      <div class="section-title"><span>Чаты и группы (<span id="chatCount">0</span>)</span><span style="color:var(--accent);font-size:12px;cursor:pointer" onclick="openNewChat()">+ Создать</span></div>
+      <div class="empty-state" id="chatsEmpty">
+        <div style="font-size:32px">💬</div>
+        <h3 style="margin:8px 0">Список чатов пуст</h3>
+        <p>Добавьте пользователей по @юзернейму через кнопку «👥» и создайте свой чат или группу.</p>
+        <div class="empty-actions">
+          <button class="btn-secondary" onclick="openAddFriend()">👥 Добавить по @</button>
+          <button class="btn-primary" style="width:auto" onclick="openNewChat()">+ Новый чат</button>
+        </div>
+      </div>
+      <div id="chatList"></div>
+      <div class="section-title"><span>Друзья (<span id="friendsCount">0</span>)</span><span style="color:var(--accent);font-size:12px;cursor:pointer" onclick="openAddFriend()">+ По @юзеру</span></div>
+      <div id="friendsList" style="color:var(--text-secondary);font-size:13px;padding:10px">Пока нет друзей. Нажмите «👥» и добавьте пользователя по @юзернейму.</div>
+    </div>
+
+    <!-- СТАТУСЫ -->
+    <div class="screen" id="screen-statuses">
+      <div class="section-title">Активные статусы (48 часов)</div>
+      <div class="statuses-strip">
+        <div class="status-item" onclick="addStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:6px">Новый статус (фото / видео / текст)</h3>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Длительность 48 часов, после чего сохраняется в архиве. Можно скрыть от выбранных людей.</p>
+        <button class="btn-primary" onclick="addStatus()">Выложить статус</button>
+      </div>
+      <div class="section-title">История / Архив статусов (0)</div>
+      <div class="card" style="color:var(--text-secondary);font-size:13px">Архив пока пуст.</div>
+    </div>
+
+    <!-- МАГАЗИН -->
+    <div class="screen" id="screen-shop">
+      <div class="balance-card">
+        <div>
+          <div style="font-size:12px;color:var(--text-secondary)">Ваш баланс</div>
+          <div class="balance-amount">🍪 <span id="shopCookies">100</span></div>
+          <div class="balance-status">Статус: <span id="shopVip">Обычный</span></div>
+        </div>
+        <div style="font-size:48px">🍪</div>
+      </div>
+      <div class="section-title"><span>Витрина магазина (смена каждые 10 мин)</span><span class="timer-chip">⏳ <span id="shopTimer">10:00</span></span></div>
+      <div id="shopItems"></div>
+      <div class="section-title">Задания за 🍪 печеньки (от 10 до 100 🍪)</div>
+      <div class="task-item"><div class="task-info"><h4>Отправьте 10 сообщений <span style="color:var(--cookie)">+25 🍪</span></h4><p>Прогресс: <span id="task1">0</span>/10</p></div><div class="task-status">В процессе</div></div>
+      <div class="task-item"><div class="task-info"><h4>Отправьте 30 сообщений <span style="color:var(--cookie)">+60 🍪</span></h4><p>Прогресс: <span id="task2">0</span>/30</p></div><div class="task-status">В процессе</div></div>
+      <div class="task-item"><div class="task-info"><h4>Выложите 1 статус <span style="color:var(--cookie)">+20 🍪</span></h4><p>Прогресс: 0/1</p></div><div class="task-status">В процессе</div></div>
+      <div class="task-item"><div class="task-info"><h4>Добавьте друга по @юзернейму <span style="color:var(--cookie)">+15 🍪</span></h4><p>Прогресс: 0/1</p></div><div class="task-status">В процессе</div></div>
+    </div>
+
+    <!-- НАСТРОЙКИ -->
+    <div class="screen" id="screen-settings">
+      <div class="card">
+        <div class="card-row">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar-mini" style="width:48px;height:48px;font-size:18px" id="settingsAvatar">U</div>
+            <div>
+              <div style="font-weight:700;font-size:15px" id="settingsName">User</div>
+              <div style="font-size:12px;color:var(--accent)" id="settingsHandle">@user</div>
+              <div style="font-size:11px;color:var(--text-muted)" id="settingsEmail">email</div>
+            </div>
+          </div>
+          <button class="btn-secondary" onclick="openProfile()">Профиль</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-row">
+          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">🎟️ Промокоды</h3><p style="font-size:12px;color:var(--text-secondary)">Активация промокодов на 🍪, статусы и предметы</p></div>
+          <button class="btn-primary" style="width:auto;padding:8px 14px" onclick="openPromoInput()">Ввести код</button>
+        </div>
+      </div>
+      <div class="settings-section">🛡️ Настройки для админов</div>
+      <div class="card" id="adminCard">
+        <div class="card-row">
+          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">Права администратора</h3><p style="font-size:12px;color:var(--text-secondary)">Статус: <span id="adminStatus">Выключен</span></p></div>
+          <button class="btn-primary" style="width:auto;padding:8px 14px" id="adminBtn" onclick="toggleAdmin()">Включить админку</button>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Включите права администратора или введите промокод ADMINROOT.</p>
+        <div id="adminTools" style="display:none;margin-top:12px">
+          <button class="btn-primary" style="margin-bottom:8px" onclick="openCreatePromo()">🎟️ Создать промокод и выбрать награду</button>
+          <button class="btn-secondary" style="width:100%;margin-bottom:8px" onclick="showToast('🎁 Выдача предметов — в разработке')">🎁 Выдать предмет, 🍪 или VIP-статус</button>
+          <button class="btn-secondary" style="width:100%" onclick="refreshShop()">🔄 Обновить витрину магазина сейчас</button>
+        </div>
+      </div>
+      <div class="settings-section">11.1 Язык / Language</div>
+      <div class="card"><div class="card-row"><span style="font-weight:600">Язык интерфейса</span><select class="field-select" style="width:auto" id="langSelect"><option>Русский</option><option>English</option></select></div></div>
+      <div class="settings-section">11.2 Хранилище в чатах (<span id="storageTotal">0.0</span> МБ)</div>
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
+          <div>🎬 Видео: <b>0 МБ</b></div><div>📦 APK: <b>0 МБ</b></div>
+          <div>🖼️ Фото: <b>0 МБ</b></div><div>📄 Документы: <b>0</b></div>
+          <div>🎵 Аудио: <b>0 МБ</b></div><div>🧹 Кэш: <b>12 МБ</b></div>
+        </div>
+        <button class="btn-secondary" style="margin-top:12px" onclick="showToast('🧹 Кэш очищен')">Очистить кэш</button>
+      </div>
+      <div class="settings-section">11.3 Стиль чата и тема</div>
+      <div class="card">
+        <div class="card-row" style="margin-bottom:10px"><span style="font-weight:600">Режим темы</span><select class="field-select" style="width:auto" id="themeSelect" onchange="changeTheme(this.value)"><option value="dark">Тёмная тема</option><option value="light">Светлая тема</option></select></div>
+        <div class="card-row"><span style="font-weight:600">Цвет интерфейса</span><select class="field-select" style="width:auto" id="accentSelect" onchange="changeAccent(this.value)"><option value="purple">Фиолетовый</option><option value="cyan">Циан</option><option value="pink">Розовый</option><option value="emerald">Изумрудный</option><option value="amber">Янтарный</option></select></div>
+      </div>
+      <div class="settings-section">11.4 и 12. Безопасность и вход</div>
+      <div class="card">
+        <p style="font-size:12px;color:var(--success);margin-bottom:10px">🔒 Шифрование данных: активно</p>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">PIN-код при входе в приложение</div>
+        <div class="card-row"><input class="field-input" id="pinSet" type="password" placeholder="PIN-код" style="flex:1"><button class="btn-primary" style="width:auto;padding:8px 14px" onclick="savePin()">Сохранить</button></div>
+        <div class="card-row" style="margin-top:12px">
+          <button class="btn-secondary" onclick="logoutUser()">Выйти из аккаунта</button>
+          <button class="btn-danger" onclick="resetAll()">Сбросить все данные</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-chats" onclick="switchScreen('chats',this)"><span class="ico">💬</span>Чаты</button>
+    <button class="nav-btn" id="nav-statuses" onclick="switchScreen('statuses',this)"><span class="ico">⭕</span>Статусы</button>
+    <button class="nav-btn" id="nav-shop" onclick="switchScreen('shop',this)"><span class="ico">🍪</span>Магазин</button>
+    <button class="nav-btn" id="nav-settings" onclick="switchScreen('settings',this)"><span class="ico">⚙️</span>Настройки</button>
+  </div>
+</div>
+
+<!-- CHAT OVERLAY -->
+<div class="overlay-panel" id="chatOverlay">
+  <div class="panel-header">
+    <button class="icon-round-btn" onclick="closeChat()">←</button>
+    <div class="panel-title"><span id="chatTitle">PulseCord Bot</span></div>
+    <button class="icon-round-btn" onclick="startCall()">📞</button>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-input-bar">
+    <button class="icon-round-btn" style="width:36px;height:36px" onclick="showToast('📎 Вложения — в разработке')">📎</button>
+    <input id="msgInput" type="text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="icon-round-btn" style="width:36px;height:36px" onclick="showToast('🎤 Голосовые — в разработке')">🎤</button>
+    <button class="icon-round-btn accent" style="width:36px;height:36px" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<!-- CALL OVERLAY -->
+<div class="call-overlay" id="callOverlay">
+  <div class="call-stage">
+    <div class="avatar-mini" style="width:96px;height:96px;font-size:32px" id="callAvatar">U</div>
+    <h2 style="font-size:22px;font-weight:800" id="callName">PulseCord Bot</h2>
+    <p style="color:var(--text-secondary)">Звонок • <span id="callTimer">00:00</span></p>
+    <div style="background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;max-width:320px;margin-top:10px">
+      <div style="font-size:13px;color:var(--accent);font-weight:700;margin-bottom:4px">🖥️ Демонстрация экрана активна</div>
+      <div style="font-size:11px;color:var(--text-secondary)">1080p • 60 FPS — трансляция экрана в реальном времени</div>
+    </div>
+  </div>
+  <div class="call-controls">
+    <button class="call-btn" onclick="toggleCallBtn(this)">🎙️</button>
+    <button class="call-btn" onclick="toggleCallBtn(this)">📹</button>
+    <button class="call-btn active" onclick="toggleCallBtn(this)">🖥️</button>
+    <button class="call-btn hangup" onclick="endCall()">📞</button>
+  </div>
+</div>
+
+<!-- PROFILE OVERLAY -->
+<div class="overlay-panel" id="profileOverlay">
+  <div class="panel-header">
+    <button class="icon-round-btn" onclick="closeProfile()">←</button>
+    <div class="panel-title"><span>Профиль (как в Discord)</span></div>
+    <div style="width:40px"></div>
+  </div>
+  <div class="panel-body">
+    <div class="discord-banner"><div class="discord-avatar-big" id="profAvatarBig">U</div></div>
+    <h2 style="font-size:20px;font-weight:800" id="profName">User</h2>
+    <div style="font-size:13px;color:var(--accent);margin:3px 0" id="profHandle">@user</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px" id="profMeta">email • С 08.12.2026 • 🍪 100</div>
+    <div class="field-group"><div class="field-label"><span>Изменить имя</span></div><input class="field-input" id="profNameInput" type="text"></div>
+    <div class="field-group"><div class="field-label"><span>Уникальный @юзернейм</span></div><input class="field-input" id="profHandleInput" type="text"><div class="field-hint">Занятые ники нельзя занять повторно.</div></div>
+    <div class="field-group"><div class="field-label"><span>Фото профиля</span></div><input class="field-input" type="file" accept="image/*"></div>
+    <div class="field-group"><div class="field-label"><span>Сетевой статус</span></div><select class="field-select" id="profStatus"><option>🟢 В сети</option><option>🟡 Отошёл</option><option>🔴 Не беспокоить</option><option>⚫ Не в сети</option></select></div>
+    <div class="field-group"><div class="field-label"><span>О себе</span></div><textarea class="field-textarea" id="profBio" placeholder="Привет! Я в PulseCord."></textarea></div>
+    <button class="btn-primary" onclick="saveProfile()">Сохранить профиль</button>
+  </div>
+</div>
+
+<!-- CREATE PROMO OVERLAY -->
+<div class="overlay-panel" id="promoOverlay">
+  <div class="panel-header">
+    <button class="icon-round-btn" onclick="closePromo()">←</button>
+    <div class="panel-title"><span>Создать промокод (Админ)</span></div>
+    <div style="width:40px"></div>
+  </div>
+  <div class="panel-body">
+    <div class="field-group"><div class="field-label"><span>Код промокода</span></div><input class="field-input" id="promoCode" type="text" placeholder="Например: VIP2026 или COOKIE500"></div>
+    <div class="field-group"><div class="field-label"><span>Что выдаёт промокод</span></div><select class="field-select" id="promoType"><option value="cookies">🍪 Печеньки</option><option value="vip">👑 VIP / Админ-статус</option><option value="item">🎁 Предмет</option></select></div>
+    <div class="field-group" id="promoAmountGroup"><div class="field-label"><span>Количество 🍪 Печенек</span></div><input class="field-input" id="promoAmount" type="number" value="150"></div>
+    <div class="field-group" id="promoItemGroup" style="display:none"><div class="field-label"><span>Название предмета</span></div><input class="field-input" id="promoItem" type="text" placeholder="Например: Эксклюзивный значок"></div>
+    <button class="btn-primary" onclick="createPromo()">Создать промокод</button>
+    <div class="settings-section" style="margin-top:20px">Активные промокоды (<span id="promoCount">2</span>)</div>
+    <div id="promoList"></div>
+  </div>
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAq3xVH768KLNl9Moig9AX9ydW506KKYoE",
+  authDomain: "pulsecord-a3456.firebaseapp.com",
+  projectId: "pulsecord-a3456",
+  storageBucket: "pulsecord-a3456.firebasestorage.app",
+  messagingSenderId: "192377786465",
+  appId: "1:192377786465:web:04851b8c09b0feea245a20"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+
+let currentUser = null;
+let userData = null;
+let shopSeconds = 600;
+let callSeconds = 0;
+let callInterval = null;
+
+const shopItems = [
+  {icon:'💗', name:'Тема: Кибер Пинк', desc:'Ярко-розовый акцентный цвет интерфейса.', price:51, sale:true, accent:'pink'},
+  {icon:'💚', name:'Тема: Изумруд', desc:'Изумрудный акцентный цвет интерфейса.', price:60, accent:'emerald'},
+  {icon:'🧡', name:'Тема: Янтарь', desc:'Тёплый янтарный акцентный цвет интерфейса.', price:60, accent:'amber'},
+  {icon:'✨', name:'Анимация аватара', desc:'Свечение и пульсация вашего фото профиля.', price:80},
+  {icon:'🔮', name:'Неоновая рамка профиля', desc:'Редкая рамка для карточки профиля.', price:119, sale:true}
+];
+
+function showToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+function showApp(){document.getElementById('authScreen').style.display='none';document.getElementById('mainApp').style.display='flex'}
+function showAuth(){document.getElementById('authScreen').style.display='flex';document.getElementById('mainApp').style.display='none';document.getElementById('pinScreen').classList.remove('open')}
+
+window.switchAuthTab=function(tab){
+  const r=document.getElementById('regForm'),l=document.getElementById('loginForm'),tr=document.getElementById('tabReg'),tl=document.getElementById('tabLogin');
+  if(tab==='reg'){r.style.display='block';l.style.display='none';tr.classList.add('active');tl.classList.remove('active')}
+  else{r.style.display='none';l.style.display='block';tr.classList.remove('active');tl.classList.add('active')}
+};
+
+window.switchScreen=function(name,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const scr=document.getElementById('screen-'+name);if(scr)scr.classList.add('active');
+  if(btn)btn.classList.add('active');
+};
+
+window.registerNewUser=async function(){
+  const email=document.getElementById('regEmail').value.trim();
+  const handle=document.getElementById('regHandle').value.trim().replace('@','').toLowerCase();
+  const name=document.getElementById('regName').value.trim();
+  const pass=document.getElementById('regPass').value;
+  if(!email||!handle||!pass){showToast('❌ Заполни все обязательные поля!');return}
+  if(handle.length<3){showToast('❌ Ник должен быть минимум 3 символа!');return}
+  if(pass.length<6){showToast('❌ Пароль должен быть минимум 6 символов!');return}
+  try{
+    const q=query(collection(db,'users'),where('username','==',handle));
+    const snap=await getDocs(q);
+    if(!snap.empty){showToast('❌ Этот @username уже занят!');return}
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    const u=cred.user;
+    const profile={uid:u.uid,email,username:handle,displayName:name||handle,cookies:100,vipStatus:'Обычный',isAdmin:false,bio:'Привет! Я в PulseCord.',createdAt:new Date().toISOString(),theme:'dark',accent:'purple',pin:''};
+    await setDoc(doc(db,'users',u.uid),profile);
+    localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid,username:handle,displayName:name||handle}));
+    userData=profile;currentUser=u;
+    showToast('✅ Аккаунт создан! Начислено 100 🍪');
+    renderAll();showApp();
+  }catch(e){showToast('❌ '+(e.message||'Ошибка регистрации'))}
+};
+
+window.loginUser=async function(){
+  const e=document.getElementById('loginEmail').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(!e||!p){showToast('❌ Введите Email и пароль!');return}
+  try{
+    let email=e;
+    if(!e.includes('@')||!e.includes('.')){
+      const un=e.replace('@','').toLowerCase();
+      const q=query(collection(db,'users'),where('username','==',un));
+      const snap=await getDocs(q);
+      if(snap.empty){showToast('❌ Пользователь не найден!');return}
+      email=snap.docs[0].data().email;
+    }
+    const cred=await signInWithEmailAndPassword(auth,email,p);
+    const u=cred.user;
+    const docSnap=await getDoc(doc(db,'users',u.uid));
+    if(docSnap.exists()){userData=docSnap.data();localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid,username:userData.username,displayName:userData.displayName}))}
+    currentUser=u;
+    showToast('✅ Добро пожаловать!');
+    applyUserTheme();renderAll();
+    if(userData&&userData.pin){document.getElementById('pinScreen').classList.add('open')}else{showApp()}
+  }catch(err){showToast('❌ Неверный логин или пароль')}
+};
+
+window.checkRegHandle=async function(){
+  const h=document.getElementById('regHandle').value.trim().replace('@','').toLowerCase();
+  const hint=document.getElementById('regHandleHint');
+  if(!hint)return;
+  if(h.length<3){hint.textContent='Минимум 3 символа';hint.className='field-hint err';return}
+  try{
+    const q=query(collection(db,'users'),where('username','==',h));
+    const snap=await getDocs(q);
+    if(snap.empty){hint.textContent=`Ник @${h} свободен!`;hint.className='field-hint ok'}
+    else{hint.textContent=`Ник @${h} уже занят!`;hint.className='field-hint err'}
+  }catch(e){hint.textContent='Проверка...';hint.className='field-hint'}
+};
+
+window.unlockPin=function(){
+  const v=document.getElementById('pinInput').value;
+  if(v===userData.pin){document.getElementById('pinScreen').classList.remove('open');showApp();showToast('✅ Разблокировано')}
+  else showToast('❌ Неверный PIN')
+};
+
+window.savePin=function(){
+  const v=document.getElementById('pinSet').value;
+  userData.pin=v;
+  updateDoc(doc(db,'users',currentUser.uid),{pin:v}).then(()=>showToast(v?'🔒 PIN сохранён':'🔓 PIN снят')).catch(()=>showToast('❌ Ошибка сохранения'));
+};
+
+window.logoutUser=async function(){try{await signOut(auth);localStorage.removeItem('pulsecord_session');showToast('👋 Вы вышли');showAuth()}catch(e){showToast('❌ Ошибка')}};
+
+window.resetAll=function(){if(confirm('Сбросить все данные?')){localStorage.clear();location.reload()}};
+
+window.changeTheme=function(v){document.documentElement.setAttribute('data-theme',v);if(userData)updateDoc(doc(db,'users',currentUser.uid),{theme:v})};
+window.changeAccent=function(v){document.documentElement.setAttribute('data-accent',v);if(userData)updateDoc(doc(db,'users',currentUser.uid),{accent:v})};
+function applyUserTheme(){if(!userData)return;document.documentElement.setAttribute('data-theme',userData.theme||'dark');document.documentElement.setAttribute('data-accent',userData.accent||'purple');const ts=document.getElementById('themeSelect');const as=document.getElementById('accentSelect');if(ts)ts.value=userData.theme||'dark';if(as)as.value=userData.accent||'purple'}
+
+function renderAll(){
+  if(!userData)return;
+  const c=document.getElementById('headerCookies');if(c)c.textContent=userData.cookies===Infinity?'∞':userData.cookies;
+  const sc=document.getElementById('shopCookies');if(sc)sc.textContent=userData.cookies===Infinity?'∞':userData.cookies;
+  const sv=document.getElementById('shopVip');if(sv)sv.textContent=userData.vipStatus;
+  const av=document.getElementById('headerAvatar');if(av)av.textContent=(userData.displayName||'U').charAt(0).toUpperCase();
+  const sa=document.getElementById('settingsAvatar');if(sa)sa.textContent=(userData.displayName||'U').charAt(0).toUpperCase();
+  const sn=document.getElementById('settingsName');if(sn)sn.textContent=userData.displayName;
+  const sh=document.getElementById('settingsHandle');if(sh)sh.textContent='@'+userData.username;
+  const se=document.getElementById('settingsEmail');if(se)se.textContent=userData.email;
+  const as=document.getElementById('adminStatus');if(as)as.textContent=userData.isAdmin?'Активирован':'Выключен';
+  const ab=document.getElementById('adminBtn');if(ab)ab.textContent=userData.isAdmin?'Отключить админку':'Включить админку';
+  const at=document.getElementById('adminTools');if(at)at.style.display=userData.isAdmin?'block':'none';
+  renderShop();renderPromos();
+}
+
+function renderShop(){
+  const box=document.getElementById('shopItems');if(!box)return;
+  box.innerHTML=shopItems.map((it,i)=>{
+    const owned=userData&&userData.owned&&userData.owned.includes(i);
+    return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name} ${it.sale?'<span class="sale-badge">SALE</span>':''}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':it.price+' 🍪'}</button></div>`;
+  }).join('');
+}
+
+window.buyItem=function(i){
+  if(!userData)return;
+  const it=shopItems[i];
+  if(userData.owned&&userData.owned.includes(i)){if(it.accent)changeAccent(it.accent);showToast('✅ Активировано: '+it.name);return}
+  if(userData.cookies!=='∞'&&userData.cookies<it.price){showToast('❌ Не хватает печенек!');return}
+  if(userData.cookies!=='∞')userData.cookies-=it.price;
+  userData.owned=userData.owned||[];userData.owned.push(i);
+  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,owned:userData.owned}).catch(()=>{});
+  if(it.accent)changeAccent(it.accent);
+  showToast('✅ Активировано: '+it.name);
+  renderAll();
+};
+
+window.refreshShop=function(){shopSeconds=600;showToast('🔄 Витрина обновлена на новый цикл');renderShop()};
+
+window.toggleAdmin=function(){
+  if(!userData)return;
+  userData.isAdmin=!userData.isAdmin;
+  if(userData.isAdmin){userData.cookies='∞';userData.vipStatus='CopyCat'}else{userData.cookies=100;userData.vipStatus='Обычный'}
+  updateDoc(doc(db,'users',currentUser.uid),{isAdmin:userData.isAdmin,cookies:userData.cookies==='∞'?999999:userData.cookies,vipStatus:userData.vipStatus}).catch(()=>{});
+  showToast(userData.isAdmin?'👑 Права администратора включены (CopyCat, ∞ 🍪)':'🔒 Права администратора отключены');
+  renderAll();
+};
+
+let promos=[{code:'PULSE100',reward:'cookies',amount:100},{code:'ADMINROOT',reward:'admin',amount:0}];
+window.openPromoInput=function(){const c=prompt('Введите промокод:');if(!c)return;const p=promos.find(x=>x.code===c.toUpperCase());if(!p){showToast('❌ Промокод не найден');return}if(p.reward==='cookies'){userData.cookies+=p.amount;showToast('🍪+'+p.amount+' начислено')}if(p.reward==='admin'){userData.isAdmin=true;userData.cookies='∞';userData.vipStatus='CopyCat';showToast('👑 ADMINROOT активирован')}renderAll()};
+window.openCreatePromo=function(){document.getElementById('promoOverlay').classList.add('open')};
+window.closePromo=function(){document.getElementById('promoOverlay').classList.remove('open')};
+document.getElementById('promoType').addEventListener('change',function(){const isCookies=this.value==='cookies';const isItem=this.value==='item';document.getElementById('promoAmountGroup').style.display=isCookies?'block':'none';document.getElementById('promoItemGroup').style.display=isItem?'block':'none'});
+window.createPromo=function(){
+  const code=document.getElementById('promoCode').value.trim().toUpperCase();
+  const type=document.getElementById('promoType').value;
+  if(!code){showToast('❌ Введите код промокода');return}
+  if(promos.find(p=>p.code===code)){showToast('❌ Такой код уже есть');return}
+  const amount=parseInt(document.getElementById('promoAmount').value)||0;
+  const item=document.getElementById('promoItem').value.trim();
+  promos.push({code,type,amount,item});
+  document.getElementById('promoCode').value='';
+  showToast('✅ Промокод '+code+' создан!');
+  renderPromos();
+};
+function renderPromos(){
+  const box=document.getElementById('promoList');if(!box)return;
+  document.getElementById('promoCount').textContent=promos.length;
+  box.innerHTML=promos.map(p=>{
+    let desc=p.type==='cookies'?'+'+p.amount+' 🍪 Печенек':p.type==='admin'?'Режим Админа + CopyCat (∞ 🍪)':'предмет «'+(p.item||'—')+'»';
+    return `<div class="card"><div class="card-row"><div><h3 style="font-size:15px;font-weight:800">${p.code}</h3><p style="font-size:12px;color:var(--text-secondary)">${desc}</p></div><span class="sale-badge" style="background:var(--accent-soft);color:var(--accent)">АКТИВЕН</span></div></div>`;
+  }).join('');
+}
+
+window.openProfile=function(){
+  if(!userData)return;
+  document.getElementById('profAvatarBig').textContent=(userData.displayName||'U').charAt(0).toUpperCase();
+  document.getElementById('profName').textContent=userData.displayName;
+  document.getElementById('profHandle').textContent='@'+userData.username;
+  document.getElementById('profMeta').textContent=userData.email+' • С 08.12.2026 • 🍪 '+(userData.cookies==='∞'?'∞':userData.cookies);
+  document.getElementById('profNameInput').value=userData.displayName;
+  document.getElementById('profHandleInput').value='@'+userData.username;
+  document.getElementById('profBio').value=userData.bio||'';
+  document.getElementById('profileOverlay').classList.add('open');
+};
+window.closeProfile=function(){document.getElementById('profileOverlay').classList.remove('open')};
+window.saveProfile=function(){
+  userData.displayName=document.getElementById('profNameInput').value.trim()||userData.displayName;
+  userData.bio=document.getElementById('profBio').value.trim();
+  updateDoc(doc(db,'users',currentUser.uid),{displayName:userData.displayName,bio:userData.bio}).catch(()=>{});
+  showToast('✅ Профиль сохранён');renderAll();closeProfile();
+};
+
+window.openBotChat=function(){document.getElementById('chatTitle').textContent='PulseCord Bot';document.getElementById('chatMessages').innerHTML='<div class="msg-bubble sys">🤖 PulseCord Bot подключён</div><div class="msg-bubble them">👋 Привет! Я бот-помощник. Подскажу по 🍪 печенькам, статусам и ботам. Напиши «помощь», чтобы начать.</div>';document.getElementById('chatOverlay').classList.add('open')};
+window.closeChat=function(){document.getElementById('chatOverlay').classList.remove('open')};
+window.sendMsg=function(){
+  const inp=document.getElementById('msgInput');const t=inp.value.trim();if(!t)return;
+  const box=document.getElementById('chatMessages');
+  box.insertAdjacentHTML('beforeend',`<div class="msg-bubble me">${t}</div>`);
+  inp.value='';box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{box.insertAdjacentHTML('beforeend',`<div class="msg-bubble them">🍪 За сообщение +1 печенька (в демо)</div>`);box.scrollTop=box.scrollHeight},600);
+};
+window.openNewChat=function(){showToast('💬 Создание чата — в разработке')};
+window.openAddFriend=function(){showToast('👥 Поиск по @юзеру — в разработке')};
+window.addStatus=function(){showToast('⭕ Выложить статус — в разработке')};
+
+window.startCall=function(){document.getElementById('callOverlay').classList.add('open');callSeconds=0;callInterval=setInterval(()=>{callSeconds++;const m=String(Math.floor(callSeconds/60)).padStart(2,'0');const s=String(callSeconds%60).padStart(2,'0');document.getElementById('callTimer').textContent=m+':'+s},1000)};
+window.endCall=function(){document.getElementById('callOverlay').classList.remove('open');clearInterval(callInterval);showToast('📞 Звонок завершён')};
+window.toggleCallBtn=function(b){b.classList.toggle('active')};
+
+onAuthStateChanged(auth,async user=>{
+  if(user){
+    currentUser=user;
+    const snap=await getDoc(doc(db,'users',user.uid));
+    if(snap.exists()){userData=snap.data();applyUserTheme();renderAll();if(userData.pin){document.getElementById('pinScreen').classList.add('open')}else{showApp()}}
+    else{showAuth()}
+  }else{
+    const saved=localStorage.getItem('pulsecord_session');
+    if(saved){try{const s=JSON.parse(saved);const snap=await getDoc(doc(db,'users',s.uid));if(snap.exists()){const d=snap.data();const cred=await signInWithEmailAndPassword(auth,d.email,'');}}catch(e){}}
+    showAuth();
+  }
+});
+</script>
+</body>
+</html>
