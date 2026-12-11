@@ -44,11 +44,11 @@ a:hover{text-decoration:underline}
 .top-header{padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-surface)}
 .brand-title{font-size:21px;font-weight:800;display:flex;align-items:center;gap:6px}
 .pulse-wave{width:24px;height:24px;color:var(--accent);animation:pulse 2.2s infinite}
-.header-actions{display:flex;align-items:center;gap:8px}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vpn-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg-elevated);border:1px solid var(--border);color:var(--text-secondary)}
 .vpn-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--success)}
 .cookie-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.35);color:var(--cookie);font-size:12px;font-weight:700}
-.level-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:var(--accent);font-size:12px;font-weight:700}
+.level-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-size:12px;font-weight:800;box-shadow:var(--accent-glow)}
 .avatar-mini-wrap{position:relative;width:36px;height:36px;cursor:pointer}
 .avatar-mini{width:36px;height:36px;border-radius:50%;background:var(--bg-elevated);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;overflow:hidden}
 .avatar-mini img{width:100%;height:100%;object-fit:cover}
@@ -94,6 +94,8 @@ a:hover{text-decoration:underline}
 .message.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-bottom-right-radius:4px}
 .message.them{align-self:flex-start;background:var(--bg-elevated);border:1px solid var(--border);border-bottom-left-radius:4px}
 .message.bot{align-self:flex-start;background:var(--accent-soft);border:1px solid var(--accent);border-bottom-left-radius:4px}
+.message a{color:#26a6de;font-weight:700;text-decoration:underline}
+.message a:hover{color:#5bc0eb}
 .message-time{font-size:10px;opacity:.7;margin-top:4px}
 .chat-input-bar{padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:6px}
 .chat-input-bar input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:14px}
@@ -236,7 +238,7 @@ a:hover{text-decoration:underline}
     <div class="header-actions">
       <div class="vpn-chip"><span class="dot"></span>ON</div>
       <div class="cookie-pill">🍪 <span id="headerCookies">100</span></div>
-      <div class="level-pill">⭐ <span id="headerLevel">1</span></div>
+      <div class="level-pill">⭐ Ур. <span id="headerLevel">1</span></div>
       <div class="avatar-mini-wrap" onclick="openProfile()">
         <div class="avatar-mini" id="headerAvatar">U</div>
         <div class="status-dot-badge"></div>
@@ -289,7 +291,7 @@ a:hover{text-decoration:underline}
             <div>
               <div style="font-size:12px;color:var(--text-secondary)">Баланс</div>
               <div class="balance-amount">🍪 <span id="shopCookiesPc">100</span></div>
-              <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">Уровень: <span id="shopLevelPc" style="color:var(--accent);font-weight:800">1</span> ⭐ • Статус: <span id="shopVipPc">Обычный</span></div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">⭐ Уровень: <span id="shopLevelPc" style="color:var(--accent);font-weight:800">1</span> • Статус: <span id="shopVipPc">Обычный</span></div>
             </div>
             <div style="font-size:48px">🍪</div>
           </div>
@@ -381,7 +383,7 @@ a:hover{text-decoration:underline}
             <div>
               <div style="font-size:12px;color:var(--text-secondary)">Баланс</div>
               <div class="balance-amount">🍪 <span id="shopCookiesMob">100</span></div>
-              <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">Уровень: <span id="shopLevelMob" style="color:var(--accent);font-weight:800">1</span> ⭐ • Статус: <span id="shopVipMob">Обычный</span></div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">⭐ Уровень: <span id="shopLevelMob" style="color:var(--accent);font-weight:800">1</span> • Статус: <span id="shopVipMob">Обычный</span></div>
             </div>
             <div style="font-size:48px">🍪</div>
           </div>
@@ -572,6 +574,8 @@ let chatsUnsub = null;
 let userChats = [];
 let statuses = [];
 
+const TELEGRAM_LINK = 'https://t.me/studioijm';
+
 const shopItems = [
   {icon:'💗',name:'Кибер Пинк',desc:'Розовый акцент',price:51,sale:true,accent:'pink'},
   {icon:'💚',name:'Изумруд',desc:'Зелёный акцент',price:60,accent:'emerald'},
@@ -581,17 +585,15 @@ const shopItems = [
 ];
 const promos=[{code:'PULSE100',reward:'cookies',amount:100},{code:'ADMINROOT',reward:'admin',amount:0}];
 
-const TELEGRAM_LINK = 'https://t.me/studioijm';
-
 const botResponses = {
-  '/help':`🤖 **Команды:**\n/help — помощь\n/guide — гайд\n/cookies — печеньки\n/status — статусы\n/chat — чаты\n/shop — магазин\n/vip — VIP\n/updates — канал обновлений`,
-  '/guide':`📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Статусы: вкладка ⭕ → + → фото/текст на 48ч\n\n4️⃣ Магазин: покупай темы за 🍪\n\n5️⃣ Промокоды: PULSE100 (+100🍪) или ADMINROOT (админ)\n\n6️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐`,
-  '/cookies':`🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за статус\n+15 за друга\nПромокод PULSE100 = +100🍪`,
-  '/status':`⭕ **Статусы:**\nВкладка Статусы → + → текст/фото → Опубликовать\nВидно 48 часов, потом в архив.`,
-  '/chat':`💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nСообщения в реальном времени!`,
-  '/shop':`🛒 **Магазин:**\nТемы 51-60🍪\nАнимация 80🍪\nРамка 119🍪\nКупи → Активировать`,
-  '/vip':`👑 **VIP:**\nОбычный → King → King+ → Toster → CopyCat (админ, ∞🍪)\nADMINROOT = CopyCat`,
-  '/updates':`📢 **Канал обновлений PulseCord:**\n\nСледи за новыми фичами, обновлениями и новостями разработки!\n\n👉 <a href="${TELEGRAM_LINK}" target="_blank" style="color:#26a6de;font-weight:700">t.me/studioijm</a>\n\nНажми на ссылку чтобы перейти в канал!`
+  '/help': '🤖 **Команды:**\n/help — помощь\n/guide — гайд\n/cookies — печеньки\n/status — статусы\n/chat — чаты\n/shop — магазин\n/vip — VIP\n/updates — канал обновлений',
+  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Статусы: вкладка ⭕ → + → фото/текст на 48ч\n\n4️⃣ Магазин: покупай темы за 🍪\n\n5️⃣ Промокоды: PULSE100 (+100🍪) или ADMINROOT (админ)\n\n6️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐',
+  '/cookies': '🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за статус\n+15 за друга\nПромокод PULSE100 = +100🍪',
+  '/status': '⭕ **Статусы:**\nВкладка Статусы → + → текст/фото → Опубликовать\nВидно 48 часов, потом в архив.',
+  '/chat': '💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nСообщения в реальном времени!',
+  '/shop': '🛒 **Магазин:**\nТемы 51-60🍪\nАнимация 80🍪\nРамка 119🍪\nКупи → Активировать',
+  '/vip': '👑 **VIP:**\nОбычный → King → King+ → Toster → CopyCat (админ, ∞🍪)\nADMINROOT = CopyCat',
+  '/updates': '📢 **Канал обновлений PulseCord!**\n\nСледи за новыми фичами, обновлениями и новостями разработки!\n\n👉 t.me/studioijm\n\nНажми на ссылку выше чтобы перейти в канал!'
 };
 
 function showToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
@@ -711,24 +713,43 @@ function applyUserTheme(){if(!userData)return;document.documentElement.setAttrib
 
 function renderAll(){
   if(!userData)return;
-  const suffix = isPc() ? 'Pc' : 'Mob';
   const level = calcLevel(userData.messagesSent);
+  
+  // Обновляем уровень везде где он есть
+  const headerLevel = document.getElementById('headerLevel');
+  if(headerLevel) headerLevel.textContent = level;
+  
+  const shopLevelPc = document.getElementById('shopLevelPc');
+  if(shopLevelPc) shopLevelPc.textContent = level;
+  
+  const shopLevelMob = document.getElementById('shopLevelMob');
+  if(shopLevelMob) shopLevelMob.textContent = level;
+  
   const c=document.getElementById('headerCookies');if(c)c.textContent=userData.cookies===999999?'∞':userData.cookies;
-  const hl=document.getElementById('headerLevel');if(hl)hl.textContent=level;
-  const sc=document.getElementById('shopCookies'+suffix);if(sc)sc.textContent=userData.cookies===999999?'∞':userData.cookies;
-  const sl=document.getElementById('shopLevel'+suffix);if(sl)sl.textContent=level;
-  const sv=document.getElementById('shopVip'+suffix);if(sv)sv.textContent=userData.vipStatus;
+  const sc=document.getElementById('shopCookiesPc');if(sc)sc.textContent=userData.cookies===999999?'∞':userData.cookies;
+  const sc2=document.getElementById('shopCookiesMob');if(sc2)sc2.textContent=userData.cookies===999999?'∞':userData.cookies;
+  const sv=document.getElementById('shopVipPc');if(sv)sv.textContent=userData.vipStatus;
+  const sv2=document.getElementById('shopVipMob');if(sv2)sv2.textContent=userData.vipStatus;
   const av=document.getElementById('headerAvatar');
   if(av){if(userData.avatar){av.innerHTML=`<img src="${userData.avatar}">`}else{av.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}}
-  const sa=document.getElementById('settingsAvatar'+suffix);
+  const sa=document.getElementById('settingsAvatarPc');
   if(sa){if(userData.avatar){sa.innerHTML=`<img src="${userData.avatar}">`}else{sa.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}}
-  const sn=document.getElementById('settingsName'+suffix);if(sn)sn.textContent=userData.displayName;
-  const sh=document.getElementById('settingsHandle'+suffix);if(sh)sh.textContent='@'+userData.username;
-  const se=document.getElementById('settingsEmail'+suffix);if(se)se.textContent=userData.email;
-  const as=document.getElementById('adminStatus'+suffix);if(as)as.textContent=userData.isAdmin?'Активирован':'Выключен';
-  const ab=document.getElementById('adminBadge'+suffix);if(ab)ab.style.display=userData.isAdmin?'inline-block':'none';
-  const at=document.getElementById('adminTools'+suffix);if(at)at.style.display=userData.isAdmin?'block':'none';
-  const t1=document.getElementById('task1'+suffix);if(t1)t1.textContent=userData.messagesSent||0;
+  const sa2=document.getElementById('settingsAvatarMob');
+  if(sa2){if(userData.avatar){sa2.innerHTML=`<img src="${userData.avatar}">`}else{sa2.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}}
+  const sn=document.getElementById('settingsNamePc');if(sn)sn.textContent=userData.displayName;
+  const sn2=document.getElementById('settingsNameMob');if(sn2)sn2.textContent=userData.displayName;
+  const sh=document.getElementById('settingsHandlePc');if(sh)sh.textContent='@'+userData.username;
+  const sh2=document.getElementById('settingsHandleMob');if(sh2)sh2.textContent='@'+userData.username;
+  const se=document.getElementById('settingsEmailPc');if(se)se.textContent=userData.email;
+  const se2=document.getElementById('settingsEmailMob');if(se2)se2.textContent=userData.email;
+  const as=document.getElementById('adminStatusPc');if(as)as.textContent=userData.isAdmin?'Активирован':'Выключен';
+  const as2=document.getElementById('adminStatusMob');if(as2)as2.textContent=userData.isAdmin?'Активирован':'Выключен';
+  const ab=document.getElementById('adminBadgePc');if(ab)ab.style.display=userData.isAdmin?'inline-block':'none';
+  const ab2=document.getElementById('adminBadgeMob');if(ab2)ab2.style.display=userData.isAdmin?'inline-block':'none';
+  const at=document.getElementById('adminToolsPc');if(at)at.style.display=userData.isAdmin?'block':'none';
+  const at2=document.getElementById('adminToolsMob');if(at2)at2.style.display=userData.isAdmin?'block':'none';
+  const t1=document.getElementById('task1Pc');if(t1)t1.textContent=userData.messagesSent||0;
+  const t2=document.getElementById('task1Mob');if(t2)t2.textContent=userData.messagesSent||0;
   renderShop();
 }
 
@@ -833,8 +854,16 @@ function loadMessages(chatId) {
       const msgDiv = document.createElement('div');
       msgDiv.className = 'message ' + (isMe ? 'me' : (isBot ? 'bot' : 'them'));
       const time = msg.timestamp ? formatTime(msg.timestamp) : '';
+      // Для бота рендерим HTML (чтобы ссылки работали), для остальных - экранируем
       if (isBot && msg.html) {
         msgDiv.innerHTML = `<div>${msg.html}</div><div class="message-time">${time}</div>`;
+      } else if (isBot) {
+        // Бот без html - рендерим с поддержкой ссылок
+        let text = msg.text || '';
+        text = text.replace(/\n/g, '<br>');
+        // Заменяем ссылки на кликабельные
+        text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
+        msgDiv.innerHTML = `<div>${text}</div><div class="message-time">${time}</div>`;
       } else {
         msgDiv.innerHTML = `<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;
       }
@@ -855,11 +884,11 @@ window.sendMessage = async function(isPcMode) {
   await updateDoc(doc(db, 'chats', currentChatId), { lastMessage: text, lastMessageTime: serverTimestamp() });
   userData.messagesSent = (userData.messagesSent || 0) + 1;
   const newLevel = calcLevel(userData.messagesSent);
-  if (newLevel !== userData.level) {
-     userData.level = newLevel;
+  const oldLevel = calcLevel(userData.messagesSent - 1);
+  if (newLevel > oldLevel) {
      showToast(`⭐ Уровень повышен! Теперь ${newLevel}`);
   }
-  updateDoc(doc(db,'users',currentUser.uid),{messagesSent:userData.messagesSent,level:newLevel}).catch(()=>{});
+  updateDoc(doc(db,'users',currentUser.uid),{messagesSent:userData.messagesSent}).catch(()=>{});
   renderAll();
 };
 
@@ -881,7 +910,7 @@ window.openBotChat = function() {
   messagesDiv.innerHTML = '';
   const welcomeMsg = document.createElement('div');
   welcomeMsg.className = 'message bot';
-  welcomeMsg.innerHTML = `<div>👋 Привет! Я бот-помощник PulseCord.<br><br>Напиши <b>/help</b> чтобы увидеть команды.<br><br>📢 Следи за обновлениями: <a href="${TELEGRAM_LINK}" target="_blank" style="color:#26a6de;font-weight:700">t.me/studioijm</a></div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+  welcomeMsg.innerHTML = `<div>👋 Привет! Я бот-помощник PulseCord.<br><br>Напиши <b>/help</b> чтобы увидеть команды.<br><br>📢 Следи за обновлениями:<br><a href="${TELEGRAM_LINK}" target="_blank">t.me/studioijm</a></div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
   messagesDiv.appendChild(welcomeMsg);
 };
 
@@ -894,26 +923,23 @@ function addBotMessage(userText, isPcMode) {
   messagesDiv.appendChild(userMsg);
   const lowerText = userText.toLowerCase();
   let response = '🤖 Не понял команду. Напиши /help';
-  let isHtml = false;
+  let hasLink = false;
   for (const [cmd, resp] of Object.entries(botResponses)) {
     if (lowerText.includes(cmd)) {
-      if (cmd === '/updates') {
-        response = resp;
-        isHtml = true;
-      } else {
-        response = resp;
-      }
+      response = resp;
+      if (cmd === '/updates') hasLink = true;
       break;
     }
   }
   setTimeout(() => {
     const botMsg = document.createElement('div');
     botMsg.className = 'message bot';
-    if (isHtml) {
-      botMsg.innerHTML = `<div>${response.replace(/\n/g,'<br>')}</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
-    } else {
-      botMsg.innerHTML = `<div>${response.replace(/\n/g,'<br>')}</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+    let html = response.replace(/\n/g,'<br>');
+    // Если есть ссылка в ответе - делаем её кликабельной
+    if (hasLink) {
+      html = html.replace(/t\.me\/studioijm/g, '<a href="' + TELEGRAM_LINK + '" target="_blank">t.me/studioijm</a>');
     }
+    botMsg.innerHTML = `<div>${html}</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
     messagesDiv.appendChild(botMsg);
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
   }, 500);
@@ -990,7 +1016,25 @@ window.buyItem = function(i) { if (!userData) return; const it = shopItems[i]; i
 window.refreshShop = function() { showToast('🔄 Витрина обновлена'); renderShop(); };
 window.openPromoInput = function() { const c = prompt('Введите промокод:'); if (!c) return; const p = promos.find(x => x.code === c.toUpperCase()); if (!p) { showToast('❌ Не найден'); return; } if (p.reward === 'cookies') { userData.cookies += p.amount; showToast('🍪+'+p.amount); } if (p.reward === 'admin') { userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; showToast('👑 ADMINROOT активирован!'); } updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,vipStatus:userData.vipStatus,isAdmin:userData.isAdmin}).catch(()=>{}); renderAll(); };
 
-window.openProfile = function() { if (!userData) return; const level = calcLevel(userData.messagesSent); document.getElementById('profName').textContent = userData.displayName; document.getElementById('profVip').textContent = userData.vipStatus; document.getElementById('profHandle').textContent = '@' + userData.username; document.getElementById('profMeta').textContent = userData.email + ' • 🍪 ' + (userData.cookies===999999?'∞':userData.cookies) + ' • ⭐ Уровень ' + level; document.getElementById('profBioText').textContent = userData.bio || 'Привет!'; document.getElementById('profNameInput').value = userData.displayName; document.getElementById('profBioInput').value = userData.bio || ''; const avatarImg = document.getElementById('avatarImg'); const avatarLetter = document.getElementById('avatarLetter'); if (userData.avatar) { avatarImg.src = userData.avatar; avatarImg.style.display='block'; avatarLetter.style.display='none'; } else { avatarImg.style.display='none'; avatarLetter.style.display='flex'; avatarLetter.textContent = (userData.displayName||'U').charAt(0).toUpperCase(); } const bannerImg = document.getElementById('bannerImg'); if (userData.banner) { bannerImg.src = userData.banner; bannerImg.style.display='block'; } else { bannerImg.style.display='none'; } document.getElementById('profileOverlay').classList.add('open'); };
+window.openProfile = function() { 
+  if (!userData) return; 
+  const level = calcLevel(userData.messagesSent); 
+  document.getElementById('profName').textContent = userData.displayName; 
+  document.getElementById('profVip').textContent = userData.vipStatus; 
+  document.getElementById('profHandle').textContent = '@' + userData.username; 
+  document.getElementById('profMeta').textContent = userData.email + ' • 🍪 ' + (userData.cookies===999999?'∞':userData.cookies) + ' • ⭐ Уровень ' + level; 
+  document.getElementById('profBioText').textContent = userData.bio || 'Привет!'; 
+  document.getElementById('profNameInput').value = userData.displayName; 
+  document.getElementById('profBioInput').value = userData.bio || ''; 
+  const avatarImg = document.getElementById('avatarImg'); 
+  const avatarLetter = document.getElementById('avatarLetter'); 
+  if (userData.avatar) { avatarImg.src = userData.avatar; avatarImg.style.display='block'; avatarLetter.style.display='none'; } 
+  else { avatarImg.style.display='none'; avatarLetter.style.display='flex'; avatarLetter.textContent = (userData.displayName||'U').charAt(0).toUpperCase(); } 
+  const bannerImg = document.getElementById('bannerImg'); 
+  if (userData.banner) { bannerImg.src = userData.banner; bannerImg.style.display='block'; } 
+  else { bannerImg.style.display='none'; } 
+  document.getElementById('profileOverlay').classList.add('open'); 
+};
 window.closeProfile = function() { document.getElementById('profileOverlay').classList.remove('open'); };
 window.saveProfile = function() { if (!userData) return; const newName = document.getElementById('profNameInput').value.trim(); const newBio = document.getElementById('profBioInput').value.trim(); if (newName) userData.displayName = newName; if (newBio) userData.bio = newBio; updateDoc(doc(db,'users',currentUser.uid),{displayName:userData.displayName,bio:userData.bio}).then(()=>{showToast('✅ Сохранено!');renderAll();closeProfile()}).catch(()=>showToast('❌ Ошибка')); };
 window.handleAvatarUpload = function(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const img = new Image(); img.onload = function() { const canvas = document.createElement('canvas'); const size = 200; canvas.width = size; canvas.height = size; const ctx = canvas.getContext('2d'); const minDim = Math.min(img.width, img.height); const sx = (img.width - minDim)/2; const sy = (img.height - minDim)/2; ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size); const dataUrl = canvas.toDataURL('image/jpeg', 0.8); userData.avatar = dataUrl; document.getElementById('avatarImg').src = dataUrl; document.getElementById('avatarImg').style.display='block'; document.getElementById('avatarLetter').style.display='none'; updateDoc(doc(db,'users',currentUser.uid),{avatar:dataUrl}).catch(()=>{}); showToast('✅ Фото обновлено!'); }; img.src = e.target.result; }; reader.readAsDataURL(file); };
