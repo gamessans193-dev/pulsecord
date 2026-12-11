@@ -5,15 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>PulseCord v1.0</title>
 <style>
-:root{
-  --bg-app:#09080c;--bg-surface:#111017;--bg-elevated:#181622;--bg-card:#14121d;
-  --bg-input:#1d1a29;--bg-hover:#211e30;--text-primary:#f6f5fb;--text-secondary:#a29db8;
-  --text-muted:#6c6782;--border:rgba(255,255,255,.08);--accent:#8b5cf6;--accent-2:#a855f7;
-  --accent-soft:rgba(139,92,246,.16);--accent-glow:0 0 24px rgba(139,92,246,.35);
-  --success:#22c55e;--warning:#f59e0b;--danger:#ef4444;--cookie:#fbbf24;
-  --radius-lg:20px;--radius-md:14px;--radius-sm:10px;
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-}
+:root{--bg-app:#09080c;--bg-surface:#111017;--bg-elevated:#181622;--bg-card:#14121d;--bg-input:#1d1a29;--bg-hover:#211e30;--text-primary:#f6f5fb;--text-secondary:#a29db8;--text-muted:#6c6782;--border:rgba(255,255,255,.08);--accent:#8b5cf6;--accent-2:#a855f7;--accent-soft:rgba(139,92,246,.16);--accent-glow:0 0 24px rgba(139,92,246,.35);--success:#22c55e;--danger:#ef4444;--cookie:#fbbf24;--radius-lg:20px;--radius-md:14px;--radius-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 [data-theme="light"]{--bg-app:#f3f1fa;--bg-surface:#fff;--bg-elevated:#ece8f8;--bg-card:#f8f7fc;--bg-input:#e9e4f5;--bg-hover:#e2dcf2;--text-primary:#14121f;--text-secondary:#4e4966;--text-muted:#7a7494;--border:rgba(20,18,31,.1)}
 [data-accent="cyan"]{--accent:#06b6d4;--accent-2:#3b82f6;--accent-soft:rgba(6,182,212,.16)}
 [data-accent="pink"]{--accent:#ec4899;--accent-2:#a855f7;--accent-soft:rgba(236,72,153,.16)}
@@ -25,6 +17,7 @@ button,input,textarea,select{font-family:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
 input,textarea,select{outline:none}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .app-shell{position:relative;width:100%;max-width:520px;height:100dvh;margin:0 auto;background:var(--bg-surface);display:flex;flex-direction:column;overflow:hidden}
 .auth-screen{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface);display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
 .auth-brand{text-align:center;margin-bottom:22px}
@@ -77,15 +70,14 @@ input,textarea,select{outline:none}
 .card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg-elevated);border:1px solid var(--accent);color:var(--text-primary);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.chat-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer}
-.chat-item:hover{background:var(--bg-hover)}
+.chat-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer;transition:background .15s}
+.chat-item:hover,.chat-item:active{background:var(--bg-hover)}
 .chat-avatar{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;overflow:hidden}
 .chat-avatar img{width:100%;height:100%;object-fit:cover}
 .chat-info{flex:1;min-width:0}
 .chat-name{font-size:15px;font-weight:700}
 .chat-last-msg{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .chat-time{font-size:11px;color:var(--text-muted)}
-.chat-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
 .chat-screen{position:absolute;inset:0;z-index:40;background:var(--bg-surface);display:none;flex-direction:column}
 .chat-screen.open{display:flex}
 .chat-header{padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:var(--bg-surface)}
@@ -96,11 +88,9 @@ input,textarea,select{outline:none}
 .chat-header-status{font-size:11px;color:var(--text-muted)}
 .chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
 .message{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-break:break-word;animation:fadeIn .2s}
-@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .message.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-bottom-right-radius:4px}
 .message.them{align-self:flex-start;background:var(--bg-elevated);border:1px solid var(--border);border-bottom-left-radius:4px}
 .message.bot{align-self:flex-start;background:var(--accent-soft);border:1px solid var(--accent);border-bottom-left-radius:4px}
-.message-sender{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:3px}
 .message-time{font-size:10px;opacity:.7;margin-top:4px}
 .chat-input-bar{padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:6px}
 .chat-input-bar input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:14px}
@@ -170,7 +160,6 @@ input,textarea,select{outline:none}
 .profile-actions{display:flex;gap:10px;margin-top:10px}
 .profile-actions .btn-primary,.profile-actions .btn-secondary{flex:1}
 .file-input-hidden{display:none}
-.typing-indicator{font-size:12px;color:var(--text-muted);padding:4px 14px;font-style:italic}
 </style>
 </head>
 <body>
@@ -237,12 +226,12 @@ input,textarea,select{outline:none}
           <div style="font-size:13px;color:var(--text-secondary);margin-top:3px">👋 Напиши /help</div>
         </div>
       </div>
-      <div class="section-title">💬 Личные чаты (<span id="chatCount">0</span>)</div>
+      <div class="section-title">💬 Чаты (<span id="chatCount">0</span>)</div>
       <div id="chatList"></div>
       <div class="empty-state" id="chatsEmpty">
         <div style="font-size:32px">💬</div>
         <h3 style="margin:8px 0">Чатов пока нет</h3>
-        <p>Найди друга через поиск 👥 и начни общение!</p>
+        <p>Найди друга через 👥 и начни общение!</p>
       </div>
     </div>
 
@@ -332,6 +321,7 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
+<!-- ЭКРАН ПЕРЕПИСКИ -->
 <div class="chat-screen" id="chatScreen">
   <div class="chat-header">
     <button class="icon-round-btn" onclick="closeChatScreen()">←</button>
@@ -342,9 +332,8 @@ input,textarea,select{outline:none}
     </div>
   </div>
   <div class="chat-messages" id="chatMessages"></div>
-  <div class="typing-indicator" id="typingIndicator" style="display:none">печатает...</div>
   <div class="chat-input-bar">
-    <input id="chatMessageInput" type="text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <input id="chatMessageInput" type="text" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
     <button class="icon-round-btn accent" style="width:36px;height:36px" onclick="sendMessage()">➤</button>
   </div>
 </div>
@@ -417,7 +406,7 @@ input,textarea,select{outline:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAq3xVH768KLNl9Moig9AX9ydW506KKYoE",
@@ -463,6 +452,7 @@ const botResponses = {
 };
 
 function showToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+function escapeHtml(text){const div=document.createElement('div');div.textContent=text;return div.innerHTML}
 
 function showApp(){document.getElementById('authScreen').style.display='none';document.getElementById('mainApp').style.display='flex';switchScreen(currentScreen)}
 function showAuth(){document.getElementById('authScreen').style.display='flex';document.getElementById('mainApp').style.display='none'}
@@ -580,7 +570,7 @@ function renderAll(){
   renderShop();
 }
 
-// ===== ЧАТЫ (РАБОЧИЕ!) =====
+// ===== ЧАТЫ =====
 function subscribeToChats() {
   if (chatsUnsub) chatsUnsub();
   if (!currentUser) return;
@@ -627,7 +617,7 @@ function renderChats() {
     return;
   }
   empty.style.display = 'none';
-  list.innerHTML = userChats.map((chat, i) => {
+  list.innerHTML = userChats.map((chat) => {
     const name = chat.isGroup ? chat.groupName : (chat.partnerData?.displayName || 'Пользователь');
     const avatar = chat.partnerData?.avatar || '';
     const time = chat.lastMessageTime ? formatTime(chat.lastMessageTime) : '';
@@ -659,6 +649,7 @@ function getChatId(uid1, uid2) {
   return [uid1, uid2].sort().join('_');
 }
 
+// ОТКРЫТИЕ ОКНА ПЕРЕПИСКИ
 window.openUserChat = async function(chatId) {
   const chat = userChats.find(c => c.id === chatId);
   if (!chat) return;
@@ -684,6 +675,7 @@ window.closeChatScreen = function() {
   currentChatPartner = null;
 };
 
+// ЗАГРУЗКА СООБЩЕНИЙ В РЕАЛЬНОМ ВРЕМЕНИ
 function loadMessages(chatId) {
   if (messagesUnsub) messagesUnsub();
   const messagesRef = collection(db, 'chats', chatId, 'messages');
@@ -699,25 +691,14 @@ function loadMessages(chatId) {
       const msgDiv = document.createElement('div');
       msgDiv.className = 'message ' + (isMe ? 'me' : (isBot ? 'bot' : 'them'));
       const time = msg.timestamp ? formatTime(msg.timestamp) : '';
-      let html = '';
-      if (!isMe && !isBot && currentChatPartner) {
-        // В личных чатах имя не показываем
-      }
-      html += `<div>${escapeHtml(msg.text)}</div>`;
-      html += `<div class="message-time">${time}</div>`;
-      msgDiv.innerHTML = html;
+      msgDiv.innerHTML = `<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;
       messagesDiv.appendChild(msgDiv);
     });
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
   });
 }
 
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
+// ОТПРАВКА СООБЩЕНИЯ
 window.sendMessage = async function() {
   const input = document.getElementById('chatMessageInput');
   const text = input.value.trim();
@@ -752,15 +733,12 @@ window.openBotChat = function() {
   document.getElementById('chatScreenAvatar').textContent = '🤖';
   document.getElementById('chatScreenStatus').textContent = 'онлайн • бот-помощник';
   document.getElementById('chatScreen').classList.add('open');
-  
   if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
-  
   const messagesDiv = document.getElementById('chatMessages');
   messagesDiv.innerHTML = '';
-  
   const welcomeMsg = document.createElement('div');
   welcomeMsg.className = 'message bot';
-  welcomeMsg.innerHTML = `<div>👋 Привет! Я бот-помощник PulseCord.<br><br>Напиши <b>/help</b> чтобы увидеть команды.<br><br>Или задай любой вопрос!</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
+  welcomeMsg.innerHTML = `<div>👋 Привет! Я бот-помощник PulseCord.<br><br>Напиши <b>/help</b> чтобы увидеть команды.</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
   messagesDiv.appendChild(welcomeMsg);
 };
 
@@ -770,13 +748,11 @@ function addBotMessage(userText) {
   userMsg.className = 'message me';
   userMsg.innerHTML = `<div>${escapeHtml(userText)}</div><div class="message-time">${new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</div>`;
   messagesDiv.appendChild(userMsg);
-  
   const lowerText = userText.toLowerCase();
   let response = '🤖 Не понял команду. Напиши /help';
   for (const [cmd, resp] of Object.entries(botResponses)) {
     if (lowerText.includes(cmd)) { response = resp; break; }
   }
-  
   setTimeout(() => {
     const botMsg = document.createElement('div');
     botMsg.className = 'message bot';
@@ -787,12 +763,8 @@ function addBotMessage(userText) {
   messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-// ===== ПОИСК И СОЗДАНИЕ ЧАТА =====
-window.openSearchModal = function() {
-  document.getElementById('searchModal').classList.add('open');
-  document.getElementById('searchModalInput').value = '';
-  document.getElementById('searchResults').innerHTML = '';
-};
+// ПОИСК
+window.openSearchModal = function() { document.getElementById('searchModal').classList.add('open'); document.getElementById('searchModalInput').value=''; document.getElementById('searchResults').innerHTML=''; };
 window.closeSearchModal = function() { document.getElementById('searchModal').classList.remove('open'); };
 
 window.searchUsers = async function() {
@@ -807,16 +779,7 @@ window.searchUsers = async function() {
       const u = d.data();
       if (u.uid === currentUser.uid) return '';
       const avatar = u.avatar || '';
-      return `
-        <div class="search-result">
-          <div class="search-avatar">${avatar ? `<img src="${avatar}">` : (u.displayName||'U').charAt(0).toUpperCase()}</div>
-          <div class="search-info">
-            <div class="search-name">${u.displayName}</div>
-            <div class="search-username">@${u.username}</div>
-          </div>
-          <button class="btn-primary" style="width:auto;padding:6px 12px" onclick="startChatWith('${u.username}','${u.displayName}','${u.uid}','${avatar.replace(/'/g,"\\'")}')">💬 Чат</button>
-        </div>
-      `;
+      return `<div class="search-result"><div class="search-avatar">${avatar?`<img src="${avatar}">`:(u.displayName||'U').charAt(0).toUpperCase()}</div><div class="search-info"><div class="search-name">${u.displayName}</div><div class="search-username">@${u.username}</div></div><button class="btn-primary" style="width:auto;padding:6px 12px" onclick="startChatWith('${u.username}','${u.displayName}','${u.uid}','${avatar.replace(/'/g,"\\'")}')">💬 Чат</button></div>`;
     }).join('');
   } catch(e) { results.innerHTML = '<p style="color:var(--danger);text-align:center;padding:20px">Ошибка</p>'; }
 };
@@ -825,7 +788,6 @@ window.startChatWith = async function(username, displayName, partnerUid, avatar)
   const chatId = getChatId(currentUser.uid, partnerUid);
   const chatRef = doc(db, 'chats', chatId);
   const chatSnap = await getDoc(chatRef);
-  
   if (!chatSnap.exists()) {
     await setDoc(chatRef, {
       participants: [currentUser.uid, partnerUid],
@@ -837,15 +799,12 @@ window.startChatWith = async function(username, displayName, partnerUid, avatar)
       createdAt: serverTimestamp()
     });
   }
-  
   closeSearchModal();
-  setTimeout(() => {
-    openUserChat(chatId);
-  }, 300);
+  setTimeout(() => { openUserChat(chatId); }, 300);
   showToast('💬 Чат с @' + username + ' открыт!');
 };
 
-// ===== СТАТУСЫ =====
+// СТАТУСЫ
 window.openAddStatus = function() { document.getElementById('addStatusModal').classList.add('open'); document.getElementById('statusText').value=''; document.getElementById('statusImage').value=''; };
 window.closeAddStatus = function() { document.getElementById('addStatusModal').classList.remove('open'); };
 
@@ -854,179 +813,46 @@ window.publishStatus = async function() {
   const imageFile = document.getElementById('statusImage').files[0];
   if (!text && !imageFile) { showToast('❌ Текст или фото!'); return; }
   let imageData = null;
-  if (imageFile) {
-    imageData = await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (e) => resolve(e.target.result);
-      reader.readAsDataURL(imageFile);
-    });
-  }
-  await addDoc(collection(db, 'statuses'), {
-    userId: currentUser.uid,
-    username: userData.username,
-    displayName: userData.displayName,
-    avatar: userData.avatar || '',
-    text: text,
-    image: imageData,
-    timestamp: serverTimestamp(),
-    expiresAt: Date.now() + (48 * 60 * 60 * 1000)
-  });
-  closeAddStatus();
-  showToast('✅ Статус опубликован!');
-  loadStatuses();
+  if (imageFile) { imageData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = (e) => resolve(e.target.result); reader.readAsDataURL(imageFile); }); }
+  await addDoc(collection(db, 'statuses'), { userId: currentUser.uid, username: userData.username, displayName: userData.displayName, avatar: userData.avatar||'', text: text, image: imageData, timestamp: serverTimestamp(), expiresAt: Date.now() + (48*60*60*1000) });
+  closeAddStatus(); showToast('✅ Статус опубликован!'); loadStatuses();
 };
 
 async function loadStatuses() {
-  const feed = document.getElementById('statusesFeed');
-  const strip = document.getElementById('statusesStrip');
-  const empty = document.getElementById('statusesEmpty');
+  const feed = document.getElementById('statusesFeed'); const strip = document.getElementById('statusesStrip'); const empty = document.getElementById('statusesEmpty');
   if (!feed) return;
   const q = query(collection(db, 'statuses'), orderBy('timestamp', 'desc'));
   const snap = await getDocs(q);
-  statuses = [];
-  snap.forEach(doc => { const s = doc.data(); if (s.expiresAt > Date.now()) statuses.push({id: doc.id, ...s}); });
+  statuses = []; snap.forEach(doc => { const s = doc.data(); if (s.expiresAt > Date.now()) statuses.push({id: doc.id, ...s}); });
   if (statuses.length === 0) { feed.innerHTML=''; empty.style.display='block'; return; }
   empty.style.display='none';
-  strip.innerHTML = '<div class="status-item" onclick="openAddStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>' +
-    statuses.filter(s => s.userId === currentUser.uid).map(s => `<div class="status-item" onclick="viewStatus('${s.id}')"><div class="status-ring"><div class="status-ring-inner">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(s.displayName||'U').charAt(0).toUpperCase()}</div></div><div class="status-label">Вы</div></div>`).join('');
-  feed.innerHTML = statuses.map(s => {
-    const hoursLeft = Math.floor((s.expiresAt - Date.now()) / (60*60*1000));
-    return `<div class="status-card" onclick="viewStatus('${s.id}')"><div class="status-card-header"><div class="status-card-avatar">${s.avatar?`<img src="${s.avatar}">`:(s.displayName||'U').charAt(0).toUpperCase()}</div><div style="flex:1"><div class="status-card-name">${s.displayName} ${s.userId===currentUser.uid?'(Вы)':''}</div><div class="status-card-time">@${s.username} • ${hoursLeft}ч</div></div></div>${s.text?`<div class="status-card-content">${escapeHtml(s.text)}</div>`:''}${s.image?`<div class="status-card-content"><img src="${s.image}"></div>`:''}</div>`;
-  }).join('');
+  strip.innerHTML = '<div class="status-item" onclick="openAddStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>' + statuses.filter(s => s.userId === currentUser.uid).map(s => `<div class="status-item" onclick="viewStatus('${s.id}')"><div class="status-ring"><div class="status-ring-inner">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(s.displayName||'U').charAt(0).toUpperCase()}</div></div><div class="status-label">Вы</div></div>`).join('');
+  feed.innerHTML = statuses.map(s => { const hoursLeft = Math.floor((s.expiresAt - Date.now())/(60*60*1000)); return `<div class="status-card" onclick="viewStatus('${s.id}')"><div class="status-card-header"><div class="status-card-avatar">${s.avatar?`<img src="${s.avatar}">`:(s.displayName||'U').charAt(0).toUpperCase()}</div><div style="flex:1"><div class="status-card-name">${s.displayName} ${s.userId===currentUser.uid?'(Вы)':''}</div><div class="status-card-time">@${s.username} • ${hoursLeft}ч</div></div></div>${s.text?`<div class="status-card-content">${escapeHtml(s.text)}</div>`:''}${s.image?`<div class="status-card-content"><img src="${s.image}"></div>`:''}</div>`; }).join('');
 }
 
 window.viewStatus = function(id) {
-  const s = statuses.find(x => x.id === id);
-  if (!s) return;
-  const viewer = document.createElement('div');
-  viewer.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column';
-  viewer.innerHTML = `
-    <div style="padding:16px;display:flex;align-items:center;gap:12px;color:#fff">
-      <div style="width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover">`:(s.displayName||'U').charAt(0).toUpperCase()}</div>
-      <div><div style="font-weight:700">${s.displayName}</div><div style="font-size:11px;opacity:.7">@${s.username}</div></div>
-      <button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px">✕</button>
-    </div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">
-      ${s.image?`<img src="${s.image}" style="max-width:100%;max-height:100%">`:''}
-      ${s.text?`<p style="color:#fff;font-size:18px;text-align:center;max-width:400px">${escapeHtml(s.text)}</p>`:''}
-    </div>
-  `;
+  const s = statuses.find(x => x.id === id); if (!s) return;
+  const viewer = document.createElement('div'); viewer.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column';
+  viewer.innerHTML = `<div style="padding:16px;display:flex;align-items:center;gap:12px;color:#fff"><div style="width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover">`:(s.displayName||'U').charAt(0).toUpperCase()}</div><div><div style="font-weight:700">${s.displayName}</div><div style="font-size:11px;opacity:.7">@${s.username}</div></div><button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px">✕</button></div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">${s.image?`<img src="${s.image}" style="max-width:100%;max-height:100%">`:''}${s.text?`<p style="color:#fff;font-size:18px;text-align:center;max-width:400px">${escapeHtml(s.text)}</p>`:''}</div>`;
   document.body.appendChild(viewer);
 };
 
-// ===== МАГАЗИН =====
-function renderShop() {
-  const box = document.getElementById('shopItems');
-  if (!box) return;
-  box.innerHTML = shopItems.map((it,i) => {
-    const owned = userData?.owned?.includes(i);
-    return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name} ${it.sale?'<span class="sale-badge">SALE</span>':''}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':it.price+' 🍪'}</button></div>`;
-  }).join('');
-}
-
-window.buyItem = function(i) {
-  if (!userData) return;
-  const it = shopItems[i];
-  if (userData.owned?.includes(i)) { if (it.accent) changeAccent(it.accent); showToast('✅ Активировано: '+it.name); return; }
-  if (userData.cookies !== 999999 && userData.cookies < it.price) { showToast('❌ Не хватает 🍪!'); return; }
-  if (userData.cookies !== 999999) userData.cookies -= it.price;
-  userData.owned = userData.owned || [];
-  userData.owned.push(i);
-  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,owned:userData.owned}).catch(()=>{});
-  if (it.accent) changeAccent(it.accent);
-  showToast('✅ Куплено: '+it.name);
-  renderAll();
-};
-
+// МАГАЗИН
+function renderShop() { const box = document.getElementById('shopItems'); if (!box) return; box.innerHTML = shopItems.map((it,i) => { const owned = userData?.owned?.includes(i); return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name} ${it.sale?'<span class="sale-badge">SALE</span>':''}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':it.price+' 🍪'}</button></div>`; }).join(''); }
+window.buyItem = function(i) { if (!userData) return; const it = shopItems[i]; if (userData.owned?.includes(i)) { if (it.accent) changeAccent(it.accent); showToast('✅ Активировано: '+it.name); return; } if (userData.cookies !== 999999 && userData.cookies < it.price) { showToast('❌ Не хватает 🍪!'); return; } if (userData.cookies !== 999999) userData.cookies -= it.price; userData.owned = userData.owned || []; userData.owned.push(i); updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,owned:userData.owned}).catch(()=>{}); if (it.accent) changeAccent(it.accent); showToast('✅ Куплено: '+it.name); renderAll(); };
 window.refreshShop = function() { showToast('🔄 Витрина обновлена'); renderShop(); };
+window.openPromoInput = function() { const c = prompt('Введите промокод:'); if (!c) return; const p = promos.find(x => x.code === c.toUpperCase()); if (!p) { showToast('❌ Не найден'); return; } if (p.reward === 'cookies') { userData.cookies += p.amount; showToast('🍪+'+p.amount); } if (p.reward === 'admin') { userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; showToast('👑 ADMINROOT активирован!'); } updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,vipStatus:userData.vipStatus,isAdmin:userData.isAdmin}).catch(()=>{}); renderAll(); };
 
-window.openPromoInput = function() {
-  const c = prompt('Введите промокод:');
-  if (!c) return;
-  const p = promos.find(x => x.code === c.toUpperCase());
-  if (!p) { showToast('❌ Не найден'); return; }
-  if (p.reward === 'cookies') { userData.cookies += p.amount; showToast('🍪+'+p.amount); }
-  if (p.reward === 'admin') { userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; showToast('👑 ADMINROOT активирован!'); }
-  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies,vipStatus:userData.vipStatus,isAdmin:userData.isAdmin}).catch(()=>{});
-  renderAll();
-};
-
-// ===== ПРОФИЛЬ =====
-window.openProfile = function() {
-  if (!userData) return;
-  document.getElementById('profName').textContent = userData.displayName;
-  document.getElementById('profVip').textContent = userData.vipStatus;
-  document.getElementById('profHandle').textContent = '@' + userData.username;
-  document.getElementById('profMeta').textContent = userData.email + ' • 🍪 ' + (userData.cookies===999999?'∞':userData.cookies);
-  document.getElementById('profBioText').textContent = userData.bio || 'Привет!';
-  document.getElementById('profNameInput').value = userData.displayName;
-  document.getElementById('profBioInput').value = userData.bio || '';
-  const avatarImg = document.getElementById('avatarImg');
-  const avatarLetter = document.getElementById('avatarLetter');
-  if (userData.avatar) { avatarImg.src = userData.avatar; avatarImg.style.display='block'; avatarLetter.style.display='none'; }
-  else { avatarImg.style.display='none'; avatarLetter.style.display='flex'; avatarLetter.textContent = (userData.displayName||'U').charAt(0).toUpperCase(); }
-  const bannerImg = document.getElementById('bannerImg');
-  if (userData.banner) { bannerImg.src = userData.banner; bannerImg.style.display='block'; }
-  else { bannerImg.style.display='none'; }
-  document.getElementById('profileOverlay').classList.add('open');
-};
+// ПРОФИЛЬ
+window.openProfile = function() { if (!userData) return; document.getElementById('profName').textContent = userData.displayName; document.getElementById('profVip').textContent = userData.vipStatus; document.getElementById('profHandle').textContent = '@' + userData.username; document.getElementById('profMeta').textContent = userData.email + ' • 🍪 ' + (userData.cookies===999999?'∞':userData.cookies); document.getElementById('profBioText').textContent = userData.bio || 'Привет!'; document.getElementById('profNameInput').value = userData.displayName; document.getElementById('profBioInput').value = userData.bio || ''; const avatarImg = document.getElementById('avatarImg'); const avatarLetter = document.getElementById('avatarLetter'); if (userData.avatar) { avatarImg.src = userData.avatar; avatarImg.style.display='block'; avatarLetter.style.display='none'; } else { avatarImg.style.display='none'; avatarLetter.style.display='flex'; avatarLetter.textContent = (userData.displayName||'U').charAt(0).toUpperCase(); } const bannerImg = document.getElementById('bannerImg'); if (userData.banner) { bannerImg.src = userData.banner; bannerImg.style.display='block'; } else { bannerImg.style.display='none'; } document.getElementById('profileOverlay').classList.add('open'); };
 window.closeProfile = function() { document.getElementById('profileOverlay').classList.remove('open'); };
-window.saveProfile = function() {
-  if (!userData) return;
-  const newName = document.getElementById('profNameInput').value.trim();
-  const newBio = document.getElementById('profBioInput').value.trim();
-  if (newName) userData.displayName = newName;
-  if (newBio) userData.bio = newBio;
-  updateDoc(doc(db,'users',currentUser.uid),{displayName:userData.displayName,bio:userData.bio}).then(()=>{showToast('✅ Сохранено!');renderAll();closeProfile()}).catch(()=>showToast('❌ Ошибка'));
-};
-window.handleAvatarUpload = function(event) {
-  const file = event.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas'); const size = 200; canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext('2d'); const minDim = Math.min(img.width, img.height);
-      const sx = (img.width - minDim)/2; const sy = (img.height - minDim)/2;
-      ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      userData.avatar = dataUrl;
-      document.getElementById('avatarImg').src = dataUrl; document.getElementById('avatarImg').style.display='block'; document.getElementById('avatarLetter').style.display='none';
-      updateDoc(doc(db,'users',currentUser.uid),{avatar:dataUrl}).catch(()=>{});
-      showToast('✅ Фото обновлено!');
-    }; img.src = e.target.result;
-  }; reader.readAsDataURL(file);
-};
-window.handleBannerUpload = function(event) {
-  const file = event.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 200;
-      const ctx = canvas.getContext('2d'); const scale = Math.max(canvas.width/img.width, canvas.height/img.height);
-      const x = (canvas.width - img.width*scale)/2; const y = (canvas.height - img.height*scale)/2;
-      ctx.drawImage(img, x, y, img.width*scale, img.height*scale);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      userData.banner = dataUrl;
-      document.getElementById('bannerImg').src = dataUrl; document.getElementById('bannerImg').style.display='block';
-      updateDoc(doc(db,'users',currentUser.uid),{banner:dataUrl}).catch(()=>{});
-      showToast('✅ Баннер обновлён!');
-    }; img.src = e.target.result;
-  }; reader.readAsDataURL(file);
-};
+window.saveProfile = function() { if (!userData) return; const newName = document.getElementById('profNameInput').value.trim(); const newBio = document.getElementById('profBioInput').value.trim(); if (newName) userData.displayName = newName; if (newBio) userData.bio = newBio; updateDoc(doc(db,'users',currentUser.uid),{displayName:userData.displayName,bio:userData.bio}).then(()=>{showToast('✅ Сохранено!');renderAll();closeProfile()}).catch(()=>showToast('❌ Ошибка')); };
+window.handleAvatarUpload = function(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const img = new Image(); img.onload = function() { const canvas = document.createElement('canvas'); const size = 200; canvas.width = size; canvas.height = size; const ctx = canvas.getContext('2d'); const minDim = Math.min(img.width, img.height); const sx = (img.width - minDim)/2; const sy = (img.height - minDim)/2; ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size); const dataUrl = canvas.toDataURL('image/jpeg', 0.8); userData.avatar = dataUrl; document.getElementById('avatarImg').src = dataUrl; document.getElementById('avatarImg').style.display='block'; document.getElementById('avatarLetter').style.display='none'; updateDoc(doc(db,'users',currentUser.uid),{avatar:dataUrl}).catch(()=>{}); showToast('✅ Фото обновлено!'); }; img.src = e.target.result; }; reader.readAsDataURL(file); };
+window.handleBannerUpload = function(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const img = new Image(); img.onload = function() { const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 200; const ctx = canvas.getContext('2d'); const scale = Math.max(canvas.width/img.width, canvas.height/img.height); const x = (canvas.width - img.width*scale)/2; const y = (canvas.height - img.height*scale)/2; ctx.drawImage(img, x, y, img.width*scale, img.height*scale); const dataUrl = canvas.toDataURL('image/jpeg', 0.8); userData.banner = dataUrl; document.getElementById('bannerImg').src = dataUrl; document.getElementById('bannerImg').style.display='block'; updateDoc(doc(db,'users',currentUser.uid),{banner:dataUrl}).catch(()=>{}); showToast('✅ Баннер обновлён!'); }; img.src = e.target.result; }; reader.readAsDataURL(file); };
 
 onAuthStateChanged(auth, async user => {
-  if (user) {
-    currentUser = user;
-    const snap = await getDoc(doc(db, 'users', user.uid));
-    if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); }
-    else { showAuth(); }
-  } else {
-    const saved = localStorage.getItem('pulsecord_session');
-    if (saved) { try { const s = JSON.parse(saved); const snap = await getDoc(doc(db,'users',s.uid)); if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); return; } } catch(e) {} }
-    showAuth();
-  }
+  if (user) { currentUser = user; const snap = await getDoc(doc(db, 'users', user.uid)); if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); } else { showAuth(); } }
+  else { const saved = localStorage.getItem('pulsecord_session'); if (saved) { try { const s = JSON.parse(saved); const snap = await getDoc(doc(db,'users',s.uid)); if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); return; } } catch(e) {} } showAuth(); }
 });
 </script>
 </body>
