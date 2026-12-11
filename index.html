@@ -114,7 +114,35 @@ input,textarea,select{outline:none}
 .give-item-row{display:flex;align-items:center;gap:10px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin-bottom:8px}
 .give-item-row select,.give-item-row input{flex:1;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:13px;color:var(--text-primary)}
 
-/* Профиль в стиле Discord */
+/* Модальные окна */
+.modal-overlay{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-content{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-title{font-size:18px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:50%;background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-size:18px}
+
+/* Результаты поиска */
+.search-result{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer}
+.search-result:hover{background:var(--bg-hover)}
+.search-avatar{width:44px;height:44px;border-radius:50%;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.search-info{flex:1;min-width:0}
+.search-name{font-size:14px;font-weight:700}
+.search-username{font-size:12px;color:var(--accent)}
+.search-actions{display:flex;gap:6px}
+.search-actions button{padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600}
+
+/* Список чатов */
+.chat-item{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer}
+.chat-item:hover{background:var(--bg-hover)}
+.chat-avatar{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
+.chat-info{flex:1;min-width:0}
+.chat-name{font-size:15px;font-weight:700}
+.chat-last-msg{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-time{font-size:11px;color:var(--text-muted)}
+.chat-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+
+/* Профиль */
 .profile-overlay{position:absolute;inset:0;z-index:50;background:var(--bg-surface);display:none;flex-direction:column;overflow-y:auto}
 .profile-overlay.open{display:flex}
 .profile-banner{height:120px;background:linear-gradient(135deg,var(--accent),var(--accent-2),#1e1b4b);position:relative;cursor:pointer;overflow:hidden}
@@ -195,8 +223,8 @@ input,textarea,select{outline:none}
   </div>
 
   <div class="search-bar-wrap">
-    <div class="search-box">🔍 <input id="searchInput" type="text" placeholder="Поиск по @юзеру..."></div>
-    <button class="icon-round-btn" onclick="showToast('👥 Поиск друзей — в разработке')">👥</button>
+    <div class="search-box">🔍 <input id="searchInput" type="text" placeholder="Поиск по @юзеру..." oninput="handleSearch()"></div>
+    <button class="icon-round-btn" onclick="openSearchModal()">👥</button>
     <button class="icon-round-btn accent" onclick="handlePlusButton()">＋</button>
   </div>
 
@@ -204,18 +232,19 @@ input,textarea,select{outline:none}
 
     <!-- ЧАТЫ -->
     <div id="screen-chats" style="display:none">
-      <div class="bot-card" onclick="showToast('🤖 Чат с ботом — в разработке')">
+      <div class="bot-card" onclick="openChat('bot')">
         <div class="bot-icon">🤖</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px">PulseCord Bot <span class="badge-new">New</span></div>
           <div style="font-size:13px;color:var(--text-secondary);margin-top:3px">👋 Привет! Я бот-помощник.</div>
         </div>
       </div>
-      <div class="section-title"><span>Чаты и группы</span></div>
-      <div class="empty-state">
+      <div class="section-title"><span>Чаты (<span id="chatCount">0</span>)</span></div>
+      <div id="chatList"></div>
+      <div class="empty-state" id="chatsEmpty">
         <div style="font-size:32px">💬</div>
         <h3 style="margin:8px 0">Список чатов пуст</h3>
-        <p>Добавьте пользователей по @юзернейму и создайте свой чат или группу.</p>
+        <p>Нажмите "+" чтобы создать новый чат или найдите пользователя через поиск.</p>
       </div>
     </div>
 
@@ -284,29 +313,24 @@ input,textarea,select{outline:none}
         <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Введите промокод <b style="color:var(--accent)">ADMINROOT</b> чтобы получить права.</p>
         <div id="adminTools" style="display:none;margin-top:12px">
           <button class="btn-primary" style="margin-bottom:8px" onclick="showToast('🎟️ Создание промокодов — в разработке')">🎟️ Создать промокод</button>
-          
-          <!-- МЕНЮ ВЫДАЧИ ПРЕДМЕТОВ -->
           <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:8px">
-            <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--accent)">🎁 Выдать предмет / аксессуар</h4>
+            <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--accent)">🎁 Выдать предмет</h4>
             <div class="give-item-row">
               <select id="giveItemType">
                 <option value="cookies">🍪 Печеньки</option>
                 <option value="vip">👑 VIP-статус</option>
                 <option value="accessory">✨ Аксессуар</option>
-                <option value="frame">🖼️ Рамка профиля</option>
-                <option value="theme">🎨 Тема оформления</option>
               </select>
             </div>
             <div class="give-item-row">
-              <input id="giveItemAmount" type="number" placeholder="Количество / ID предмета">
+              <input id="giveItemAmount" type="number" placeholder="Количество">
             </div>
             <div class="give-item-row">
-              <input id="giveItemUser" type="text" placeholder="@username получателя">
+              <input id="giveItemUser" type="text" placeholder="@username">
             </div>
-            <button class="btn-primary" style="margin-top:8px" onclick="giveItem()">Выдать предмет</button>
+            <button class="btn-primary" style="margin-top:8px" onclick="giveItem()">Выдать</button>
           </div>
-
-          <button class="btn-secondary" style="width:100%" onclick="refreshShop()">🔄 Обновить витрину магазина</button>
+          <button class="btn-secondary" style="width:100%" onclick="refreshShop()">🔄 Обновить витрину</button>
         </div>
       </div>
 
@@ -322,15 +346,15 @@ input,textarea,select{outline:none}
 
       <div class="settings-section">🎨 Стиль и тема</div>
       <div class="card">
-        <div class="card-row" style="margin-bottom:10px"><span style="font-weight:600">Режим темы</span><select class="field-select" style="width:auto" id="themeSelect" onchange="changeTheme(this.value)"><option value="dark">Тёмная тема</option><option value="light">Светлая тема</option></select></div>
+        <div class="card-row" style="margin-bottom:10px"><span style="font-weight:600">Режим темы</span><select class="field-select" style="width:auto" id="themeSelect" onchange="changeTheme(this.value)"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></div>
         <div class="card-row"><span style="font-weight:600">Цвет интерфейса</span><select class="field-select" style="width:auto" id="accentSelect" onchange="changeAccent(this.value)"><option value="purple">Фиолетовый</option><option value="cyan">Циан</option><option value="pink">Розовый</option><option value="emerald">Изумрудный</option><option value="amber">Янтарный</option></select></div>
       </div>
 
       <div class="settings-section">🔐 Безопасность</div>
       <div class="card">
-        <p style="font-size:12px;color:var(--success);margin-bottom:10px">🔒 Шифрование данных: активно</p>
-        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">PIN-код при входе</div>
-        <div class="card-row"><input class="field-input" id="pinSet" type="password" placeholder="PIN-код" style="flex:1"><button class="btn-primary" style="width:auto;padding:8px 14px" onclick="savePin()">Сохранить</button></div>
+        <p style="font-size:12px;color:var(--success);margin-bottom:10px">🔒 Шифрование: активно</p>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">PIN-код</div>
+        <div class="card-row"><input class="field-input" id="pinSet" type="password" placeholder="PIN" style="flex:1"><button class="btn-primary" style="width:auto;padding:8px 14px" onclick="savePin()">Сохранить</button></div>
         <div class="card-row" style="margin-top:12px">
           <button class="btn-secondary" onclick="logoutUser()">Выйти</button>
           <button class="btn-danger" onclick="resetAll()">Сброс</button>
@@ -348,7 +372,40 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
-<!-- ПРОФИЛЬ В СТИЛЕ DISCORD -->
+<!-- МОДАЛКА ПОИСКА -->
+<div class="modal-overlay" id="searchModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">🔍 Поиск пользователей</div>
+      <button class="modal-close" onclick="closeSearchModal()">✕</button>
+    </div>
+    <div class="field-group">
+      <input class="field-input" id="searchModalInput" type="text" placeholder="Введите @username..." oninput="searchUsers()">
+    </div>
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА СОЗДАНИЯ ЧАТА -->
+<div class="modal-overlay" id="newChatModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">💬 Новый чат</div>
+      <button class="modal-close" onclick="closeNewChatModal()">✕</button>
+    </div>
+    <div class="field-group">
+      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Название чата</label>
+      <input class="field-input" id="newChatName" type="text" placeholder="Например: Общий чат">
+    </div>
+    <div class="field-group">
+      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Добавить участников (@username)</label>
+      <input class="field-input" id="newChatMembers" type="text" placeholder="@user1, @user2">
+    </div>
+    <button class="btn-primary" onclick="createNewChat()">Создать чат</button>
+  </div>
+</div>
+
+<!-- ПРОФИЛЬ -->
 <div class="profile-overlay" id="profileOverlay">
   <div class="profile-banner" id="profileBanner" onclick="document.getElementById('bannerInput').click()">
     <img id="bannerImg" src="" style="display:none">
@@ -367,7 +424,7 @@ input,textarea,select{outline:none}
       <div class="profile-vip" id="profVip">Обычный</div>
     </div>
     <div class="profile-handle" id="profHandle">@user</div>
-    <div class="profile-meta" id="profMeta">email • С 08.12.2026 • 🍪 100</div>
+    <div class="profile-meta" id="profMeta">email • 🍪 100</div>
 
     <div class="profile-section">
       <h4>О себе</h4>
@@ -377,10 +434,9 @@ input,textarea,select{outline:none}
     </div>
 
     <div class="profile-section">
-      <h4>Редактировать профиль</h4>
-      <input class="profile-input" id="profNameInput" type="text" placeholder="Отображаемое имя">
-      <input class="profile-input" id="profHandleInput" type="text" placeholder="@username" disabled style="opacity:.6">
-      <textarea class="profile-textarea" id="profBioInput" placeholder="Расскажите о себе..."></textarea>
+      <h4>Редактировать</h4>
+      <input class="profile-input" id="profNameInput" type="text" placeholder="Имя">
+      <textarea class="profile-textarea" id="profBioInput" placeholder="О себе..."></textarea>
       <div class="profile-actions">
         <button class="btn-secondary" onclick="closeProfile()">Отмена</button>
         <button class="btn-primary" onclick="saveProfile()">Сохранить</button>
@@ -411,9 +467,10 @@ setPersistence(auth, browserLocalPersistence).catch(()=>{});
 let currentUser = null;
 let userData = null;
 let currentScreen = 'chats';
+let chats = [];
 
 const shopItems = [
-  {icon:'💗', name:'Тема: Кибер Пинк', desc:'Ярко-розовый акцент.', price:51, sale:true, accent:'pink'},
+  {icon:'💗', name:'Тема: Кибер Пинк', desc:'Розовый акцент.', price:51, sale:true, accent:'pink'},
   {icon:'💚', name:'Тема: Изумруд', desc:'Изумрудный акцент.', price:60, accent:'emerald'},
   {icon:'🧡', name:'Тема: Янтарь', desc:'Янтарный акцент.', price:60, accent:'amber'},
   {icon:'✨', name:'Анимация аватара', desc:'Свечение профиля.', price:80},
@@ -443,10 +500,10 @@ window.switchScreen = function(name) {
 };
 
 window.handlePlusButton = function() {
-  if (currentScreen === 'chats') showToast('💬 Новый чат — в разработке');
+  if (currentScreen === 'chats') openNewChatModal();
   else if (currentScreen === 'statuses') showToast('⭕ Новый статус — в разработке');
-  else if (currentScreen === 'shop') showToast('🛒 Добавить в корзину');
-  else if (currentScreen === 'settings') showToast('⚙️ Добавить настройку');
+  else if (currentScreen === 'shop') showToast('🛒 Корзина — в разработке');
+  else if (currentScreen === 'settings') showToast('⚙️ Настройки');
 };
 
 window.switchAuthTab=function(tab){
@@ -469,7 +526,7 @@ window.registerNewUser=async function(){
     if(!snap.empty){showToast('❌ Ник занят!');return}
     const cred=await createUserWithEmailAndPassword(auth,email,pass);
     const u=cred.user;
-    const profile={uid:u.uid,email,username:handle,displayName:name||handle,cookies:100,vipStatus:'Обычный',isAdmin:false,bio:'Привет! Я в PulseCord.',createdAt:new Date().toISOString(),theme:'dark',accent:'purple',pin:'',avatar:'',banner:''};
+    const profile={uid:u.uid,email,username:handle,displayName:name||handle,cookies:100,vipStatus:'Обычный',isAdmin:false,bio:'Привет! Я в PulseCord.',createdAt:new Date().toISOString(),theme:'dark',accent:'purple',pin:'',avatar:'',banner:'',chats:[]};
     await setDoc(doc(db,'users',u.uid),profile);
     localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid}));
     userData=profile;currentUser=u;
@@ -494,7 +551,7 @@ window.loginUser=async function(){
     const cred=await signInWithEmailAndPassword(auth,email,p);
     const u=cred.user;
     const docSnap=await getDoc(doc(db,'users',u.uid));
-    if(docSnap.exists()){userData=docSnap.data();localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid}))}
+    if(docSnap.exists()){userData=docSnap.data();localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid}));chats=userData.chats||[]}
     currentUser=u;
     showToast('✅ Добро пожаловать!');
     applyUserTheme();renderAll();showApp();
@@ -534,15 +591,9 @@ function renderAll(){
   const sc=document.getElementById('shopCookies');if(sc)sc.textContent=userData.cookies===Infinity?'∞':userData.cookies;
   const sv=document.getElementById('shopVip');if(sv)sv.textContent=userData.vipStatus;
   const av=document.getElementById('headerAvatar');
-  if(av){
-    if(userData.avatar){av.innerHTML=`<img src="${userData.avatar}">`}
-    else{av.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}
-  }
+  if(av){if(userData.avatar){av.innerHTML=`<img src="${userData.avatar}">`}else{av.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}}
   const sa=document.getElementById('settingsAvatar');
-  if(sa){
-    if(userData.avatar){sa.innerHTML=`<img src="${userData.avatar}">`}
-    else{sa.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}
-  }
+  if(sa){if(userData.avatar){sa.innerHTML=`<img src="${userData.avatar}">`}else{sa.textContent=(userData.displayName||'U').charAt(0).toUpperCase()}}
   const sn=document.getElementById('settingsName');if(sn)sn.textContent=userData.displayName;
   const sh=document.getElementById('settingsHandle');if(sh)sh.textContent='@'+userData.username;
   const se=document.getElementById('settingsEmail');if(se)se.textContent=userData.email;
@@ -550,6 +601,27 @@ function renderAll(){
   const ab=document.getElementById('adminBadge');if(ab)ab.style.display=userData.isAdmin?'inline-block':'none';
   const at=document.getElementById('adminTools');if(at)at.style.display=userData.isAdmin?'block':'none';
   renderShop();
+  renderChats();
+}
+
+function renderChats(){
+  const list=document.getElementById('chatList');
+  const empty=document.getElementById('chatsEmpty');
+  const count=document.getElementById('chatCount');
+  if(!list)return;
+  count.textContent=chats.length;
+  if(chats.length===0){list.innerHTML='';empty.style.display='block';return}
+  empty.style.display='none';
+  list.innerHTML=chats.map((chat,i)=>`
+    <div class="chat-item" onclick="openChat(${i})">
+      <div class="chat-avatar">${chat.name.charAt(0).toUpperCase()}</div>
+      <div class="chat-info">
+        <div class="chat-name">${chat.name}</div>
+        <div class="chat-last-msg">${chat.lastMsg||'Нет сообщений'}</div>
+      </div>
+      <div class="chat-time">${chat.time||''}</div>
+    </div>
+  `).join('');
 }
 
 function renderShop(){
@@ -586,31 +658,105 @@ window.openPromoInput=function(){
   renderAll();
 };
 
-// ВЫДАЧА ПРЕДМЕТОВ (АДМИН)
 window.giveItem = function() {
-  if (!userData || !userData.isAdmin) {
-    showToast('❌ Нужны права администратора!');
-    return;
-  }
+  if (!userData || !userData.isAdmin) {showToast('❌ Нужны права админа!');return}
   const type = document.getElementById('giveItemType').value;
   const amount = document.getElementById('giveItemAmount').value;
   const user = document.getElementById('giveItemUser').value.trim();
-  
-  if (!amount || !user) {
-    showToast('❌ Заполните все поля!');
-    return;
-  }
-  
-  let message = '';
-  if (type === 'cookies') message = `🍪 Выдано ${amount} печенек пользователю ${user}`;
-  else if (type === 'vip') message = `👑 Выдан VIP-статус "${amount}" пользователю ${user}`;
-  else if (type === 'accessory') message = `✨ Выдан аксессуар #${amount} пользователю ${user}`;
-  else if (type === 'frame') message = `🖼️ Выдана рамка #${amount} пользователю ${user}`;
-  else if (type === 'theme') message = `🎨 Выдана тема #${amount} пользователю ${user}`;
-  
-  showToast('✅ ' + message);
+  if (!amount || !user) {showToast('❌ Заполните поля!');return}
+  showToast('✅ Выдано: ' + amount + ' ' + type + ' для ' + user);
   document.getElementById('giveItemAmount').value = '';
   document.getElementById('giveItemUser').value = '';
+};
+
+// ПОИСК ПОЛЬЗОВАТЕЛЕЙ
+window.openSearchModal = function() {
+  document.getElementById('searchModal').classList.add('open');
+  document.getElementById('searchModalInput').value = '';
+  document.getElementById('searchResults').innerHTML = '';
+};
+
+window.closeSearchModal = function() {
+  document.getElementById('searchModal').classList.remove('open');
+};
+
+window.searchUsers = async function() {
+  const input = document.getElementById('searchModalInput').value.trim().replace('@','').toLowerCase();
+  const results = document.getElementById('searchResults');
+  if (input.length < 2) {results.innerHTML = '';return}
+  
+  try {
+    const q = query(collection(db,'users'), where('username','>=',input), where('username','<=',input+'\uf8ff'));
+    const snap = await getDocs(q);
+    if (snap.empty) {results.innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:20px">Никого не найдено</p>';return}
+    
+    results.innerHTML = snap.docs.map(d => {
+      const u = d.data();
+      if (u.uid === currentUser.uid) return '';
+      return `
+        <div class="search-result">
+          <div class="search-avatar">${(u.displayName||'U').charAt(0).toUpperCase()}</div>
+          <div class="search-info">
+            <div class="search-name">${u.displayName}</div>
+            <div class="search-username">@${u.username}</div>
+          </div>
+          <div class="search-actions">
+            <button class="btn-secondary" onclick="addToFriends('${u.username}')">Добавить</button>
+            <button class="btn-primary" style="width:auto;padding:6px 12px" onclick="startChatWith('${u.username}','${u.displayName}')">Чат</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch(e) {
+    results.innerHTML = '<p style="color:var(--danger);text-align:center;padding:20px">Ошибка поиска</p>';
+  }
+};
+
+window.addToFriends = function(username) {
+  showToast('✅ @' + username + ' добавлен в друзья!');
+};
+
+window.startChatWith = function(username, displayName) {
+  const chatName = displayName || username;
+  chats.push({name: chatName, username: username, lastMsg: '', time: 'Сейчас', messages: []});
+  userData.chats = chats;
+  updateDoc(doc(db,'users',currentUser.uid),{chats:chats}).catch(()=>{});
+  renderChats();
+  closeSearchModal();
+  switchScreen('chats');
+  showToast('💬 Чат с @' + username + ' создан!');
+};
+
+// СОЗДАНИЕ НОВОГО ЧАТА
+window.openNewChatModal = function() {
+  document.getElementById('newChatModal').classList.add('open');
+  document.getElementById('newChatName').value = '';
+  document.getElementById('newChatMembers').value = '';
+};
+
+window.closeNewChatModal = function() {
+  document.getElementById('newChatModal').classList.remove('open');
+};
+
+window.createNewChat = function() {
+  const name = document.getElementById('newChatName').value.trim();
+  const members = document.getElementById('newChatMembers').value.trim();
+  if (!name) {showToast('❌ Введите название чата!');return}
+  
+  chats.push({name: name, members: members, lastMsg: '', time: 'Сейчас', messages: []});
+  userData.chats = chats;
+  updateDoc(doc(db,'users',currentUser.uid),{chats:chats}).catch(()=>{});
+  renderChats();
+  closeNewChatModal();
+  showToast('💬 Чат "' + name + '" создан!');
+};
+
+window.openChat = function(index) {
+  if (index === 'bot') {
+    showToast('🤖 Чат с ботом — в разработке');
+    return;
+  }
+  showToast('💬 Открыт чат: ' + chats[index].name);
 };
 
 // ПРОФИЛЬ
@@ -622,150 +768,78 @@ window.openProfile = function() {
   document.getElementById('profMeta').textContent = userData.email + ' • 🍪 ' + (userData.cookies === '∞' ? '∞' : userData.cookies);
   document.getElementById('profBioText').textContent = userData.bio || 'Привет! Я в PulseCord.';
   document.getElementById('profNameInput').value = userData.displayName;
-  document.getElementById('profHandleInput').value = '@' + userData.username;
   document.getElementById('profBioInput').value = userData.bio || '';
   
   const avatarImg = document.getElementById('avatarImg');
   const avatarLetter = document.getElementById('avatarLetter');
-  if (userData.avatar) {
-    avatarImg.src = userData.avatar;
-    avatarImg.style.display = 'block';
-    avatarLetter.style.display = 'none';
-  } else {
-    avatarImg.style.display = 'none';
-    avatarLetter.style.display = 'flex';
-    avatarLetter.textContent = (userData.displayName || 'U').charAt(0).toUpperCase();
-  }
+  if (userData.avatar) {avatarImg.src = userData.avatar;avatarImg.style.display = 'block';avatarLetter.style.display = 'none'}
+  else {avatarImg.style.display = 'none';avatarLetter.style.display = 'flex';avatarLetter.textContent = (userData.displayName || 'U').charAt(0).toUpperCase()}
   
   const bannerImg = document.getElementById('bannerImg');
-  if (userData.banner) {
-    bannerImg.src = userData.banner;
-    bannerImg.style.display = 'block';
-  } else {
-    bannerImg.style.display = 'none';
-  }
+  if (userData.banner) {bannerImg.src = userData.banner;bannerImg.style.display = 'block'}
+  else {bannerImg.style.display = 'none'}
   
   document.getElementById('profileOverlay').classList.add('open');
 };
 
-window.closeProfile = function() {
-  document.getElementById('profileOverlay').classList.remove('open');
-};
+window.closeProfile = function() {document.getElementById('profileOverlay').classList.remove('open')};
 
 window.saveProfile = function() {
   if (!userData) return;
   const newName = document.getElementById('profNameInput').value.trim();
   const newBio = document.getElementById('profBioInput').value.trim();
-  
   if (newName) userData.displayName = newName;
   if (newBio) userData.bio = newBio;
-  
-  updateDoc(doc(db, 'users', currentUser.uid), {
-    displayName: userData.displayName,
-    bio: userData.bio
-  }).then(() => {
-    showToast('✅ Профиль сохранён!');
-    renderAll();
-    closeProfile();
-  }).catch(() => showToast('❌ Ошибка сохранения'));
+  updateDoc(doc(db, 'users', currentUser.uid), {displayName: userData.displayName, bio: userData.bio}).then(() => {showToast('✅ Профиль сохранён!');renderAll();closeProfile()}).catch(() => showToast('❌ Ошибка'));
 };
 
-// ЗАГРУЗКА ФОТО
 window.handleAvatarUpload = function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  
+  const file = event.target.files[0];if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      // Создаём canvas для кадрирования (большое → маленькое)
-      const canvas = document.createElement('canvas');
-      const size = 200; // Размер маленького аватара
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      
-      // Вычисляем crop (центр изображения)
-      const minDim = Math.min(img.width, img.height);
-      const sx = (img.width - minDim) / 2;
-      const sy = (img.height - minDim) / 2;
-      
+      const canvas = document.createElement('canvas');const size = 200;canvas.width = size;canvas.height = size;
+      const ctx = canvas.getContext('2d');const minDim = Math.min(img.width, img.height);
+      const sx = (img.width - minDim) / 2;const sy = (img.height - minDim) / 2;
       ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
       const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      
       userData.avatar = croppedDataUrl;
-      document.getElementById('avatarImg').src = croppedDataUrl;
-      document.getElementById('avatarImg').style.display = 'block';
-      document.getElementById('avatarLetter').style.display = 'none';
-      
+      document.getElementById('avatarImg').src = croppedDataUrl;document.getElementById('avatarImg').style.display = 'block';document.getElementById('avatarLetter').style.display = 'none';
       updateDoc(doc(db, 'users', currentUser.uid), {avatar: croppedDataUrl}).catch(()=>{});
-      showToast('✅ Фото профиля обновлено!');
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+      showToast('✅ Фото обновлено!');
+    };img.src = e.target.result;
+  };reader.readAsDataURL(file);
 };
 
 window.handleBannerUpload = function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  
+  const file = event.target.files[0];if (!file) return;
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 600;
-      canvas.height = 200;
-      const ctx = canvas.getContext('2d');
-      
-      const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
-      const x = (canvas.width - img.width * scale) / 2;
-      const y = (canvas.height - img.height * scale) / 2;
-      
+      const canvas = document.createElement('canvas');canvas.width = 600;canvas.height = 200;
+      const ctx = canvas.getContext('2d');const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+      const x = (canvas.width - img.width * scale) / 2;const y = (canvas.height - img.height * scale) / 2;
       ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
       const bannerDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-      
       userData.banner = bannerDataUrl;
-      document.getElementById('bannerImg').src = bannerDataUrl;
-      document.getElementById('bannerImg').style.display = 'block';
-      
+      document.getElementById('bannerImg').src = bannerDataUrl;document.getElementById('bannerImg').style.display = 'block';
       updateDoc(doc(db, 'users', currentUser.uid), {banner: bannerDataUrl}).catch(()=>{});
       showToast('✅ Баннер обновлён!');
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+    };img.src = e.target.result;
+  };reader.readAsDataURL(file);
 };
 
 onAuthStateChanged(auth, async user => {
   if (user) {
     currentUser = user;
     const snap = await getDoc(doc(db, 'users', user.uid));
-    if (snap.exists()) {
-      userData = snap.data();
-      applyUserTheme();
-      renderAll();
-      showApp();
-    } else {
-      showAuth();
-    }
+    if (snap.exists()) {userData = snap.data();chats = userData.chats || [];applyUserTheme();renderAll();showApp()}
+    else {showAuth()}
   } else {
     const saved = localStorage.getItem('pulsecord_session');
-    if (saved) {
-      try {
-        const s = JSON.parse(saved);
-        const snap = await getDoc(doc(db, 'users', s.uid));
-        if (snap.exists()) {
-          userData = snap.data();
-          applyUserTheme();
-          renderAll();
-          showApp();
-          return;
-        }
-      } catch (e) {}
-    }
+    if (saved) {try {const s = JSON.parse(saved);const snap = await getDoc(doc(db, 'users', s.uid));if (snap.exists()) {userData = snap.data();chats = userData.chats || [];applyUserTheme();renderAll();showApp();return}} catch (e) {}}
     showAuth();
   }
 });
