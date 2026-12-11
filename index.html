@@ -31,7 +31,6 @@ button{cursor:pointer;border:none;background:none}
 input,textarea,select{outline:none}
 @keyframes pulseAnim{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
 @keyframes floatGlow{0%,100%{box-shadow:0 0 12px var(--accent)}50%{box-shadow:0 0 24px var(--accent-2)}}
-.anim-avatar{animation:floatGlow 2.4s infinite ease-in-out}
 .app-shell{position:relative;width:100%;max-width:520px;height:100dvh;margin:0 auto;background:var(--bg-surface);display:flex;flex-direction:column;overflow:hidden}
 .auth-screen{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface);display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
 .auth-brand{text-align:center;margin-bottom:22px}
@@ -75,15 +74,6 @@ input,textarea,select{outline:none}
 .bot-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
 .bot-icon{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
 .badge-new{background:#14b8a6;color:#052e2b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
-.list-row{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:var(--radius-md);cursor:pointer}
-.list-row:hover{background:var(--bg-hover)}
-.row-avatar{width:48px;height:48px;border-radius:50%;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex-shrink:0;overflow:hidden}
-.row-body{flex:1;min-width:0}
-.row-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.row-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:5px}
-.row-time{font-size:11px;color:var(--text-muted)}
-.row-sub{font-size:13px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.vip-tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(139,92,246,.35)}
 .empty-state{text-align:center;padding:36px 18px;background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius-lg);margin-top:8px}
 .empty-state p{color:var(--text-secondary);font-size:13px;margin:8px 0 14px;line-height:1.45}
 .empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -91,33 +81,12 @@ input,textarea,select{outline:none}
 .nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:10px;color:var(--text-muted);font-size:11px;font-weight:600}
 .nav-btn.active{color:var(--accent)}
 .nav-btn span.ico{font-size:18px;line-height:1}
-.overlay-panel{position:absolute;inset:0;z-index:35;background:var(--bg-surface);display:none;flex-direction:column}
-.overlay-panel.open{display:flex}
-.panel-header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border)}
-.panel-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
-.panel-body{flex:1;overflow-y:auto;padding:14px}
-.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.msg-bubble{max-width:82%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.42;word-break:break-word}
-.msg-bubble.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-bottom-right-radius:4px}
-.msg-bubble.them{align-self:flex-start;background:var(--bg-elevated);border:1px solid var(--border);border-bottom-left-radius:4px}
-.msg-bubble.sys{align-self:center;max-width:92%;background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);font-size:12px;border-radius:999px;padding:6px 14px}
-.chat-input-bar{padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:6px}
-.chat-input-bar input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:14px}
-.call-overlay{position:absolute;inset:0;z-index:55;background:radial-gradient(circle at center,rgba(139,92,246,.28),#07060a 75%);display:none;flex-direction:column;justify-content:space-between;padding:28px 20px;color:#fff}
-.call-overlay.open{display:flex}
-.call-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-.call-controls{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
-.call-btn{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:20px}
-.call-btn.active{background:var(--accent)}
-.call-btn.hangup{background:var(--danger)}
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
 .card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .discord-banner{height:86px;border-radius:var(--radius-md);background:linear-gradient(120deg,var(--accent),var(--accent-2),#1e1b4b);position:relative;margin-bottom:36px}
 .discord-avatar-big{position:absolute;left:14px;bottom:-30px;width:68px;height:68px;border-radius:50%;border:4px solid var(--bg-card);background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;overflow:hidden}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg-elevated);border:1px solid var(--accent);color:var(--text-primary);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;transition:transform .25s ease;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.pin-screen{position:absolute;inset:0;z-index:70;background:var(--bg-surface);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px}
-.pin-screen.open{display:flex}
 .shop-item{display:flex;align-items:center;gap:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
 .shop-icon{font-size:28px}
 .shop-info{flex:1;min-width:0}
@@ -143,6 +112,10 @@ input,textarea,select{outline:none}
 .status-ring.add{background:var(--bg-elevated);border:1.5px dashed var(--text-muted);padding:0;font-size:22px;color:var(--text-muted)}
 .status-ring-inner{width:100%;height:100%;border-radius:50%;background:var(--bg-card);border:2px solid var(--bg-surface);display:flex;align-items:center;justify-content:center;font-weight:700}
 .status-label{font-size:11px;color:var(--text-secondary);max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.promo-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.promo-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:14px}
+.promo-desc{font-size:12px;color:var(--text-secondary)}
+.admin-badge{background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
 </style>
 </head>
 <body>
@@ -178,15 +151,6 @@ input,textarea,select{outline:none}
   </div>
 </div>
 
-<!-- PIN -->
-<div class="pin-screen" id="pinScreen">
-  <div style="font-size:48px">🔐</div>
-  <h2 style="font-weight:800">Вход по PIN-коду</h2>
-  <p style="color:var(--text-secondary);font-size:13px;text-align:center">Введите ваш код безопасности для доступа к чатам</p>
-  <input class="field-input" id="pinInput" type="password" placeholder="PIN-код" style="max-width:260px;text-align:center;font-size:18px;letter-spacing:6px">
-  <button class="btn-primary" style="max-width:260px" onclick="unlockPin()">Разблокировать PulseCord</button>
-</div>
-
 <!-- MAIN APP -->
 <div class="main-app" id="mainApp">
   <div class="top-header">
@@ -205,53 +169,56 @@ input,textarea,select{outline:none}
   </div>
 
   <div class="search-bar-wrap">
-    <div class="search-box">🔍 <input id="searchInput" type="text" placeholder="Поиск по @юзеру, друзьям или..."></div>
-    <button class="icon-round-btn" onclick="openAddFriend()">👥</button>
-    <button class="icon-round-btn accent" onclick="openNewChat()">＋</button>
+    <div class="search-box">🔍 <input id="searchInput" type="text" placeholder="Поиск по @юзеру..."></div>
+    <button class="icon-round-btn" onclick="showToast('👥 Поиск друзей — в разработке')">👥</button>
+    <button class="icon-round-btn accent" onclick="showToast('💬 Новый чат — в разработке')">＋</button>
   </div>
 
   <div class="main-scroll">
-    <!-- ЧАТЫ -->
-    <div class="screen active" id="screen-chats">
+
+    <!-- ===== ЭКРАН: ЧАТЫ ===== -->
+    <div id="screen-chats" style="display:none">
       <div class="bot-card" onclick="openBotChat()">
         <div class="bot-icon">🤖</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px">PulseCord Bot <span class="badge-new">New</span></div>
-          <div style="font-size:13px;color:var(--text-secondary);margin-top:3px">👋 Привет! Я бот-помощник. Подскажу по 🍪, статусам и ботам.</div>
+          <div style="font-size:13px;color:var(--text-secondary);margin-top:3px">👋 Привет! Я бот-помощник.</div>
         </div>
       </div>
-      <div class="section-title"><span>Чаты и группы (<span id="chatCount">0</span>)</span><span style="color:var(--accent);font-size:12px;cursor:pointer" onclick="openNewChat()">+ Создать</span></div>
-      <div class="empty-state" id="chatsEmpty">
+      <div class="section-title"><span>Чаты и группы</span><span style="color:var(--accent);font-size:12px">+ Создать</span></div>
+      <div class="empty-state">
         <div style="font-size:32px">💬</div>
         <h3 style="margin:8px 0">Список чатов пуст</h3>
-        <p>Добавьте пользователей по @юзернейму через кнопку «👥» и создайте свой чат или группу.</p>
+        <p>Добавьте пользователей по @юзернейму и создайте свой чат или группу.</p>
         <div class="empty-actions">
-          <button class="btn-secondary" onclick="openAddFriend()">👥 Добавить по @</button>
-          <button class="btn-primary" style="width:auto" onclick="openNewChat()">+ Новый чат</button>
+          <button class="btn-secondary" onclick="showToast('👥 Поиск по @ — в разработке')">👥 Добавить по @</button>
+          <button class="btn-primary" style="width:auto" onclick="showToast('💬 Новый чат — в разработке')">+ Новый чат</button>
         </div>
       </div>
-      <div id="chatList"></div>
-      <div class="section-title"><span>Друзья (<span id="friendsCount">0</span>)</span><span style="color:var(--accent);font-size:12px;cursor:pointer" onclick="openAddFriend()">+ По @юзеру</span></div>
-      <div id="friendsList" style="color:var(--text-secondary);font-size:13px;padding:10px">Пока нет друзей. Нажмите «👥» и добавьте пользователя по @юзернейму.</div>
+      <div class="section-title"><span>Друзья</span><span style="color:var(--accent);font-size:12px">+ По @юзеру</span></div>
+      <div style="color:var(--text-secondary);font-size:13px;padding:10px">Пока нет друзей. Нажмите «👥» и добавьте пользователя по @юзернейму.</div>
     </div>
 
-    <!-- СТАТУСЫ -->
-    <div class="screen" id="screen-statuses">
+    <!-- ===== ЭКРАН: СТАТУСЫ ===== -->
+    <div id="screen-statuses" style="display:none">
       <div class="section-title">Активные статусы (48 часов)</div>
       <div class="statuses-strip">
-        <div class="status-item" onclick="addStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>
+        <div class="status-item" onclick="showToast('⭕ Выложить статус — в разработке')">
+          <div class="status-ring add">+</div>
+          <div class="status-label">Добавить</div>
+        </div>
       </div>
       <div class="card">
-        <h3 style="margin-bottom:6px">Новый статус (фото / видео / текст)</h3>
+        <h3 style="margin-bottom:6px">Новый статус</h3>
         <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Длительность 48 часов, после чего сохраняется в архиве. Можно скрыть от выбранных людей.</p>
-        <button class="btn-primary" onclick="addStatus()">Выложить статус</button>
+        <button class="btn-primary" onclick="showToast('⭕ Выложить статус — в разработке')">Выложить статус</button>
       </div>
-      <div class="section-title">История / Архив статусов (0)</div>
+      <div class="section-title">История / Архив статусов</div>
       <div class="card" style="color:var(--text-secondary);font-size:13px">Архив пока пуст.</div>
     </div>
 
-    <!-- МАГАЗИН -->
-    <div class="screen" id="screen-shop">
+    <!-- ===== ЭКРАН: МАГАЗИН ===== -->
+    <div id="screen-shop" style="display:none">
       <div class="balance-card">
         <div>
           <div style="font-size:12px;color:var(--text-secondary)">Ваш баланс</div>
@@ -260,17 +227,19 @@ input,textarea,select{outline:none}
         </div>
         <div style="font-size:48px">🍪</div>
       </div>
-      <div class="section-title"><span>Витрина магазина (смена каждые 10 мин)</span><span class="timer-chip">⏳ <span id="shopTimer">10:00</span></span></div>
+      <div class="section-title"><span>Витрина магазина</span><span class="timer-chip">⏳ <span id="shopTimer">10:00</span></span></div>
       <div id="shopItems"></div>
       <div class="section-title">Задания за 🍪 печеньки (от 10 до 100 🍪)</div>
-      <div class="task-item"><div class="task-info"><h4>Отправьте 10 сообщений <span style="color:var(--cookie)">+25 🍪</span></h4><p>Прогресс: <span id="task1">0</span>/10</p></div><div class="task-status">В процессе</div></div>
-      <div class="task-item"><div class="task-info"><h4>Отправьте 30 сообщений <span style="color:var(--cookie)">+60 🍪</span></h4><p>Прогресс: <span id="task2">0</span>/30</p></div><div class="task-status">В процессе</div></div>
+      <div class="task-item"><div class="task-info"><h4>Отправьте 10 сообщений <span style="color:var(--cookie)">+25 🍪</span></h4><p>Прогресс: 0/10</p></div><div class="task-status">В процессе</div></div>
+      <div class="task-item"><div class="task-info"><h4>Отправьте 30 сообщений <span style="color:var(--cookie)">+60 🍪</span></h4><p>Прогресс: 0/30</p></div><div class="task-status">В процессе</div></div>
       <div class="task-item"><div class="task-info"><h4>Выложите 1 статус <span style="color:var(--cookie)">+20 🍪</span></h4><p>Прогресс: 0/1</p></div><div class="task-status">В процессе</div></div>
       <div class="task-item"><div class="task-info"><h4>Добавьте друга по @юзернейму <span style="color:var(--cookie)">+15 🍪</span></h4><p>Прогресс: 0/1</p></div><div class="task-status">В процессе</div></div>
     </div>
 
-    <!-- НАСТРОЙКИ -->
-    <div class="screen" id="screen-settings">
+    <!-- ===== ЭКРАН: НАСТРОЙКИ ===== -->
+    <div id="screen-settings" style="display:none">
+
+      <!-- Профиль -->
       <div class="card">
         <div class="card-row">
           <div style="display:flex;align-items:center;gap:12px">
@@ -284,28 +253,32 @@ input,textarea,select{outline:none}
           <button class="btn-secondary" onclick="openProfile()">Профиль</button>
         </div>
       </div>
+
+      <!-- Промокоды -->
       <div class="card">
         <div class="card-row">
           <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">🎟️ Промокоды</h3><p style="font-size:12px;color:var(--text-secondary)">Активация промокодов на 🍪, статусы и предметы</p></div>
           <button class="btn-primary" style="width:auto;padding:8px 14px" onclick="openPromoInput()">Ввести код</button>
         </div>
       </div>
-      <div class="settings-section">🛡️ Настройки для админов</div>
+
+      <!-- Права администратора -->
+      <div class="settings-section">🛡️ Права администратора</div>
       <div class="card" id="adminCard">
         <div class="card-row">
-          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">Права администратора</h3><p style="font-size:12px;color:var(--text-secondary)">Статус: <span id="adminStatus">Выключен</span></p></div>
-          <button class="btn-primary" style="width:auto;padding:8px 14px" id="adminBtn" onclick="toggleAdmin()">Включить админку</button>
+          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">Админ-панель</h3><p style="font-size:12px;color:var(--text-secondary)">Статус: <span id="adminStatus">Выключен</span></p></div>
+          <span id="adminBadge" style="display:none" class="admin-badge">АКТИВЕН</span>
         </div>
-        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Включите права администратора или введите промокод ADMINROOT.</p>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Введите промокод <b style="color:var(--accent)">ADMINROOT</b> чтобы получить права администратора.</p>
         <div id="adminTools" style="display:none;margin-top:12px">
-          <button class="btn-primary" style="margin-bottom:8px" onclick="openCreatePromo()">🎟️ Создать промокод и выбрать награду</button>
-          <button class="btn-secondary" style="width:100%;margin-bottom:8px" onclick="showToast('🎁 Выдача предметов — в разработке')">🎁 Выдать предмет, 🍪 или VIP-статус</button>
-          <button class="btn-secondary" style="width:100%" onclick="refreshShop()">🔄 Обновить витрину магазина сейчас</button>
+          <button class="btn-primary" style="margin-bottom:8px" onclick="showToast('🎟️ Создание промокодов — в разработке')">🎟️ Создать промокод</button>
+          <button class="btn-secondary" style="width:100%;margin-bottom:8px" onclick="showToast('🎁 Выдача предметов — в разработке')">🎁 Выдать предмет / 🍪 / VIP</button>
+          <button class="btn-secondary" style="width:100%" onclick="refreshShop()">🔄 Обновить витрину магазина</button>
         </div>
       </div>
-      <div class="settings-section">11.1 Язык / Language</div>
-      <div class="card"><div class="card-row"><span style="font-weight:600">Язык интерфейса</span><select class="field-select" style="width:auto" id="langSelect"><option>Русский</option><option>English</option></select></div></div>
-      <div class="settings-section">11.2 Хранилище в чатах (<span id="storageTotal">0.0</span> МБ)</div>
+
+      <!-- Хранилище -->
+      <div class="settings-section">💾 Хранилище в чатах (<span id="storageTotal">0.0</span> МБ)</div>
       <div class="card">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px">
           <div>🎬 Видео: <b>0 МБ</b></div><div>📦 APK: <b>0 МБ</b></div>
@@ -314,12 +287,16 @@ input,textarea,select{outline:none}
         </div>
         <button class="btn-secondary" style="margin-top:12px" onclick="showToast('🧹 Кэш очищен')">Очистить кэш</button>
       </div>
-      <div class="settings-section">11.3 Стиль чата и тема</div>
+
+      <!-- Стиль чата и тема -->
+      <div class="settings-section">🎨 Стиль чата и тема</div>
       <div class="card">
         <div class="card-row" style="margin-bottom:10px"><span style="font-weight:600">Режим темы</span><select class="field-select" style="width:auto" id="themeSelect" onchange="changeTheme(this.value)"><option value="dark">Тёмная тема</option><option value="light">Светлая тема</option></select></div>
         <div class="card-row"><span style="font-weight:600">Цвет интерфейса</span><select class="field-select" style="width:auto" id="accentSelect" onchange="changeAccent(this.value)"><option value="purple">Фиолетовый</option><option value="cyan">Циан</option><option value="pink">Розовый</option><option value="emerald">Изумрудный</option><option value="amber">Янтарный</option></select></div>
       </div>
-      <div class="settings-section">11.4 и 12. Безопасность и вход</div>
+
+      <!-- Безопасность и вход -->
+      <div class="settings-section">🔐 Безопасность и вход</div>
       <div class="card">
         <p style="font-size:12px;color:var(--success);margin-bottom:10px">🔒 Шифрование данных: активно</p>
         <div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">PIN-код при входе в приложение</div>
@@ -330,96 +307,21 @@ input,textarea,select{outline:none}
         </div>
       </div>
     </div>
+
   </div>
 
   <div class="bottom-nav">
-    <button class="nav-btn active" id="nav-chats" onclick="switchScreen('chats',this)"><span class="ico">💬</span>Чаты</button>
-    <button class="nav-btn" id="nav-statuses" onclick="switchScreen('statuses',this)"><span class="ico">⭕</span>Статусы</button>
-    <button class="nav-btn" id="nav-shop" onclick="switchScreen('shop',this)"><span class="ico">🍪</span>Магазин</button>
-    <button class="nav-btn" id="nav-settings" onclick="switchScreen('settings',this)"><span class="ico">⚙️</span>Настройки</button>
+    <button class="nav-btn" id="nav-chats" onclick="switchScreen('chats')"><span class="ico">💬</span>Чаты</button>
+    <button class="nav-btn" id="nav-statuses" onclick="switchScreen('statuses')"><span class="ico">⭕</span>Статусы</button>
+    <button class="nav-btn" id="nav-shop" onclick="switchScreen('shop')"><span class="ico">🍪</span>Магазин</button>
+    <button class="nav-btn" id="nav-settings" onclick="switchScreen('settings')"><span class="ico">⚙️</span>Настройки</button>
   </div>
-</div>
-
-<!-- CHAT OVERLAY -->
-<div class="overlay-panel" id="chatOverlay">
-  <div class="panel-header">
-    <button class="icon-round-btn" onclick="closeChat()">←</button>
-    <div class="panel-title"><span id="chatTitle">PulseCord Bot</span></div>
-    <button class="icon-round-btn" onclick="startCall()">📞</button>
-  </div>
-  <div class="chat-messages" id="chatMessages"></div>
-  <div class="chat-input-bar">
-    <button class="icon-round-btn" style="width:36px;height:36px" onclick="showToast('📎 Вложения — в разработке')">📎</button>
-    <input id="msgInput" type="text" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
-    <button class="icon-round-btn" style="width:36px;height:36px" onclick="showToast('🎤 Голосовые — в разработке')">🎤</button>
-    <button class="icon-round-btn accent" style="width:36px;height:36px" onclick="sendMsg()">➤</button>
-  </div>
-</div>
-
-<!-- CALL OVERLAY -->
-<div class="call-overlay" id="callOverlay">
-  <div class="call-stage">
-    <div class="avatar-mini" style="width:96px;height:96px;font-size:32px" id="callAvatar">U</div>
-    <h2 style="font-size:22px;font-weight:800" id="callName">PulseCord Bot</h2>
-    <p style="color:var(--text-secondary)">Звонок • <span id="callTimer">00:00</span></p>
-    <div style="background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;max-width:320px;margin-top:10px">
-      <div style="font-size:13px;color:var(--accent);font-weight:700;margin-bottom:4px">🖥️ Демонстрация экрана активна</div>
-      <div style="font-size:11px;color:var(--text-secondary)">1080p • 60 FPS — трансляция экрана в реальном времени</div>
-    </div>
-  </div>
-  <div class="call-controls">
-    <button class="call-btn" onclick="toggleCallBtn(this)">🎙️</button>
-    <button class="call-btn" onclick="toggleCallBtn(this)">📹</button>
-    <button class="call-btn active" onclick="toggleCallBtn(this)">🖥️</button>
-    <button class="call-btn hangup" onclick="endCall()">📞</button>
-  </div>
-</div>
-
-<!-- PROFILE OVERLAY -->
-<div class="overlay-panel" id="profileOverlay">
-  <div class="panel-header">
-    <button class="icon-round-btn" onclick="closeProfile()">←</button>
-    <div class="panel-title"><span>Профиль (как в Discord)</span></div>
-    <div style="width:40px"></div>
-  </div>
-  <div class="panel-body">
-    <div class="discord-banner"><div class="discord-avatar-big" id="profAvatarBig">U</div></div>
-    <h2 style="font-size:20px;font-weight:800" id="profName">User</h2>
-    <div style="font-size:13px;color:var(--accent);margin:3px 0" id="profHandle">@user</div>
-    <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px" id="profMeta">email • С 08.12.2026 • 🍪 100</div>
-    <div class="field-group"><div class="field-label"><span>Изменить имя</span></div><input class="field-input" id="profNameInput" type="text"></div>
-    <div class="field-group"><div class="field-label"><span>Уникальный @юзернейм</span></div><input class="field-input" id="profHandleInput" type="text"><div class="field-hint">Занятые ники нельзя занять повторно.</div></div>
-    <div class="field-group"><div class="field-label"><span>Фото профиля</span></div><input class="field-input" type="file" accept="image/*"></div>
-    <div class="field-group"><div class="field-label"><span>Сетевой статус</span></div><select class="field-select" id="profStatus"><option>🟢 В сети</option><option>🟡 Отошёл</option><option>🔴 Не беспокоить</option><option>⚫ Не в сети</option></select></div>
-    <div class="field-group"><div class="field-label"><span>О себе</span></div><textarea class="field-textarea" id="profBio" placeholder="Привет! Я в PulseCord."></textarea></div>
-    <button class="btn-primary" onclick="saveProfile()">Сохранить профиль</button>
-  </div>
-</div>
-
-<!-- CREATE PROMO OVERLAY -->
-<div class="overlay-panel" id="promoOverlay">
-  <div class="panel-header">
-    <button class="icon-round-btn" onclick="closePromo()">←</button>
-    <div class="panel-title"><span>Создать промокод (Админ)</span></div>
-    <div style="width:40px"></div>
-  </div>
-  <div class="panel-body">
-    <div class="field-group"><div class="field-label"><span>Код промокода</span></div><input class="field-input" id="promoCode" type="text" placeholder="Например: VIP2026 или COOKIE500"></div>
-    <div class="field-group"><div class="field-label"><span>Что выдаёт промокод</span></div><select class="field-select" id="promoType"><option value="cookies">🍪 Печеньки</option><option value="vip">👑 VIP / Админ-статус</option><option value="item">🎁 Предмет</option></select></div>
-    <div class="field-group" id="promoAmountGroup"><div class="field-label"><span>Количество 🍪 Печенек</span></div><input class="field-input" id="promoAmount" type="number" value="150"></div>
-    <div class="field-group" id="promoItemGroup" style="display:none"><div class="field-label"><span>Название предмета</span></div><input class="field-input" id="promoItem" type="text" placeholder="Например: Эксклюзивный значок"></div>
-    <button class="btn-primary" onclick="createPromo()">Создать промокод</button>
-    <div class="settings-section" style="margin-top:20px">Активные промокоды (<span id="promoCount">2</span>)</div>
-    <div id="promoList"></div>
-  </div>
-</div>
-
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAq3xVH768KLNl9Moig9AX9ydW506KKYoE",
@@ -437,9 +339,6 @@ setPersistence(auth, browserLocalPersistence).catch(()=>{});
 
 let currentUser = null;
 let userData = null;
-let shopSeconds = 600;
-let callSeconds = 0;
-let callInterval = null;
 
 const shopItems = [
   {icon:'💗', name:'Тема: Кибер Пинк', desc:'Ярко-розовый акцентный цвет интерфейса.', price:51, sale:true, accent:'pink'},
@@ -449,22 +348,34 @@ const shopItems = [
   {icon:'🔮', name:'Неоновая рамка профиля', desc:'Редкая рамка для карточки профиля.', price:119, sale:true}
 ];
 
+let promos=[{code:'PULSE100',reward:'cookies',amount:100},{code:'ADMINROOT',reward:'admin',amount:0}];
+
 function showToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
 
-function showApp(){document.getElementById('authScreen').style.display='none';document.getElementById('mainApp').style.display='flex'}
-function showAuth(){document.getElementById('authScreen').style.display='flex';document.getElementById('mainApp').style.display='none';document.getElementById('pinScreen').classList.remove('open')}
+function showApp(){document.getElementById('authScreen').style.display='none';document.getElementById('mainApp').style.display='flex';switchScreen('chats')}
+function showAuth(){document.getElementById('authScreen').style.display='flex';document.getElementById('mainApp').style.display='none'}
+
+// ===== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ =====
+window.switchScreen = function(name) {
+  // Скрываем все экраны
+  const screens = ['chats','statuses','shop','settings'];
+  screens.forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) el.style.display = 'none';
+    const btn = document.getElementById('nav-' + s);
+    if (btn) btn.classList.remove('active');
+  });
+  // Показываем нужный
+  const target = document.getElementById('screen-' + name);
+  if (target) target.style.display = 'block';
+  const targetBtn = document.getElementById('nav-' + name);
+  if (targetBtn) targetBtn.classList.add('active');
+};
 
 window.switchAuthTab=function(tab){
   const r=document.getElementById('regForm'),l=document.getElementById('loginForm'),tr=document.getElementById('tabReg'),tl=document.getElementById('tabLogin');
   if(tab==='reg'){r.style.display='block';l.style.display='none';tr.classList.add('active');tl.classList.remove('active')}
   else{r.style.display='none';l.style.display='block';tr.classList.remove('active');tl.classList.add('active')}
-};
-
-window.switchScreen=function(name,btn){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  const scr=document.getElementById('screen-'+name);if(scr)scr.classList.add('active');
-  if(btn)btn.classList.add('active');
 };
 
 window.registerNewUser=async function(){
@@ -509,8 +420,7 @@ window.loginUser=async function(){
     if(docSnap.exists()){userData=docSnap.data();localStorage.setItem('pulsecord_session',JSON.stringify({uid:u.uid,username:userData.username,displayName:userData.displayName}))}
     currentUser=u;
     showToast('✅ Добро пожаловать!');
-    applyUserTheme();renderAll();
-    if(userData&&userData.pin){document.getElementById('pinScreen').classList.add('open')}else{showApp()}
+    applyUserTheme();renderAll();showApp();
   }catch(err){showToast('❌ Неверный логин или пароль')}
 };
 
@@ -527,20 +437,14 @@ window.checkRegHandle=async function(){
   }catch(e){hint.textContent='Проверка...';hint.className='field-hint'}
 };
 
-window.unlockPin=function(){
-  const v=document.getElementById('pinInput').value;
-  if(v===userData.pin){document.getElementById('pinScreen').classList.remove('open');showApp();showToast('✅ Разблокировано')}
-  else showToast('❌ Неверный PIN')
-};
-
 window.savePin=function(){
   const v=document.getElementById('pinSet').value;
+  if(!userData)return;
   userData.pin=v;
   updateDoc(doc(db,'users',currentUser.uid),{pin:v}).then(()=>showToast(v?'🔒 PIN сохранён':'🔓 PIN снят')).catch(()=>showToast('❌ Ошибка сохранения'));
 };
 
 window.logoutUser=async function(){try{await signOut(auth);localStorage.removeItem('pulsecord_session');showToast('👋 Вы вышли');showAuth()}catch(e){showToast('❌ Ошибка')}};
-
 window.resetAll=function(){if(confirm('Сбросить все данные?')){localStorage.clear();location.reload()}};
 
 window.changeTheme=function(v){document.documentElement.setAttribute('data-theme',v);if(userData)updateDoc(doc(db,'users',currentUser.uid),{theme:v})};
@@ -558,9 +462,9 @@ function renderAll(){
   const sh=document.getElementById('settingsHandle');if(sh)sh.textContent='@'+userData.username;
   const se=document.getElementById('settingsEmail');if(se)se.textContent=userData.email;
   const as=document.getElementById('adminStatus');if(as)as.textContent=userData.isAdmin?'Активирован':'Выключен';
-  const ab=document.getElementById('adminBtn');if(ab)ab.textContent=userData.isAdmin?'Отключить админку':'Включить админку';
+  const ab=document.getElementById('adminBadge');if(ab)ab.style.display=userData.isAdmin?'inline-block':'none';
   const at=document.getElementById('adminTools');if(at)at.style.display=userData.isAdmin?'block':'none';
-  renderShop();renderPromos();
+  renderShop();
 }
 
 function renderShop(){
@@ -584,88 +488,36 @@ window.buyItem=function(i){
   renderAll();
 };
 
-window.refreshShop=function(){shopSeconds=600;showToast('🔄 Витрина обновлена на новый цикл');renderShop()};
+window.refreshShop=function(){showToast('🔄 Витрина обновлена');renderShop()};
 
-window.toggleAdmin=function(){
-  if(!userData)return;
-  userData.isAdmin=!userData.isAdmin;
-  if(userData.isAdmin){userData.cookies='∞';userData.vipStatus='CopyCat'}else{userData.cookies=100;userData.vipStatus='Обычный'}
-  updateDoc(doc(db,'users',currentUser.uid),{isAdmin:userData.isAdmin,cookies:userData.cookies==='∞'?999999:userData.cookies,vipStatus:userData.vipStatus}).catch(()=>{});
-  showToast(userData.isAdmin?'👑 Права администратора включены (CopyCat, ∞ 🍪)':'🔒 Права администратора отключены');
+window.openPromoInput=function(){
+  const c=prompt('Введите промокод:');
+  if(!c)return;
+  const p=promos.find(x=>x.code===c.toUpperCase());
+  if(!p){showToast('❌ Промокод не найден');return}
+  if(p.reward==='cookies'){userData.cookies+=p.amount;showToast('🍪+'+p.amount+' начислено')}
+  if(p.reward==='admin'){userData.isAdmin=true;userData.cookies='∞';userData.vipStatus='CopyCat';showToast('👑 ADMINROOT активирован! Права администратора получены.')}
+  updateDoc(doc(db,'users',currentUser.uid),{cookies:userData.cookies==='∞'?999999:userData.cookies,vipStatus:userData.vipStatus,isAdmin:userData.isAdmin}).catch(()=>{});
   renderAll();
 };
 
-let promos=[{code:'PULSE100',reward:'cookies',amount:100},{code:'ADMINROOT',reward:'admin',amount:0}];
-window.openPromoInput=function(){const c=prompt('Введите промокод:');if(!c)return;const p=promos.find(x=>x.code===c.toUpperCase());if(!p){showToast('❌ Промокод не найден');return}if(p.reward==='cookies'){userData.cookies+=p.amount;showToast('🍪+'+p.amount+' начислено')}if(p.reward==='admin'){userData.isAdmin=true;userData.cookies='∞';userData.vipStatus='CopyCat';showToast('👑 ADMINROOT активирован')}renderAll()};
-window.openCreatePromo=function(){document.getElementById('promoOverlay').classList.add('open')};
-window.closePromo=function(){document.getElementById('promoOverlay').classList.remove('open')};
-document.getElementById('promoType').addEventListener('change',function(){const isCookies=this.value==='cookies';const isItem=this.value==='item';document.getElementById('promoAmountGroup').style.display=isCookies?'block':'none';document.getElementById('promoItemGroup').style.display=isItem?'block':'none'});
-window.createPromo=function(){
-  const code=document.getElementById('promoCode').value.trim().toUpperCase();
-  const type=document.getElementById('promoType').value;
-  if(!code){showToast('❌ Введите код промокода');return}
-  if(promos.find(p=>p.code===code)){showToast('❌ Такой код уже есть');return}
-  const amount=parseInt(document.getElementById('promoAmount').value)||0;
-  const item=document.getElementById('promoItem').value.trim();
-  promos.push({code,type,amount,item});
-  document.getElementById('promoCode').value='';
-  showToast('✅ Промокод '+code+' создан!');
-  renderPromos();
-};
-function renderPromos(){
-  const box=document.getElementById('promoList');if(!box)return;
-  document.getElementById('promoCount').textContent=promos.length;
-  box.innerHTML=promos.map(p=>{
-    let desc=p.type==='cookies'?'+'+p.amount+' 🍪 Печенек':p.type==='admin'?'Режим Админа + CopyCat (∞ 🍪)':'предмет «'+(p.item||'—')+'»';
-    return `<div class="card"><div class="card-row"><div><h3 style="font-size:15px;font-weight:800">${p.code}</h3><p style="font-size:12px;color:var(--text-secondary)">${desc}</p></div><span class="sale-badge" style="background:var(--accent-soft);color:var(--accent)">АКТИВЕН</span></div></div>`;
-  }).join('');
-}
-
 window.openProfile=function(){
   if(!userData)return;
-  document.getElementById('profAvatarBig').textContent=(userData.displayName||'U').charAt(0).toUpperCase();
-  document.getElementById('profName').textContent=userData.displayName;
-  document.getElementById('profHandle').textContent='@'+userData.username;
-  document.getElementById('profMeta').textContent=userData.email+' • С 08.12.2026 • 🍪 '+(userData.cookies==='∞'?'∞':userData.cookies);
-  document.getElementById('profNameInput').value=userData.displayName;
-  document.getElementById('profHandleInput').value='@'+userData.username;
-  document.getElementById('profBio').value=userData.bio||'';
-  document.getElementById('profileOverlay').classList.add('open');
-};
-window.closeProfile=function(){document.getElementById('profileOverlay').classList.remove('open')};
-window.saveProfile=function(){
-  userData.displayName=document.getElementById('profNameInput').value.trim()||userData.displayName;
-  userData.bio=document.getElementById('profBio').value.trim();
-  updateDoc(doc(db,'users',currentUser.uid),{displayName:userData.displayName,bio:userData.bio}).catch(()=>{});
-  showToast('✅ Профиль сохранён');renderAll();closeProfile();
+  const newName=prompt('Изменить имя:',userData.displayName);
+  if(newName!==null&&newName.trim()){userData.displayName=newName.trim();updateDoc(doc(db,'users',currentUser.uid),{displayName:userData.displayName}).catch(()=>{});showToast('✅ Имя изменено');renderAll()}
 };
 
-window.openBotChat=function(){document.getElementById('chatTitle').textContent='PulseCord Bot';document.getElementById('chatMessages').innerHTML='<div class="msg-bubble sys">🤖 PulseCord Bot подключён</div><div class="msg-bubble them">👋 Привет! Я бот-помощник. Подскажу по 🍪 печенькам, статусам и ботам. Напиши «помощь», чтобы начать.</div>';document.getElementById('chatOverlay').classList.add('open')};
-window.closeChat=function(){document.getElementById('chatOverlay').classList.remove('open')};
-window.sendMsg=function(){
-  const inp=document.getElementById('msgInput');const t=inp.value.trim();if(!t)return;
-  const box=document.getElementById('chatMessages');
-  box.insertAdjacentHTML('beforeend',`<div class="msg-bubble me">${t}</div>`);
-  inp.value='';box.scrollTop=box.scrollHeight;
-  setTimeout(()=>{box.insertAdjacentHTML('beforeend',`<div class="msg-bubble them">🍪 За сообщение +1 печенька (в демо)</div>`);box.scrollTop=box.scrollHeight},600);
-};
-window.openNewChat=function(){showToast('💬 Создание чата — в разработке')};
-window.openAddFriend=function(){showToast('👥 Поиск по @юзеру — в разработке')};
-window.addStatus=function(){showToast('⭕ Выложить статус — в разработке')};
-
-window.startCall=function(){document.getElementById('callOverlay').classList.add('open');callSeconds=0;callInterval=setInterval(()=>{callSeconds++;const m=String(Math.floor(callSeconds/60)).padStart(2,'0');const s=String(callSeconds%60).padStart(2,'0');document.getElementById('callTimer').textContent=m+':'+s},1000)};
-window.endCall=function(){document.getElementById('callOverlay').classList.remove('open');clearInterval(callInterval);showToast('📞 Звонок завершён')};
-window.toggleCallBtn=function(b){b.classList.toggle('active')};
+window.openBotChat=function(){showToast('🤖 Чат с ботом — в разработке')};
 
 onAuthStateChanged(auth,async user=>{
   if(user){
     currentUser=user;
     const snap=await getDoc(doc(db,'users',user.uid));
-    if(snap.exists()){userData=snap.data();applyUserTheme();renderAll();if(userData.pin){document.getElementById('pinScreen').classList.add('open')}else{showApp()}}
+    if(snap.exists()){userData=snap.data();applyUserTheme();renderAll();showApp()}
     else{showAuth()}
   }else{
     const saved=localStorage.getItem('pulsecord_session');
-    if(saved){try{const s=JSON.parse(saved);const snap=await getDoc(doc(db,'users',s.uid));if(snap.exists()){const d=snap.data();const cred=await signInWithEmailAndPassword(auth,d.email,'');}}catch(e){}}
+    if(saved){try{const s=JSON.parse(saved);const snap=await getDoc(doc(db,'users',s.uid));if(snap.exists()){userData=snap.data();applyUserTheme();renderAll();showApp();return}}catch(e){}}
     showAuth();
   }
 });
