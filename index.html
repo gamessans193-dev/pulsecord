@@ -4,8 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
-<meta http-equiv="Expires" content="0" />
 <title>PulseCord v1.0</title>
 <style>
 :root{--bg-app:#09080c;--bg-surface:#111017;--bg-elevated:#181622;--bg-card:#14121d;--bg-input:#1d1a29;--bg-hover:#211e30;--text-primary:#f6f5fb;--text-secondary:#a29db8;--text-muted:#6c6782;--border:rgba(255,255,255,.08);--accent:#8b5cf6;--accent-2:#a855f7;--accent-soft:rgba(139,92,246,.16);--accent-glow:0 0 24px rgba(139,92,246,.35);--success:#22c55e;--danger:#ef4444;--cookie:#fbbf24;--radius-lg:20px;--radius-md:14px;--radius-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -62,7 +60,7 @@ a:hover{text-decoration:underline}
 .icon-round-btn{width:40px;height:40px;border-radius:50%;background:var(--bg-input);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
 .icon-round-btn.accent{background:var(--accent);color:#fff;border:none;box-shadow:var(--accent-glow)}
 .main-scroll{flex:1;overflow-y:auto;padding:0 16px 90px}
-.section-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 8px}
+.section-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 8px;display:flex;align-items:center;justify-content:space-between}
 .bot-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
 .bot-icon{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
 .badge-new{background:#14b8a6;color:#052e2b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
@@ -173,6 +171,13 @@ a:hover{text-decoration:underline}
 .level-display .level-label{font-size:12px;color:var(--text-secondary)}
 .level-progress{height:4px;background:var(--bg-elevated);border-radius:2px;margin-top:8px;overflow:hidden}
 .level-progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:2px;transition:width .3s}
+.timer-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
+.admin-give-row{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.admin-give-row label{font-size:12px;color:var(--text-secondary);font-weight:600}
+.admin-give-row input,.admin-give-row select{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;color:var(--text-primary)}
+.promo-list-item{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.promo-list-item .promo-code{font-family:monospace;font-weight:700;color:var(--accent);font-size:14px}
+.promo-list-item .promo-info{font-size:11px;color:var(--text-muted)}
 </style>
 </head>
 <body>
@@ -271,7 +276,7 @@ a:hover{text-decoration:underline}
         </div>
         <div style="font-size:48px">🍪</div>
       </div>
-      <div class="section-title">Витрина</div>
+      <div class="section-title"><span>Витрина</span><span class="timer-chip">⏳ <span id="shopTimer">60:00</span></span></div>
       <div id="shopItems"></div>
       <div class="section-title">Задания</div>
       <div class="task-item"><div class="task-info"><h4>10 сообщений <span style="color:var(--cookie)">+25 🍪</span></h4><p>Прогресс: <span id="task1">0</span>/10</p></div></div>
@@ -307,7 +312,7 @@ a:hover{text-decoration:underline}
       </div>
       <div class="card">
         <div class="card-row">
-          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">🎟️ Промокоды</h3><p style="font-size:12px;color:var(--text-secondary)">PULSE100 или ADMINROOT</p></div>
+          <div><h3 style="font-size:14px;font-weight:700;margin-bottom:4px">🎟️ Промокоды</h3></div>
           <button class="btn-primary" style="width:auto;padding:8px 14px" onclick="openPromoInput()">Ввести</button>
         </div>
       </div>
@@ -317,9 +322,31 @@ a:hover{text-decoration:underline}
           <div><h3 style="font-size:14px;font-weight:700">Статус: <span id="adminStatus">Выключен</span></h3></div>
           <span id="adminBadge" style="display:none" class="admin-badge">АКТИВЕН</span>
         </div>
-        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">Введи ADMINROOT в промокодах</p>
         <div id="adminTools" style="display:none;margin-top:12px">
-          <button class="btn-secondary" style="width:100%;margin-bottom:8px" onclick="refreshShop()">🔄 Обновить витрину</button>
+          <button class="btn-primary" style="margin-bottom:12px" onclick="openCreatePromoModal()">🎟️ Создать промокод</button>
+          <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:12px">
+            <h4 style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--accent)">🎁 Выдать предмет</h4>
+            <div class="admin-give-row">
+              <label>Тип награды</label>
+              <select id="giveType">
+                <option value="cookies">🍪 Печеньки</option>
+                <option value="vip">👑 VIP-статус</option>
+                <option value="accessory">✨ Аксессуар</option>
+                <option value="frame">🖼️ Рамка профиля</option>
+                <option value="theme">🎨 Тема оформления</option>
+              </select>
+            </div>
+            <div class="admin-give-row">
+              <label>Количество / ID предмета</label>
+              <input id="giveAmount" type="number" placeholder="Например: 500">
+            </div>
+            <div class="admin-give-row">
+              <label>@username получателя</label>
+              <input id="giveUser" type="text" placeholder="@username">
+            </div>
+            <button class="btn-primary" onclick="giveItem()">Выдать предмет</button>
+          </div>
+          <button class="btn-secondary" style="width:100%" onclick="forceRefreshShop()">🔄 Обновить витрину сейчас</button>
         </div>
       </div>
       <div class="settings-section">🎨 Тема</div>
@@ -394,6 +421,40 @@ a:hover{text-decoration:underline}
   </div>
 </div>
 
+<div class="modal-overlay" id="createPromoModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">🎟️ Создать промокод</div>
+      <button class="modal-close" onclick="closeCreatePromoModal()">✕</button>
+    </div>
+    <div class="admin-give-row">
+      <label>Код промокода</label>
+      <input id="newPromoCode" type="text" placeholder="Например: SUMMER2024" style="text-transform:uppercase">
+    </div>
+    <div class="admin-give-row">
+      <label>Тип награды</label>
+      <select id="newPromoType">
+        <option value="cookies">🍪 Печеньки</option>
+        <option value="vip">👑 VIP-статус</option>
+        <option value="accessory">✨ Аксессуар</option>
+        <option value="frame">🖼️ Рамка профиля</option>
+        <option value="theme">🎨 Тема оформления</option>
+      </select>
+    </div>
+    <div class="admin-give-row">
+      <label>Количество / ID предмета</label>
+      <input id="newPromoAmount" type="number" placeholder="Например: 500">
+    </div>
+    <div class="admin-give-row">
+      <label>Максимум использований (0 = без лимита)</label>
+      <input id="newPromoMaxUses" type="number" placeholder="0" value="0">
+    </div>
+    <button class="btn-primary" onclick="createPromo()">Создать промокод</button>
+    <div class="settings-section" style="margin-top:16px">Активные промокоды</div>
+    <div id="promoList"></div>
+  </div>
+</div>
+
 <div class="profile-overlay" id="profileOverlay">
   <div class="profile-banner" onclick="document.getElementById('bannerInput').click()">
     <img id="bannerImg" src="" style="display:none">
@@ -456,26 +517,33 @@ let messagesUnsub = null;
 let chatsUnsub = null;
 let userChats = [];
 let statuses = [];
+let shopTimerInterval = null;
+let shopTimeLeft = 3600;
 
 const TELEGRAM_LINK = 'https://t.me/studioijm';
 
-const shopItems = [
-  {icon:'💗',name:'Кибер Пинк',desc:'Розовый акцент',price:51,sale:true,accent:'pink'},
+const allShopItems = [
+  {icon:'💗',name:'Кибер Пинк',desc:'Розовый акцент',price:51,accent:'pink'},
   {icon:'💚',name:'Изумруд',desc:'Зелёный акцент',price:60,accent:'emerald'},
   {icon:'🧡',name:'Янтарь',desc:'Жёлтый акцент',price:60,accent:'amber'},
   {icon:'✨',name:'Анимация',desc:'Свечение аватара',price:80},
-  {icon:'🔮',name:'Неон рамка',desc:'Редкая рамка',price:119,sale:true}
+  {icon:'🔮',name:'Неон рамка',desc:'Редкая рамка',price:119},
+  {icon:'🌊',name:'Океан',desc:'Голубой акцент',price:55,accent:'cyan'},
+  {icon:'🔥',name:'Пламя',desc:'Красный акцент',price:70},
+  {icon:'🌸',name:'Сакура',desc:'Нежно-розовый',price:65}
 ];
-const promos=[{code:'PULSE100',reward:'cookies',amount:100},{code:'ADMINROOT',reward:'admin',amount:0}];
+
+let shopItems = [];
+let promos = [];
 
 const botResponses = {
   '/help': '🤖 **Команды:**\n/help — помощь\n/guide — гайд\n/cookies — печеньки\n/status — статусы\n/chat — чаты\n/shop — магазин\n/vip — VIP\n/updates — канал обновлений',
-  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Статусы: вкладка ⭕ → + → фото/текст на 48ч\n\n4️⃣ Магазин: покупай темы за 🍪\n\n5️⃣ Промокоды: PULSE100 (+100🍪) или ADMINROOT (админ)\n\n6️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐',
-  '/cookies': '🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за статус\n+15 за друга\nПромокод PULSE100 = +100🍪',
+  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Статусы: вкладка ⭕ → + → фото/текст на 48ч\n\n4️⃣ Магазин: покупай темы за 🍪\n\n5️⃣ Промокоды: введи код в настройках\n\n6️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐',
+  '/cookies': '🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за статус\n+15 за друга',
   '/status': '⭕ **Статусы:**\nВкладка Статусы → + → текст/фото → Опубликовать\nВидно 48 часов, потом в архив.',
   '/chat': '💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nСообщения в реальном времени!',
-  '/shop': '🛒 **Магазин:**\nТемы 51-60🍪\nАнимация 80🍪\nРамка 119🍪\nКупи → Активировать',
-  '/vip': '👑 **VIP:**\nОбычный → King → King+ → Toster → CopyCat (админ, ∞🍪)\nADMINROOT = CopyCat',
+  '/shop': '🛒 **Магазин:**\nВитрина обновляется каждый час!\nПокупай темы и аксессуары за 🍪',
+  '/vip': '👑 **VIP:**\nОбычный → King → King+ → Toster → CopyCat (админ, ∞🍪)',
   '/updates': '📢 **Канал обновлений PulseCord!**\n\nСледи за новыми фичами, обновлениями и новостями разработки!\n\n👉 t.me/studioijm\n\nНажми на ссылку выше чтобы перейти в канал!'
 };
 
@@ -513,7 +581,6 @@ updateNetChip();
 function showApp(){document.getElementById('authScreen').style.display='none';document.getElementById('mainApp').style.display='flex';switchScreen(currentScreen)}
 function showAuth(){document.getElementById('authScreen').style.display='flex';document.getElementById('mainApp').style.display='none'}
 
-// Переключение вкладок регистрации/входа
 window.switchAuthTab = function(tab) {
   const regForm = document.getElementById('regForm');
   const loginForm = document.getElementById('loginForm');
@@ -548,6 +615,7 @@ window.switchScreen = function(name) {
   if (targetBtn) targetBtn.classList.add('active');
   if (name === 'chats') subscribeToChats();
   if (name === 'statuses') loadStatuses();
+  if (name === 'shop') startShopTimer();
 };
 
 window.handlePlusButton = function() {
@@ -620,8 +688,6 @@ window.loginUser = async function() {
   const e = document.getElementById('loginEmail').value.trim();
   const p = document.getElementById('loginPass').value;
   
-  console.log('Попытка входа:', e, p ? 'пароль есть' : 'пароля нет');
-  
   if (!e || !p) {
     showToast('❌ Введите email и пароль!');
     return;
@@ -630,7 +696,6 @@ window.loginUser = async function() {
   try {
     let email = e;
     
-    // Если введён @username вместо email
     if (!e.includes('@') || !e.includes('.')) {
       const un = e.replace('@','').toLowerCase();
       const q = query(collection(db,'users'), where('username','==',un));
@@ -643,7 +708,6 @@ window.loginUser = async function() {
       email = snap.docs[0].data().email;
     }
     
-    console.log('Вход с email:', email);
     const cred = await signInWithEmailAndPassword(auth, email, p);
     const u = cred.user;
     
@@ -654,14 +718,11 @@ window.loginUser = async function() {
     }
     
     currentUser = u;
-    console.log('Вход успешен:', u.uid);
-    
     showToast('✅ Добро пожаловать!');
     applyUserTheme();
     renderAll();
     showApp();
   } catch(err) {
-    console.error('Ошибка входа:', err);
     showToast('❌ Неверный логин или пароль');
   }
 };
@@ -1099,12 +1160,63 @@ window.viewStatus = function(id) {
   document.body.appendChild(viewer);
 };
 
+// МАГАЗИН С ТАЙМЕРОМ
+function shuffleArray(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function initShop() {
+  const saved = localStorage.getItem('shopItems');
+  const savedTime = localStorage.getItem('shopTime');
+  const now = Date.now();
+  
+  if (saved && savedTime) {
+    shopItems = JSON.parse(saved);
+    const elapsed = Math.floor((now - parseInt(savedTime)) / 1000);
+    shopTimeLeft = Math.max(0, 3600 - elapsed);
+  } else {
+    shopItems = shuffleArray(allShopItems).slice(0, 5);
+    localStorage.setItem('shopItems', JSON.stringify(shopItems));
+    localStorage.setItem('shopTime', now.toString());
+    shopTimeLeft = 3600;
+  }
+}
+
+function startShopTimer() {
+  if (shopTimerInterval) clearInterval(shopTimerInterval);
+  updateShopTimerDisplay();
+  shopTimerInterval = setInterval(() => {
+    shopTimeLeft--;
+    if (shopTimeLeft <= 0) {
+      shopItems = shuffleArray(allShopItems).slice(0, 5);
+      localStorage.setItem('shopItems', JSON.stringify(shopItems));
+      localStorage.setItem('shopTime', Date.now().toString());
+      shopTimeLeft = 3600;
+      showToast('🔄 Витрина обновлена!');
+    }
+    updateShopTimerDisplay();
+  }, 1000);
+}
+
+function updateShopTimerDisplay() {
+  const minutes = Math.floor(shopTimeLeft / 60);
+  const seconds = shopTimeLeft % 60;
+  const display = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  const el = document.getElementById('shopTimer');
+  if (el) el.textContent = display;
+}
+
 function renderShop() {
   const box = document.getElementById('shopItems');
   if (!box) return;
   box.innerHTML = shopItems.map((it,i) => {
     const owned = userData?.owned?.includes(i);
-    return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name} ${it.sale?'<span class="sale-badge">SALE</span>':''}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':formatNumber(it.price)+' 🍪'}</button></div>`;
+    return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':formatNumber(it.price)+' 🍪'}</button></div>`;
   }).join('');
 }
 
@@ -1129,28 +1241,204 @@ window.buyItem = function(i) {
   renderAll();
 };
 
-window.refreshShop = function() {
-  showToast('🔄 Витрина обновлена');
+window.forceRefreshShop = function() {
+  if (!userData || !userData.isAdmin) {
+    showToast('❌ Нужны права админа!');
+    return;
+  }
+  shopItems = shuffleArray(allShopItems).slice(0, 5);
+  localStorage.setItem('shopItems', JSON.stringify(shopItems));
+  localStorage.setItem('shopTime', Date.now().toString());
+  shopTimeLeft = 3600;
   renderShop();
+  showToast('🔄 Витрина обновлена!');
 };
+
+// ПРОМОКОДЫ
+async function loadPromos() {
+  try {
+    const q = query(collection(db, 'promos'));
+    const snap = await getDocs(q);
+    promos = [];
+    snap.forEach(doc => {
+      promos.push({id: doc.id, ...doc.data()});
+    });
+  } catch(e) {
+    console.error('Ошибка загрузки промокодов:', e);
+  }
+}
 
 window.openPromoInput = function() {
   const c = prompt('Введите промокод:');
   if (!c) return;
-  const p = promos.find(x => x.code === c.toUpperCase());
-  if (!p) { showToast('❌ Не найден'); return; }
-  if (p.reward === 'cookies') {
-    userData.cookies += p.amount;
-    showToast('🍪+'+formatNumber(p.amount));
+  usePromo(c.trim().toUpperCase());
+};
+
+async function usePromo(code) {
+  if (!promos.length) await loadPromos();
+  const p = promos.find(x => x.code === code);
+  if (!p) { showToast('❌ Промокод не найден'); return; }
+  
+  if (p.maxUses > 0 && p.usedBy && p.usedBy.length >= p.maxUses) {
+    showToast('❌ Промокод уже использован максимальное количество раз');
+    return;
   }
-  if (p.reward === 'admin') {
-    userData.isAdmin = true;
-    userData.cookies = 999999;
-    userData.vipStatus = 'CopyCat';
-    showToast('👑 ADMINROOT активирован!');
+  
+  if (p.usedBy && p.usedBy.includes(currentUser.uid)) {
+    showToast('❌ Ты уже использовал этот промокод');
+    return;
   }
-  updateDoc(doc(db,'users',currentUser.uid), {cookies: userData.cookies, vipStatus: userData.vipStatus, isAdmin: userData.isAdmin}).catch(()=>{});
-  renderAll();
+  
+  try {
+    if (p.type === 'cookies') {
+      userData.cookies = (userData.cookies === 999999 ? 999999 : userData.cookies) + p.amount;
+      showToast('🍪 +' + formatNumber(p.amount));
+    } else if (p.type === 'admin') {
+      if (p.usedBy && p.usedBy.length >= 3) {
+        showToast('❌ Лимит админов исчерпан (3/3)');
+        return;
+      }
+      userData.isAdmin = true;
+      userData.cookies = 999999;
+      userData.vipStatus = 'CopyCat';
+      showToast('👑 ADMIN активирован!');
+    } else if (p.type === 'vip') {
+      userData.vipStatus = p.amount || 'VIP';
+      showToast('👑 VIP-статус получен!');
+    } else {
+      userData.owned = userData.owned || [];
+      userData.owned.push(p.amount);
+      showToast('✅ Предмет получен!');
+    }
+    
+    const usedBy = p.usedBy || [];
+    usedBy.push(currentUser.uid);
+    await updateDoc(doc(db, 'promos', p.id), { usedBy });
+    await updateDoc(doc(db,'users',currentUser.uid), {
+      cookies: userData.cookies,
+      vipStatus: userData.vipStatus,
+      isAdmin: userData.isAdmin,
+      owned: userData.owned
+    });
+    renderAll();
+  } catch(e) {
+    showToast('❌ Ошибка активации');
+  }
+}
+
+// СОЗДАНИЕ ПРОМОКОДОВ
+window.openCreatePromoModal = function() {
+  if (!userData || !userData.isAdmin) {
+    showToast('❌ Нужны права админа!');
+    return;
+  }
+  document.getElementById('createPromoModal').classList.add('open');
+  document.getElementById('newPromoCode').value = '';
+  document.getElementById('newPromoAmount').value = '';
+  document.getElementById('newPromoMaxUses').value = '0';
+  loadPromoList();
+};
+
+window.closeCreatePromoModal = function() {
+  document.getElementById('createPromoModal').classList.remove('open');
+};
+
+window.createPromo = async function() {
+  if (!userData || !userData.isAdmin) {
+    showToast('❌ Нужны права админа!');
+    return;
+  }
+  
+  const code = document.getElementById('newPromoCode').value.trim().toUpperCase();
+  const type = document.getElementById('newPromoType').value;
+  const amount = parseInt(document.getElementById('newPromoAmount').value) || 0;
+  const maxUses = parseInt(document.getElementById('newPromoMaxUses').value) || 0;
+  
+  if (!code) { showToast('❌ Введите код!'); return; }
+  if (amount <= 0 && type !== 'admin') { showToast('❌ Введите количество!'); return; }
+  
+  try {
+    await addDoc(collection(db, 'promos'), {
+      code,
+      type,
+      amount,
+      maxUses,
+      usedBy: [],
+      createdBy: currentUser.uid,
+      createdAt: Date.now()
+    });
+    showToast('✅ Промокод ' + code + ' создан!');
+    document.getElementById('newPromoCode').value = '';
+    document.getElementById('newPromoAmount').value = '';
+    loadPromoList();
+  } catch(e) {
+    showToast('❌ Ошибка создания');
+  }
+};
+
+async function loadPromoList() {
+  await loadPromos();
+  const list = document.getElementById('promoList');
+  if (!list) return;
+  if (promos.length === 0) {
+    list.innerHTML = '<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:10px">Нет активных промокодов</p>';
+    return;
+  }
+  list.innerHTML = promos.map(p => {
+    const uses = p.usedBy ? p.usedBy.length : 0;
+    const maxText = p.maxUses > 0 ? `/${p.maxUses}` : '';
+    const typeLabel = p.type === 'cookies' ? `🍪 ${p.amount}` : p.type === 'admin' ? '👑 Админ' : p.type === 'vip' ? `👑 ${p.amount}` : `🎁 ID:${p.amount}`;
+    return `<div class="promo-list-item"><div><div class="promo-code">${p.code}</div><div class="promo-info">${typeLabel} • Использовано: ${uses}${maxText}</div></div></div>`;
+  }).join('');
+}
+
+// ВЫДАЧА ПРЕДМЕТОВ
+window.giveItem = async function() {
+  if (!userData || !userData.isAdmin) {
+    showToast('❌ Нужны права админа!');
+    return;
+  }
+  
+  const type = document.getElementById('giveType').value;
+  const amount = document.getElementById('giveAmount').value.trim();
+  const username = document.getElementById('giveUser').value.trim().replace('@','').toLowerCase();
+  
+  if (!amount || !username) {
+    showToast('❌ Заполните все поля!');
+    return;
+  }
+  
+  try {
+    const q = query(collection(db,'users'), where('username','==',username));
+    const snap = await getDocs(q);
+    
+    if (snap.empty) {
+      showToast('❌ Пользователь не найден!');
+      return;
+    }
+    
+    const userDoc = snap.docs[0];
+    const userData2 = userDoc.data();
+    const updates = {};
+    
+    if (type === 'cookies') {
+      const newCookies = (userData2.cookies === 999999 ? 999999 : userData2.cookies) + parseInt(amount);
+      updates.cookies = newCookies;
+    } else if (type === 'vip') {
+      updates.vipStatus = amount;
+    } else if (type === 'accessory' || type === 'frame' || type === 'theme') {
+      const owned = userData2.owned || [];
+      owned.push(parseInt(amount));
+      updates.owned = owned;
+    }
+    
+    await updateDoc(doc(db,'users',userDoc.id), updates);
+    showToast(`✅ Выдано: ${amount} ${type} для @${username}`);
+    document.getElementById('giveAmount').value = '';
+    document.getElementById('giveUser').value = '';
+  } catch(e) {
+    showToast('❌ Ошибка выдачи');
+  }
 };
 
 window.openProfile = function() {
@@ -1264,6 +1552,8 @@ onAuthStateChanged(auth, async user => {
       applyUserTheme();
       renderAll();
       showApp();
+      initShop();
+      loadPromos();
     } else {
       showAuth();
     }
@@ -1278,6 +1568,8 @@ onAuthStateChanged(auth, async user => {
           applyUserTheme();
           renderAll();
           showApp();
+          initShop();
+          loadPromos();
           return;
         }
       } catch(e) {}
