@@ -41,6 +41,8 @@ a:hover{text-decoration:underline}
 .btn-primary:active{transform:scale(.98)}
 .btn-secondary{padding:9px 13px;border-radius:var(--radius-sm);background:var(--bg-input);border:1px solid var(--border);font-size:13px;font-weight:600}
 .btn-danger{padding:9px 13px;border-radius:var(--radius-sm);background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);font-size:13px;font-weight:600}
+.btn-link{background:none;color:var(--accent);font-size:13px;font-weight:600;padding:8px;text-align:center;width:100%}
+.btn-link:hover{text-decoration:underline}
 .main-app{display:none;flex-direction:column;height:100%}
 .top-header{padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-surface);flex-shrink:0}
 .brand-title{font-size:21px;font-weight:800;display:flex;align-items:center;gap:6px}
@@ -59,7 +61,7 @@ a:hover{text-decoration:underline}
 .search-box input{width:100%;background:none;font-size:14px}
 .icon-round-btn{width:40px;height:40px;border-radius:50%;background:var(--bg-input);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
 .icon-round-btn.accent{background:var(--accent);color:#fff;border:none;box-shadow:var(--accent-glow)}
-.main-scroll{flex:1;overflow-y:auto;padding:0 16px 90px}
+.main-scroll{flex:1;overflow-y:auto;padding:0 16px 120px}
 .section-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px;display:flex;align-items:center;justify-content:space-between}
 .bot-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
 .bot-icon{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
@@ -188,6 +190,10 @@ a:hover{text-decoration:underline}
 .about-feature span{color:var(--accent);margin-right:4px}
 .about-author{font-size:11px;color:var(--text-muted);margin-top:12px}
 .about-author a{color:var(--accent);font-weight:600}
+.email-change-box{background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-top:12px}
+.email-change-box label{font-size:12px;color:var(--text-secondary);font-weight:600;display:block;margin-bottom:6px}
+.email-change-box input{width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;color:var(--text-primary);margin-bottom:8px}
+.email-change-box input:focus{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -215,9 +221,10 @@ a:hover{text-decoration:underline}
       <button class="btn-primary" onclick="registerNewUser()">Создать аккаунт + 100 🍪</button>
     </div>
     <div id="loginForm" style="display:none">
-      <div class="field-group"><div class="field-label"><span>Email или @username</span></div><input class="field-input" id="loginEmail" type="text" placeholder="you@example.com или @nick"></div>
-      <div class="field-group"><div class="field-label"><span>Пароль</span></div><input class="field-input" id="loginPass" type="password" placeholder="Введите пароль"></div>
+      <div class="field-group"><div class="field-label"><span>Email *</span><span>Только почта</span></div><input class="field-input" id="loginEmail" type="email" placeholder="you@example.com"></div>
+      <div class="field-group"><div class="field-label"><span>Пароль *</span></div><input class="field-input" id="loginPass" type="password" placeholder="Введите пароль"></div>
       <button class="btn-primary" id="loginBtn" onclick="loginUser()">Войти в PulseCord</button>
+      <button class="btn-link" onclick="resetPassword()">🔑 Забыли пароль? Восстановить</button>
     </div>
   </div>
 </div>
@@ -372,8 +379,6 @@ a:hover{text-decoration:underline}
           <button class="btn-danger" onclick="resetAll()">Сброс</button>
         </div>
       </div>
-      
-      <!-- НОВАЯ СЕКЦИЯ: О ПРИЛОЖЕНИИ -->
       <div class="settings-section">ℹ️ О приложении</div>
       <div class="card about-card" onclick="openAboutModal()" style="cursor:pointer">
         <div class="about-logo">🌊</div>
@@ -475,7 +480,6 @@ a:hover{text-decoration:underline}
   </div>
 </div>
 
-<!-- НОВОЕ МОДАЛЬНОЕ ОКНО: О ПРИЛОЖЕНИИ -->
 <div class="modal-overlay" id="aboutModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -486,10 +490,7 @@ a:hover{text-decoration:underline}
       <div class="about-logo">🌊</div>
       <div class="about-title">PulseCord</div>
       <div class="about-version">Версия 1.0 Beta • Декабрь 2026</div>
-      <div class="about-desc">
-        PulseCord — мессенджер нового поколения, созданный с нуля одним разработчиком. 
-        Без рекламы, без телефона, без лишнего шума. Только ты, твои друзья и твой ритм.
-      </div>
+      <div class="about-desc">PulseCord — мессенджер нового поколения, созданный с нуля одним разработчиком. Без рекламы, без телефона, без лишнего шума. Только ты, твои друзья и твой ритм.</div>
       <div class="about-features">
         <div class="about-feature"><span>💬</span>Чаты в реальном времени</div>
         <div class="about-feature"><span>⭕</span>Сторисы на 48 часов</div>
@@ -541,7 +542,18 @@ a:hover{text-decoration:underline}
       <h4>Редактировать</h4>
       <input class="profile-input" id="profNameInput" type="text" placeholder="Имя">
       <textarea class="profile-textarea" id="profBioInput" placeholder="О себе..."></textarea>
-      <div class="profile-actions">
+      
+      <h4 style="margin-top:12px">📧 Сменить email</h4>
+      <div class="email-change-box">
+        <label>Новый email</label>
+        <input id="newEmailInput" type="email" placeholder="newemail@example.com">
+        <label>Текущий пароль (для подтверждения)</label>
+        <input id="emailPasswordInput" type="password" placeholder="Введите текущий пароль">
+        <button class="btn-primary" onclick="changeEmail()" style="margin-top:4px">Сменить email</button>
+        <p style="font-size:11px;color:var(--text-muted);margin-top:8px">⚠️ На новый email придёт письмо-подтверждение. Пока не подтвердишь — старый email останется.</p>
+      </div>
+      
+      <div class="profile-actions" style="margin-top:16px">
         <button class="btn-secondary" onclick="closeProfile()">Отмена</button>
         <button class="btn-primary" onclick="saveProfile()">Сохранить</button>
       </div>
@@ -551,7 +563,7 @@ a:hover{text-decoration:underline}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, sendPasswordResetEmail, updateEmail, verifyBeforeUpdateEmail, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -626,13 +638,8 @@ function updateNetChip() {
   const chip = document.getElementById('netChip');
   const txt = document.getElementById('netText');
   if (!chip || !txt) return;
-  if (navigator.onLine) {
-    chip.classList.remove('off');
-    txt.textContent = 'В сети';
-  } else {
-    chip.classList.add('off');
-    txt.textContent = 'Нет сети';
-  }
+  if (navigator.onLine) { chip.classList.remove('off'); txt.textContent = 'В сети'; }
+  else { chip.classList.add('off'); txt.textContent = 'Нет сети'; }
 }
 window.addEventListener('online', updateNetChip);
 window.addEventListener('offline', updateNetChip);
@@ -647,15 +654,23 @@ window.switchAuthTab = function(tab) {
   const tabReg = document.getElementById('tabReg');
   const tabLogin = document.getElementById('tabLogin');
   if (tab === 'reg') {
-    regForm.style.display = 'block';
-    loginForm.style.display = 'none';
-    tabReg.classList.add('active');
-    tabLogin.classList.remove('active');
+    regForm.style.display = 'block'; loginForm.style.display = 'none';
+    tabReg.classList.add('active'); tabLogin.classList.remove('active');
   } else {
-    regForm.style.display = 'none';
-    loginForm.style.display = 'block';
-    tabReg.classList.remove('active');
-    tabLogin.classList.add('active');
+    regForm.style.display = 'none'; loginForm.style.display = 'block';
+    tabReg.classList.remove('active'); tabLogin.classList.add('active');
+  }
+};
+
+// СБРОС ПАРОЛЯ (поможет твоему другу!)
+window.resetPassword = async function() {
+  const email = prompt('Введите email от аккаунта:');
+  if (!email) return;
+  try {
+    await sendPasswordResetEmail(auth, email.trim());
+    showToast('📧 Письмо для сброса пароля отправлено! Проверь почту.');
+  } catch(e) {
+    showToast('❌ Ошибка: ' + (e.message || 'Email не найден'));
   }
 };
 
@@ -700,37 +715,26 @@ window.registerNewUser = async function() {
     const profile = { uid: u.uid, email, username: handle, displayName: name || handle, cookies: 100, vipStatus: 'Обычный', isAdmin: false, bio: 'Привет! Я в PulseCord.', createdAt: Date.now(), theme: 'dark', accent: 'purple', avatar: '', banner: '', messagesSent: 0, level: 1 };
     await setDoc(doc(db,'users',u.uid), profile);
     localStorage.setItem('pulsecord_session', JSON.stringify({uid: u.uid}));
-    userData = profile;
-    currentUser = u;
+    userData = profile; currentUser = u;
     showToast('✅ Аккаунт создан! +100 🍪');
-    renderAll();
-    showApp();
+    renderAll(); showApp();
   } catch(e) { showToast('❌ ' + (e.message || 'Ошибка')); }
 };
 
+// ВХОД ТОЛЬКО ПО EMAIL (убран вход по @username)
 window.loginUser = async function() {
-  const e = document.getElementById('loginEmail').value.trim();
-  const p = document.getElementById('loginPass').value;
-  if (!e || !p) { showToast('❌ Введите email и пароль!'); return; }
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('❌ Введите email и пароль!'); return; }
   try {
-    let email = e;
-    if (!e.includes('@') || !e.includes('.')) {
-      const un = e.replace('@','').toLowerCase();
-      const q = query(collection(db,'users'), where('username','==',un));
-      const snap = await getDocs(q);
-      if (snap.empty) { showToast('❌ Пользователь не найден!'); return; }
-      email = snap.docs[0].data().email;
-    }
-    const cred = await signInWithEmailAndPassword(auth, email, p);
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
     const u = cred.user;
     const docSnap = await getDoc(doc(db,'users',u.uid));
     if (docSnap.exists()) { userData = docSnap.data(); localStorage.setItem('pulsecord_session', JSON.stringify({uid: u.uid})); }
     currentUser = u;
     showToast('✅ Добро пожаловать!');
-    applyUserTheme();
-    renderAll();
-    showApp();
-  } catch(err) { showToast('❌ Неверный логин или пароль'); }
+    applyUserTheme(); renderAll(); showApp();
+  } catch(err) { showToast('❌ Неверный email или пароль'); }
 };
 
 window.checkRegHandle = async function() {
@@ -749,7 +753,6 @@ window.checkRegHandle = async function() {
 window.logoutUser = async function() {
   try { await signOut(auth); localStorage.removeItem('pulsecord_session'); if (chatsUnsub) chatsUnsub(); if (messagesUnsub) messagesUnsub(); showToast('👋 Вышли'); showAuth(); } catch(e) { showToast('❌ Ошибка'); }
 };
-
 window.resetAll = function() { if (confirm('Сбросить всё?')) { localStorage.clear(); location.reload(); } };
 window.changeTheme = function(v) { document.documentElement.setAttribute('data-theme', v); if (userData) updateDoc(doc(db,'users',currentUser.uid), {theme: v}).catch(()=>{}); };
 window.changeAccent = function(v) { document.documentElement.setAttribute('data-accent', v); if (userData) updateDoc(doc(db,'users',currentUser.uid), {accent: v}).catch(()=>{}); };
@@ -854,8 +857,7 @@ window.openUserChat = async function(chatId) {
 window.closeChatScreen = function() {
   document.getElementById('chatScreen').classList.remove('open');
   if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
-  currentChatId = null;
-  currentChatPartner = null;
+  currentChatId = null; currentChatPartner = null;
 };
 
 function loadMessages(chatId) {
@@ -904,8 +906,7 @@ window.sendMessage = async function() {
 };
 
 window.openBotChat = function() {
-  currentChatId = 'bot';
-  currentChatPartner = null;
+  currentChatId = 'bot'; currentChatPartner = null;
   document.getElementById('chatScreenName').textContent = 'PulseCord Bot';
   document.getElementById('chatScreenAvatar').textContent = '🤖';
   document.getElementById('chatScreenStatus').textContent = 'онлайн • бот-помощник';
@@ -1119,7 +1120,29 @@ window.giveItem = async function() {
   } catch(e) { showToast('❌ Ошибка выдачи'); }
 };
 
-// О ПРИЛОЖЕНИИ
+// СМЕНА EMAIL (требует подтверждения пароля — это защита Firebase)
+window.changeEmail = async function() {
+  const newEmail = document.getElementById('newEmailInput').value.trim();
+  const password = document.getElementById('emailPasswordInput').value;
+  if (!newEmail || !password) { showToast('❌ Введите новый email и пароль!'); return; }
+  if (!newEmail.includes('@') || !newEmail.includes('.')) { showToast('❌ Неверный формат email!'); return; }
+  try {
+    // Re-authentication (требование Firebase для смены email)
+    const credential = EmailAuthProvider.credential(currentUser.email, password);
+    await reauthenticateWithCredential(currentUser, credential);
+    // Отправляем письмо подтверждения на новый email
+    await verifyBeforeUpdateEmail(currentUser, newEmail);
+    showToast('📧 Письмо подтверждения отправлено на ' + newEmail + '. Проверь почту!');
+    document.getElementById('newEmailInput').value = '';
+    document.getElementById('emailPasswordInput').value = '';
+  } catch(e) {
+    if (e.code === 'auth/wrong-password') showToast('❌ Неверный пароль!');
+    else if (e.code === 'auth/email-already-in-use') showToast('❌ Этот email уже занят!');
+    else if (e.code === 'auth/invalid-email') showToast('❌ Неверный формат email!');
+    else showToast('❌ Ошибка: ' + (e.message || 'попробуй позже'));
+  }
+};
+
 window.openAboutModal = function() { document.getElementById('aboutModal').classList.add('open'); };
 window.closeAboutModal = function() { document.getElementById('aboutModal').classList.remove('open'); };
 
@@ -1133,6 +1156,8 @@ window.openProfile = function() {
   document.getElementById('profBioText').textContent = userData.bio || 'Привет!';
   document.getElementById('profNameInput').value = userData.displayName;
   document.getElementById('profBioInput').value = userData.bio || '';
+  document.getElementById('newEmailInput').value = '';
+  document.getElementById('emailPasswordInput').value = '';
   const avatarImg = document.getElementById('avatarImg'); const avatarLetter = document.getElementById('avatarLetter');
   if (userData.avatar) { avatarImg.src = userData.avatar; avatarImg.style.display = 'block'; avatarLetter.style.display = 'none'; }
   else { avatarImg.style.display = 'none'; avatarLetter.style.display = 'flex'; avatarLetter.textContent = (userData.displayName||'U').charAt(0).toUpperCase(); }
