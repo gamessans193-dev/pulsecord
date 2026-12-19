@@ -100,6 +100,10 @@ a:hover{text-decoration:underline}
 .message a{color:#26a6de;font-weight:700;text-decoration:underline}
 .message a:hover{color:#5bc0eb}
 .message-time{font-size:10px;opacity:.7;margin-top:4px}
+.message-sender{font-size:11px;font-weight:700;margin-bottom:2px}
+.message-sender.owner{color:#a855f7}
+.message-sender.admin{color:#c4b5fd}
+.message-sender.member{color:var(--text-muted)}
 .chat-input-bar{padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:6px}
 .chat-input-bar input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:14px}
 .modal-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
@@ -194,6 +198,13 @@ a:hover{text-decoration:underline}
 .email-change-box label{font-size:12px;color:var(--text-secondary);font-weight:600;display:block;margin-bottom:6px}
 .email-change-box input{width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;color:var(--text-primary);margin-bottom:8px}
 .email-change-box input:focus{border-color:var(--accent)}
+.role-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-left:6px}
+.role-badge.owner{background:#a855f7;color:#fff}
+.role-badge.admin{background:#c4b5fd;color:#000}
+.role-badge.member{background:var(--text-muted);color:#fff}
+.group-type-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;margin-left:6px}
+.group-type-badge.channel{background:#14b8a6;color:#fff}
+.group-type-badge.group{background:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -266,7 +277,7 @@ a:hover{text-decoration:underline}
       <div class="empty-state" id="chatsEmpty">
         <div style="font-size:32px">💬</div>
         <h3 style="margin:8px 0">Чатов пока нет</h3>
-        <p>Найди друга через поиск и начни общение!</p>
+        <p>Найди друга через поиск или создай группу!</p>
       </div>
     </div>
 
@@ -409,7 +420,7 @@ a:hover{text-decoration:underline}
     </div>
   </div>
   <div class="chat-messages" id="chatMessages"></div>
-  <div class="chat-input-bar">
+  <div class="chat-input-bar" id="chatInputBar">
     <input id="chatMessageInput" type="text" placeholder="Напиши сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
     <button class="icon-round-btn accent" style="width:36px;height:36px" onclick="sendMessage()">➤</button>
   </div>
@@ -425,6 +436,31 @@ a:hover{text-decoration:underline}
       <input class="field-input" id="searchModalInput" type="text" placeholder="Введите @username..." oninput="searchUsers()">
     </div>
     <div id="searchResults"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addGroupModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">➕ Создать</div>
+      <button class="modal-close" onclick="closeAddGroupModal()">✕</button>
+    </div>
+    <div class="field-group">
+      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Тип</label>
+      <select class="field-select" id="groupType">
+        <option value="group">💬 Группа (все пишут)</option>
+        <option value="channel">📢 Канал (только владелец пишет)</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Название</label>
+      <input class="field-input" id="groupName" type="text" placeholder="Например: Мультвселенная">
+    </div>
+    <div class="field-group">
+      <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block">Описание (необязательно)</label>
+      <textarea class="field-textarea" id="groupDesc" placeholder="О чём этот чат..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="createGroup()">Создать</button>
   </div>
 </div>
 
@@ -563,7 +599,7 @@ a:hover{text-decoration:underline}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, sendPasswordResetEmail, verifyBeforeUpdateEmail, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAq3xVH768KLNl9Moig9AX9ydW506KKYoE",
@@ -584,6 +620,7 @@ let userData = null;
 let currentScreen = 'chats';
 let currentChatId = null;
 let currentChatPartner = null;
+let currentGroupData = null;
 let messagesUnsub = null;
 let chatsUnsub = null;
 let userChats = [];
@@ -609,10 +646,10 @@ let promos = [];
 
 const botResponses = {
   '/help': '🤖 **Команды:**\n/help — помощь\n/guide — гайд\n/cookies — печеньки\n/status — сторисы\n/chat — чаты\n/shop — магазин\n/vip — VIP\n/updates — канал обновлений',
-  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Сторисы: вкладка ⭕ → + → фото/текст на 48ч\n\n4️⃣ Магазин: покупай темы за 🍪\n\n5️⃣ Промокоды: введи код в настройках\n\n6️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐',
+  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Группы: нажми ＋ → выбери тип → создай\n\n4️⃣ Сторисы: вкладка ⭕ → + → фото/текст на 48ч\n\n5️⃣ Магазин: покупай темы за 🍪\n\n6️⃣ Промокоды: введи код в настройках\n\n7️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐',
   '/cookies': '🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за сторис\n+15 за друга',
   '/status': '⭕ **Сторисы:**\nВкладка Сторисы → + → текст/фото → Опубликовать\nВидно 48 часов, потом в архив.',
-  '/chat': '💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nСообщения в реальном времени!',
+  '/chat': '💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nИли нажми ＋ → создай группу/канал',
   '/shop': '🛒 **Магазин:**\nВитрина обновляется каждый час!\nПокупай темы и аксессуары за 🍪',
   '/vip': '👑 **VIP:**\nОбычный → King → King+ → Toster → CopyCat (админ, ∞🍪)',
   '/updates': '📢 **Канал обновлений PulseCord!**\n\nСледи за новыми фичами, обновлениями и новостями разработки!\n\n👉 t.me/studioijm\n\nНажми на ссылку выше чтобы перейти в канал!'
@@ -691,7 +728,7 @@ window.switchScreen = function(name) {
 };
 
 window.handlePlusButton = function() {
-  if (currentScreen === 'chats') openSearchModal();
+  if (currentScreen === 'chats') openAddGroupModal();
   else if (currentScreen === 'statuses') openAddStatus();
   else showToast('⚙️ Раздел в разработке');
 };
@@ -801,7 +838,7 @@ function subscribeToChats() {
       const partnerUid = data.participants.find(p => p !== currentUser.uid);
       let partnerData = null;
       if (partnerUid) { const ps = await getDoc(doc(db, 'users', partnerUid)); if (ps.exists()) partnerData = ps.data(); }
-      userChats.push({ id: chatDoc.id, partnerUid, partnerData, lastMessage: data.lastMessage || '', lastMessageTime: data.lastMessageTime, isGroup: data.isGroup || false, groupName: data.groupName || '' });
+      userChats.push({ id: chatDoc.id, partnerUid, partnerData, lastMessage: data.lastMessage || '', lastMessageTime: data.lastMessageTime, isGroup: data.isGroup || false, groupName: data.groupName || '', type: data.type || 'group' });
     }
     userChats.sort((a, b) => { const ta = a.lastMessageTime?.toMillis?.() || 0; const tb = b.lastMessageTime?.toMillis?.() || 0; return tb - ta; });
     renderChats();
@@ -820,7 +857,8 @@ function renderChats() {
     const name = chat.isGroup ? chat.groupName : (chat.partnerData?.displayName || 'Пользователь');
     const avatar = chat.partnerData?.avatar || '';
     const time = chat.lastMessageTime ? formatTime(chat.lastMessageTime) : '';
-    return `<div class="chat-item" onclick="openUserChat('${chat.id}')"><div class="chat-avatar">${avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase()}</div><div class="chat-info"><div class="chat-name">${name}</div><div class="chat-last-msg">${chat.lastMessage || 'Нет сообщений'}</div></div><div class="chat-time">${time}</div></div>`;
+    const typeBadge = chat.isGroup ? `<span class="group-type-badge ${chat.type}">${chat.type === 'channel' ? '📢' : '💬'}</span>` : '';
+    return `<div class="chat-item" onclick="openUserChat('${chat.id}')"><div class="chat-avatar">${avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase()}</div><div class="chat-info"><div class="chat-name">${name} ${typeBadge}</div><div class="chat-last-msg">${chat.lastMessage || 'Нет сообщений'}</div></div><div class="chat-time">${time}</div></div>`;
   }).join('');
 }
 
@@ -842,29 +880,56 @@ window.openUserChat = async function(chatId) {
   if (!chat) return;
   currentChatId = chatId;
   currentChatPartner = chat.partnerData;
+  currentGroupData = chat;
   const name = chat.isGroup ? chat.groupName : (chat.partnerData?.displayName || 'Пользователь');
   const avatar = chat.partnerData?.avatar || '';
   document.getElementById('chatScreenName').textContent = name;
   document.getElementById('chatScreenAvatar').innerHTML = avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase();
-  document.getElementById('chatScreenStatus').textContent = '@' + (chat.partnerData?.username || 'user');
+  document.getElementById('chatScreenStatus').textContent = chat.isGroup ? (chat.type === 'channel' ? '📢 Канал' : '💬 Группа') : '@' + (chat.partnerData?.username || 'user');
   document.getElementById('chatScreen').classList.add('open');
+  
+  // Скрыть поле ввода для каналов (если не владелец/админ)
+  const inputBar = document.getElementById('chatInputBar');
+  if (chat.isGroup && chat.type === 'channel') {
+    const groupDoc = await getDoc(doc(db, 'groups', chatId));
+    if (groupDoc.exists()) {
+      const groupData = groupDoc.data();
+      const userRole = groupData.members?.[currentUser.uid]?.role || 'member';
+      if (userRole !== 'owner' && userRole !== 'admin') {
+        inputBar.style.display = 'none';
+      } else {
+        inputBar.style.display = 'flex';
+      }
+    }
+  } else {
+    inputBar.style.display = 'flex';
+  }
+  
   loadMessages(chatId);
 };
 
 window.closeChatScreen = function() {
   document.getElementById('chatScreen').classList.remove('open');
   if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
-  currentChatId = null; currentChatPartner = null;
+  currentChatId = null; currentChatPartner = null; currentGroupData = null;
 };
 
 function loadMessages(chatId) {
   if (messagesUnsub) messagesUnsub();
   const messagesRef = collection(db, 'chats', chatId, 'messages');
   const q = query(messagesRef, orderBy('timestamp', 'asc'));
-  messagesUnsub = onSnapshot(q, (snapshot) => {
+  messagesUnsub = onSnapshot(q, async (snapshot) => {
     const messagesDiv = document.getElementById('chatMessages');
     if (!messagesDiv) return;
     messagesDiv.innerHTML = '';
+    
+    // Загрузить данные группы для ролей
+    let groupData = null;
+    if (currentGroupData?.isGroup) {
+      const groupDoc = await getDoc(doc(db, 'groups', chatId));
+      if (groupDoc.exists()) groupData = groupDoc.data();
+    }
+    
     snapshot.forEach(docSnap => {
       const msg = docSnap.data();
       const isMe = msg.senderId === currentUser.uid;
@@ -872,13 +937,21 @@ function loadMessages(chatId) {
       const msgDiv = document.createElement('div');
       msgDiv.className = 'message ' + (isMe ? 'me' : (isBot ? 'bot' : 'them'));
       const time = msg.timestamp ? formatTime(msg.timestamp) : '';
+      
+      let senderHtml = '';
+      if (!isMe && !isBot && groupData) {
+        const senderRole = groupData.members?.[msg.senderId]?.role || 'member';
+        const senderName = msg.senderName || 'Пользователь';
+        senderHtml = `<div class="message-sender ${senderRole}">${escapeHtml(senderName)} <span class="role-badge ${senderRole}">${senderRole === 'owner' ? '👑' : senderRole === 'admin' ? '🛡️' : '👤'}</span></div>`;
+      }
+      
       if (isBot) {
         let text = msg.text || '';
         text = text.replace(/\n/g, '<br>');
         text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
-        msgDiv.innerHTML = `<div>${text}</div><div class="message-time">${time}</div>`;
+        msgDiv.innerHTML = `${senderHtml}<div>${text}</div><div class="message-time">${time}</div>`;
       } else {
-        msgDiv.innerHTML = `<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;
+        msgDiv.innerHTML = `${senderHtml}<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;
       }
       messagesDiv.appendChild(msgDiv);
     });
@@ -890,6 +963,20 @@ window.sendMessage = async function() {
   const input = document.getElementById('chatMessageInput');
   const text = input.value.trim();
   if (!text || !currentChatId) return;
+  
+  // Проверка для каналов
+  if (currentGroupData?.isGroup && currentGroupData.type === 'channel') {
+    const groupDoc = await getDoc(doc(db, 'groups', currentChatId));
+    if (groupDoc.exists()) {
+      const groupData = groupDoc.data();
+      const userRole = groupData.members?.[currentUser.uid]?.role || 'member';
+      if (userRole !== 'owner' && userRole !== 'admin') {
+        showToast('❌ Только владелец и админы могут писать в канал');
+        return;
+      }
+    }
+  }
+  
   input.value = '';
   if (currentChatId === 'bot') { addBotMessage(text); return; }
   await addDoc(collection(db, 'chats', currentChatId, 'messages'), { text: text, senderId: currentUser.uid, senderName: userData.displayName, timestamp: serverTimestamp() });
@@ -903,11 +990,12 @@ window.sendMessage = async function() {
 };
 
 window.openBotChat = function() {
-  currentChatId = 'bot'; currentChatPartner = null;
+  currentChatId = 'bot'; currentChatPartner = null; currentGroupData = null;
   document.getElementById('chatScreenName').textContent = 'PulseCord Bot';
   document.getElementById('chatScreenAvatar').textContent = '🤖';
   document.getElementById('chatScreenStatus').textContent = 'онлайн • бот-помощник';
   document.getElementById('chatScreen').classList.add('open');
+  document.getElementById('chatInputBar').style.display = 'flex';
   if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
   const messagesDiv = document.getElementById('chatMessages');
   messagesDiv.innerHTML = '';
@@ -969,6 +1057,48 @@ window.startChatWith = async function(username, displayName, partnerUid, avatar)
   closeSearchModal();
   setTimeout(() => { openUserChat(chatId); }, 300);
   showToast('💬 Чат с @' + username + ' открыт!');
+};
+
+// ГРУППЫ И КАНАЛЫ
+window.openAddGroupModal = function() {
+  document.getElementById('addGroupModal').classList.add('open');
+  document.getElementById('groupName').value = '';
+  document.getElementById('groupDesc').value = '';
+};
+window.closeAddGroupModal = function() { document.getElementById('addGroupModal').classList.remove('open'); };
+
+window.createGroup = async function() {
+  const type = document.getElementById('groupType').value;
+  const name = document.getElementById('groupName').value.trim();
+  const desc = document.getElementById('groupDesc').value.trim();
+  if (!name) { showToast('❌ Введите название!'); return; }
+  
+  try {
+    const groupRef = await addDoc(collection(db, 'groups'), {
+      name,
+      description: desc,
+      type,
+      ownerId: currentUser.uid,
+      members: { [currentUser.uid]: { role: 'owner', joinedAt: Date.now() } },
+      createdAt: serverTimestamp()
+    });
+    
+    const chatRef = doc(db, 'chats', groupRef.id);
+    await setDoc(chatRef, {
+      isGroup: true,
+      type,
+      groupName: name,
+      participants: [currentUser.uid],
+      lastMessage: '',
+      lastMessageTime: serverTimestamp(),
+      createdAt: serverTimestamp()
+    });
+    
+    closeAddGroupModal();
+    showToast(`✅ ${type === 'channel' ? 'Канал' : 'Группа'} "${name}" создан!`);
+  } catch(e) {
+    showToast('❌ Ошибка создания: ' + (e.message || ''));
+  }
 };
 
 window.openAddStatus = function() { document.getElementById('addStatusModal').classList.add('open'); document.getElementById('statusText').value = ''; document.getElementById('statusImage').value = ''; };
