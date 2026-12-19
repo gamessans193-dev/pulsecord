@@ -93,19 +93,23 @@ a:hover{text-decoration:underline}
 .chat-header-name{font-size:15px;font-weight:700}
 .chat-header-status{font-size:11px;color:var(--text-muted)}
 .chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.message{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-break:break-word;animation:fadeIn .2s}
+.message{max-width:82%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-break:break-word;animation:fadeIn .2s}
 .message.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-bottom-right-radius:4px}
 .message.them{align-self:flex-start;background:var(--bg-elevated);border:1px solid var(--border);border-bottom-left-radius:4px}
 .message.bot{align-self:flex-start;background:var(--accent-soft);border:1px solid var(--accent);border-bottom-left-radius:4px}
 .message a{color:#26a6de;font-weight:700;text-decoration:underline}
 .message a:hover{color:#5bc0eb}
 .message-time{font-size:10px;opacity:.7;margin-top:4px}
-.message-sender{font-size:11px;font-weight:700;margin-bottom:2px}
+.msg-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;cursor:pointer}
+.msg-avatar{width:24px;height:24px;border-radius:50%;background:var(--bg-input);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;overflow:hidden;flex-shrink:0}
+.msg-avatar img{width:100%;height:100%;object-fit:cover}
+.message-sender{font-size:12px;font-weight:700}
 .message-sender.owner{color:#a855f7}
 .message-sender.admin{color:#c4b5fd}
 .message-sender.member{color:var(--text-muted)}
 .chat-input-bar{padding:10px 12px;border-top:1px solid var(--border);background:var(--bg-surface);display:flex;align-items:center;gap:6px}
 .chat-input-bar input{flex:1;background:var(--bg-input);border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:14px}
+.channel-notice{padding:12px;text-align:center;font-size:12px;color:var(--text-muted);background:var(--bg-card);border-top:1px solid var(--border)}
 .modal-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px}
 .modal-overlay.open{display:flex}
 .modal-content{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto}
@@ -205,6 +209,31 @@ a:hover{text-decoration:underline}
 .group-type-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700;margin-left:6px}
 .group-type-badge.channel{background:#14b8a6;color:#fff}
 .group-type-badge.group{background:var(--accent);color:#fff}
+/* === ПОПАП ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ (Discord-style) === */
+.user-popup-overlay{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px}
+.user-popup-overlay.open{display:flex}
+.user-popup{background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);width:100%;max-width:380px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:fadeIn .2s}
+.up-banner{height:110px;background:linear-gradient(135deg,var(--accent),var(--accent-2),#1e1b4b);position:relative;overflow:hidden}
+.up-banner img{width:100%;height:100%;object-fit:cover}
+.up-close{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+.up-avatar-wrap{position:absolute;left:16px;bottom:-36px;width:78px;height:78px;border-radius:50%;border:4px solid var(--bg-surface);background:var(--bg-elevated);overflow:hidden}
+.up-avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.up-body{padding:46px 16px 18px}
+.up-name{font-size:20px;font-weight:800;margin-bottom:2px}
+.up-handle{font-size:13px;color:var(--accent);margin-bottom:8px}
+.up-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.up-badge{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.up-badge.vip{background:var(--accent-soft);color:var(--accent)}
+.up-badge.level{background:rgba(251,191,36,.14);color:var(--cookie)}
+.up-section{margin-bottom:12px}
+.up-section h4{font-size:11px;color:var(--text-secondary);text-transform:uppercase;margin-bottom:4px}
+.up-section p{font-size:13px;line-height:1.5;color:var(--text-primary)}
+.up-joined{font-size:11px;color:var(--text-muted);margin-bottom:14px}
+.up-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.up-btn{padding:11px;border-radius:var(--radius-sm);font-weight:700;font-size:13px;text-align:center}
+.up-btn.msg{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+.up-btn.call{background:var(--bg-input);border:1px solid var(--border);color:var(--text-secondary)}
+.up-btn.call:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -263,7 +292,6 @@ a:hover{text-decoration:underline}
   </div>
 
   <div class="main-scroll">
-
     <div id="screen-chats" style="display:none">
       <div class="bot-card" onclick="openBotChat()">
         <div class="bot-icon">🤖</div>
@@ -399,7 +427,6 @@ a:hover{text-decoration:underline}
         <div style="font-size:12px;color:var(--accent);font-weight:600">Нажми, чтобы узнать больше →</div>
       </div>
     </div>
-
   </div>
 
   <div class="bottom-nav">
@@ -553,6 +580,34 @@ a:hover{text-decoration:underline}
   </div>
 </div>
 
+<!-- === ПОПАП ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ === -->
+<div class="user-popup-overlay" id="userPopup">
+  <div class="user-popup">
+    <div class="up-banner" id="upBanner">
+      <img id="upBannerImg" src="" style="display:none">
+      <button class="up-close" onclick="closeUserPopup()">✕</button>
+      <div class="up-avatar-wrap">
+        <img id="upAvatarImg" src="" style="display:none">
+        <div id="upAvatarLetter" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800">U</div>
+      </div>
+    </div>
+    <div class="up-body">
+      <div class="up-name" id="upName">User</div>
+      <div class="up-handle" id="upHandle">@user</div>
+      <div class="up-badges" id="upBadges"></div>
+      <div class="up-section">
+        <h4>Биография</h4>
+        <p id="upBio">Нет описания</p>
+      </div>
+      <div class="up-joined" id="upJoined">В PulseCord с —</div>
+      <div class="up-actions">
+        <button class="up-btn msg" id="upMsgBtn" onclick="messageFromPopup()">💬 Сообщение</button>
+        <button class="up-btn call" disabled title="Звонки в v2.0">📞 Позвонить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="profile-overlay" id="profileOverlay">
   <div class="profile-banner" onclick="document.getElementById('bannerInput').click()">
     <img id="bannerImg" src="" style="display:none">
@@ -599,7 +654,7 @@ a:hover{text-decoration:underline}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, sendPasswordResetEmail, verifyBeforeUpdateEmail, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAq3xVH768KLNl9Moig9AX9ydW506KKYoE",
@@ -627,6 +682,8 @@ let userChats = [];
 let statuses = [];
 let shopTimerInterval = null;
 let shopTimeLeft = 3600;
+let userCache = {};
+let popupUid = null;
 
 const TELEGRAM_LINK = 'https://t.me/studioijm';
 
@@ -646,7 +703,7 @@ let promos = [];
 
 const botResponses = {
   '/help': '🤖 **Команды:**\n/help — помощь\n/guide — гайд\n/cookies — печеньки\n/status — сторисы\n/chat — чаты\n/shop — магазин\n/vip — VIP\n/updates — канал обновлений',
-  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Группы: нажми ＋ → выбери тип → создай\n\n4️⃣ Сторисы: вкладка ⭕ → + → фото/текст на 48ч\n\n5️⃣ Магазин: покупай темы за 🍪\n\n6️⃣ Промокоды: введи код в настройках\n\n7️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐',
+  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Группы: нажми ＋ → выбери тип → создай\n\n4️⃣ Сторисы: вкладка ⭕ → + → фото/текст на 48ч\n\n5️⃣ Магазин: покупай темы за 🍪\n\n6️⃣ Промокоды: введи код в настройках\n\n7️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐\n\n8️⃣ Профиль: нажми на ник/аватарку в группе',
   '/cookies': '🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за сторис\n+15 за друга',
   '/status': '⭕ **Сторисы:**\nВкладка Сторисы → + → текст/фото → Опубликовать\nВидно 48 часов, потом в архив.',
   '/chat': '💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nИли нажми ＋ → создай группу/канал',
@@ -887,24 +944,7 @@ window.openUserChat = async function(chatId) {
   document.getElementById('chatScreenAvatar').innerHTML = avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase();
   document.getElementById('chatScreenStatus').textContent = chat.isGroup ? (chat.type === 'channel' ? '📢 Канал' : '💬 Группа') : '@' + (chat.partnerData?.username || 'user');
   document.getElementById('chatScreen').classList.add('open');
-  
-  // Скрыть поле ввода для каналов (если не владелец/админ)
-  const inputBar = document.getElementById('chatInputBar');
-  if (chat.isGroup && chat.type === 'channel') {
-    const groupDoc = await getDoc(doc(db, 'groups', chatId));
-    if (groupDoc.exists()) {
-      const groupData = groupDoc.data();
-      const userRole = groupData.members?.[currentUser.uid]?.role || 'member';
-      if (userRole !== 'owner' && userRole !== 'admin') {
-        inputBar.style.display = 'none';
-      } else {
-        inputBar.style.display = 'flex';
-      }
-    }
-  } else {
-    inputBar.style.display = 'flex';
-  }
-  
+  document.getElementById('chatInputBar').style.display = 'flex';
   loadMessages(chatId);
 };
 
@@ -914,6 +954,13 @@ window.closeChatScreen = function() {
   currentChatId = null; currentChatPartner = null; currentGroupData = null;
 };
 
+async function loadUser(uid) {
+  if (userCache[uid]) return userCache[uid];
+  const snap = await getDoc(doc(db, 'users', uid));
+  if (snap.exists()) { userCache[uid] = snap.data(); return userCache[uid]; }
+  return null;
+}
+
 function loadMessages(chatId) {
   if (messagesUnsub) messagesUnsub();
   const messagesRef = collection(db, 'chats', chatId, 'messages');
@@ -922,14 +969,30 @@ function loadMessages(chatId) {
     const messagesDiv = document.getElementById('chatMessages');
     if (!messagesDiv) return;
     messagesDiv.innerHTML = '';
-    
-    // Загрузить данные группы для ролей
+
+    const isGroup = currentGroupData?.isGroup;
     let groupData = null;
-    if (currentGroupData?.isGroup) {
-      const groupDoc = await getDoc(doc(db, 'groups', chatId));
-      if (groupDoc.exists()) groupData = groupDoc.data();
+    if (isGroup) {
+      const g = await getDoc(doc(db, 'groups', chatId));
+      if (g.exists()) groupData = g.data();
     }
-    
+
+    // Скрыть ввод для канала, если не owner/admin
+    if (isGroup && currentGroupData.type === 'channel') {
+      const role = groupData?.members?.[currentUser.uid]?.role || 'member';
+      if (role !== 'owner' && role !== 'admin') {
+        document.getElementById('chatInputBar').style.display = 'none';
+      } else {
+        document.getElementById('chatInputBar').style.display = 'flex';
+      }
+    } else {
+      document.getElementById('chatInputBar').style.display = 'flex';
+    }
+
+    // Подтянуть профили отправителей для групп
+    const senderIds = [...new Set(snapshot.docs.map(d => d.data().senderId).filter(id => id !== currentUser.uid && id !== 'bot'))];
+    await Promise.all(senderIds.map(id => loadUser(id)));
+
     snapshot.forEach(docSnap => {
       const msg = docSnap.data();
       const isMe = msg.senderId === currentUser.uid;
@@ -937,21 +1000,26 @@ function loadMessages(chatId) {
       const msgDiv = document.createElement('div');
       msgDiv.className = 'message ' + (isMe ? 'me' : (isBot ? 'bot' : 'them'));
       const time = msg.timestamp ? formatTime(msg.timestamp) : '';
-      
-      let senderHtml = '';
-      if (!isMe && !isBot && groupData) {
-        const senderRole = groupData.members?.[msg.senderId]?.role || 'member';
-        const senderName = msg.senderName || 'Пользователь';
-        senderHtml = `<div class="message-sender ${senderRole}">${escapeHtml(senderName)} <span class="role-badge ${senderRole}">${senderRole === 'owner' ? '👑' : senderRole === 'admin' ? '🛡️' : '👤'}</span></div>`;
+
+      let headHtml = '';
+      if (isGroup && !isMe && !isBot) {
+        const role = groupData?.members?.[msg.senderId]?.role || 'member';
+        const u = userCache[msg.senderId];
+        const av = u?.avatar || '';
+        const nm = msg.senderName || u?.displayName || 'Пользователь';
+        headHtml = `<div class="msg-head" onclick="openUserPopup('${msg.senderId}')">
+          <div class="msg-avatar">${av ? `<img src="${av}">` : (nm.charAt(0).toUpperCase())}</div>
+          <div class="message-sender ${role}">${escapeHtml(nm)} <span class="role-badge ${role}">${role === 'owner' ? '👑' : role === 'admin' ? '🛡️' : '👤'}</span></div>
+        </div>`;
       }
-      
+
       if (isBot) {
         let text = msg.text || '';
         text = text.replace(/\n/g, '<br>');
         text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
-        msgDiv.innerHTML = `${senderHtml}<div>${text}</div><div class="message-time">${time}</div>`;
+        msgDiv.innerHTML = `${headHtml}<div>${text}</div><div class="message-time">${time}</div>`;
       } else {
-        msgDiv.innerHTML = `${senderHtml}<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;
+        msgDiv.innerHTML = `${headHtml}<div>${escapeHtml(msg.text)}</div><div class="message-time">${time}</div>`;
       }
       messagesDiv.appendChild(msgDiv);
     });
@@ -963,20 +1031,11 @@ window.sendMessage = async function() {
   const input = document.getElementById('chatMessageInput');
   const text = input.value.trim();
   if (!text || !currentChatId) return;
-  
-  // Проверка для каналов
   if (currentGroupData?.isGroup && currentGroupData.type === 'channel') {
-    const groupDoc = await getDoc(doc(db, 'groups', currentChatId));
-    if (groupDoc.exists()) {
-      const groupData = groupDoc.data();
-      const userRole = groupData.members?.[currentUser.uid]?.role || 'member';
-      if (userRole !== 'owner' && userRole !== 'admin') {
-        showToast('❌ Только владелец и админы могут писать в канал');
-        return;
-      }
-    }
+    const g = await getDoc(doc(db, 'groups', currentChatId));
+    const role = g.exists() ? (g.data().members?.[currentUser.uid]?.role || 'member') : 'member';
+    if (role !== 'owner' && role !== 'admin') { showToast('❌ Только владелец и админы могут писать в канал'); return; }
   }
-  
   input.value = '';
   if (currentChatId === 'bot') { addBotMessage(text); return; }
   await addDoc(collection(db, 'chats', currentChatId, 'messages'), { text: text, senderId: currentUser.uid, senderName: userData.displayName, timestamp: serverTimestamp() });
@@ -1059,46 +1118,67 @@ window.startChatWith = async function(username, displayName, partnerUid, avatar)
   showToast('💬 Чат с @' + username + ' открыт!');
 };
 
-// ГРУППЫ И КАНАЛЫ
+// === ПОПАП ПРОФИЛЯ ===
+window.openUserPopup = async function(uid) {
+  if (!uid || uid === 'bot') return;
+  popupUid = uid;
+  const u = await loadUser(uid);
+  if (!u) { showToast('❌ Пользователь не найден'); return; }
+  document.getElementById('upName').textContent = u.displayName || 'User';
+  document.getElementById('upHandle').textContent = '@' + u.username;
+  const level = calcLevel(u.messagesSent);
+  const badges = document.getElementById('upBadges');
+  let bh = '';
+  if (u.vipStatus && u.vipStatus !== 'Обычный') bh += `<span class="up-badge vip">👑 ${escapeHtml(u.vipStatus)}</span>`;
+  bh += `<span class="up-badge level">⭐ Ур. ${level}</span>`;
+  if (u.isAdmin) bh += `<span class="up-badge vip">🛡️ Админ</span>`;
+  badges.innerHTML = bh;
+  document.getElementById('upBio').textContent = u.bio || 'Нет описания';
+  const joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString('ru-RU', {day:'numeric',month:'long',year:'numeric'}) : '—';
+  document.getElementById('upJoined').textContent = 'В PulseCord с ' + joined;
+  const avImg = document.getElementById('upAvatarImg');
+  const avLetter = document.getElementById('upAvatarLetter');
+  if (u.avatar) { avImg.src = u.avatar; avImg.style.display = 'block'; avLetter.style.display = 'none'; }
+  else { avImg.style.display = 'none'; avLetter.style.display = 'flex'; avLetter.textContent = (u.displayName||'U').charAt(0).toUpperCase(); }
+  const bnImg = document.getElementById('upBannerImg');
+  if (u.banner) { bnImg.src = u.banner; bnImg.style.display = 'block'; } else { bnImg.style.display = 'none'; }
+  const msgBtn = document.getElementById('upMsgBtn');
+  if (uid === currentUser.uid) { msgBtn.style.display = 'none'; } else { msgBtn.style.display = 'block'; }
+  document.getElementById('userPopup').classList.add('open');
+};
+window.closeUserPopup = function() { document.getElementById('userPopup').classList.remove('open'); popupUid = null; };
+window.messageFromPopup = function() {
+  if (!popupUid) return;
+  const u = userCache[popupUid];
+  if (!u) return;
+  closeUserPopup();
+  startChatWith(u.username, u.displayName, u.uid, u.avatar || '');
+};
+
 window.openAddGroupModal = function() {
   document.getElementById('addGroupModal').classList.add('open');
   document.getElementById('groupName').value = '';
   document.getElementById('groupDesc').value = '';
 };
 window.closeAddGroupModal = function() { document.getElementById('addGroupModal').classList.remove('open'); };
-
 window.createGroup = async function() {
   const type = document.getElementById('groupType').value;
   const name = document.getElementById('groupName').value.trim();
   const desc = document.getElementById('groupDesc').value.trim();
   if (!name) { showToast('❌ Введите название!'); return; }
-  
   try {
     const groupRef = await addDoc(collection(db, 'groups'), {
-      name,
-      description: desc,
-      type,
-      ownerId: currentUser.uid,
+      name, description: desc, type, ownerId: currentUser.uid,
       members: { [currentUser.uid]: { role: 'owner', joinedAt: Date.now() } },
       createdAt: serverTimestamp()
     });
-    
-    const chatRef = doc(db, 'chats', groupRef.id);
-    await setDoc(chatRef, {
-      isGroup: true,
-      type,
-      groupName: name,
-      participants: [currentUser.uid],
-      lastMessage: '',
-      lastMessageTime: serverTimestamp(),
-      createdAt: serverTimestamp()
+    await setDoc(doc(db, 'chats', groupRef.id), {
+      isGroup: true, type, groupName: name, participants: [currentUser.uid],
+      lastMessage: '', lastMessageTime: serverTimestamp(), createdAt: serverTimestamp()
     });
-    
     closeAddGroupModal();
     showToast(`✅ ${type === 'channel' ? 'Канал' : 'Группа'} "${name}" создан!`);
-  } catch(e) {
-    showToast('❌ Ошибка создания: ' + (e.message || ''));
-  }
+  } catch(e) { showToast('❌ Ошибка создания: ' + (e.message || '')); }
 };
 
 window.openAddStatus = function() { document.getElementById('addStatusModal').classList.add('open'); document.getElementById('statusText').value = ''; document.getElementById('statusImage').value = ''; };
@@ -1192,7 +1272,6 @@ async function usePromo(code) {
     renderAll();
   } catch(e) { showToast('❌ Ошибка активации'); }
 }
-
 window.openCreatePromoModal = function() {
   if (!userData || !userData.isAdmin) { showToast('❌ Нужны права админа!'); return; }
   document.getElementById('createPromoModal').classList.add('open');
@@ -1226,7 +1305,6 @@ async function loadPromoList() {
     return `<div class="promo-list-item"><div><div class="promo-code">${p.code}</div><div class="promo-info">${typeLabel} • Использовано: ${uses}${maxText}</div></div></div>`;
   }).join('');
 }
-
 window.giveItem = async function() {
   if (!userData || !userData.isAdmin) { showToast('❌ Нужны права админа!'); return; }
   const type = document.getElementById('giveType').value;
@@ -1240,13 +1318,12 @@ window.giveItem = async function() {
     const userDoc = snap.docs[0]; const userData2 = userDoc.data(); const updates = {};
     if (type === 'cookies') { updates.cookies = (userData2.cookies === 999999 ? 999999 : userData2.cookies) + parseInt(amount); }
     else if (type === 'vip') { updates.vipStatus = amount; }
-    else if (type === 'accessory' || type === 'frame' || type === 'theme') { const owned = userData2.owned || []; owned.push(parseInt(amount)); updates.owned = owned; }
+    else { const owned = userData2.owned || []; owned.push(parseInt(amount)); updates.owned = owned; }
     await updateDoc(doc(db,'users',userDoc.id), updates);
     showToast(`✅ Выдано: ${amount} ${type} для @${username}`);
     document.getElementById('giveAmount').value = ''; document.getElementById('giveUser').value = '';
   } catch(e) { showToast('❌ Ошибка выдачи'); }
 };
-
 window.changeEmail = async function() {
   const newEmail = document.getElementById('newEmailInput').value.trim();
   const password = document.getElementById('emailPasswordInput').value;
@@ -1262,14 +1339,11 @@ window.changeEmail = async function() {
   } catch(e) {
     if (e.code === 'auth/wrong-password') showToast('❌ Неверный пароль!');
     else if (e.code === 'auth/email-already-in-use') showToast('❌ Этот email уже занят!');
-    else if (e.code === 'auth/invalid-email') showToast('❌ Неверный формат email!');
     else showToast('❌ Ошибка: ' + (e.message || 'попробуй позже'));
   }
 };
-
 window.openAboutModal = function() { document.getElementById('aboutModal').classList.add('open'); };
 window.closeAboutModal = function() { document.getElementById('aboutModal').classList.remove('open'); };
-
 window.openProfile = function() {
   if (!userData) return;
   const level = calcLevel(userData.messagesSent);
