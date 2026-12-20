@@ -21,6 +21,13 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.startup-screen{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface)}
+.startup-brand{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:800}
+.startup-brand svg{width:38px;height:38px;color:var(--accent);filter:drop-shadow(0 0 10px var(--accent))}
+.startup-spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.startup-message{font-size:13px;color:var(--text-secondary)}
+@media(prefers-reduced-motion:reduce){.startup-spinner{animation:none;border-color:var(--accent)}}
 .app-shell{position:relative;width:100%;max-width:520px;height:100dvh;margin:0 auto;background:var(--bg-surface);display:flex;flex-direction:column;overflow:hidden}
 .auth-screen{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface);display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
 .auth-brand{text-align:center;margin-bottom:22px}
@@ -232,13 +239,37 @@ a:hover{text-decoration:underline}
 .up-btn.msg{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
 .up-btn.call{background:var(--bg-input);border:1px solid var(--border);color:var(--text-secondary)}
 .up-btn.call:disabled{opacity:.5}
+.group-info-meta{font-size:12px;color:var(--accent);margin-bottom:10px}
+.group-info-description{font-size:13px;line-height:1.5;color:var(--text-secondary);margin-bottom:14px;white-space:pre-wrap}
+.group-member-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border);cursor:pointer}
+.group-member-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
+.group-member-avatar img{width:100%;height:100%;object-fit:cover}
+.group-member-info{flex:1;min-width:0}
+.group-member-name{font-size:13px;font-weight:700}
+.group-member-handle{font-size:11px;color:var(--text-muted)}
 </style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
+<div class="startup-screen" id="startupScreen" role="status" aria-live="polite">
+  <div class="startup-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12h4l2-6 4 12 3-8 2 2h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>PulseCord</span>
+  </div>
+  <div class="startup-spinner" id="startupSpinner" aria-hidden="true"></div>
+  <div class="startup-message" id="startupMessage">Подключаемся...</div>
+  <button class="btn-secondary" id="startupRetry" style="display:none" onclick="location.reload()">Повторить</button>
+</div>
+<script>
+window.startupTimeout = setTimeout(() => {
+  document.getElementById('startupSpinner').style.display = 'none';
+  document.getElementById('startupMessage').textContent = 'Не удалось подключиться';
+  document.getElementById('startupRetry').style.display = 'inline-block';
+}, 15000);
+</script>
 <div class="app-shell" id="appShell">
 
-<div class="auth-screen" id="authScreen">
+<div class="auth-screen" id="authScreen" style="display:none">
   <div class="auth-brand">
     <div class="auth-logo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12h4l2-6 4 12 3-8 2 2h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -605,6 +636,19 @@ a:hover{text-decoration:underline}
   </div>
 </div>
 
+<div class="modal-overlay" id="groupInfoModal" onclick="if(event.target===this)closeGroupInfo()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="groupInfoTitle">Информация о чате</div>
+      <button class="modal-close" onclick="closeGroupInfo()">✕</button>
+    </div>
+    <div class="group-info-meta" id="groupInfoMeta"></div>
+    <p class="group-info-description" id="groupInfoDescription"></p>
+    <div class="settings-section">Участники (<span id="groupInfoMemberCount">0</span>)</div>
+    <div id="groupInfoMembers"></div>
+  </div>
+</div>
+
 <div class="profile-overlay" id="profileOverlay">
   <div class="profile-banner" onclick="document.getElementById('bannerInput').click()">
     <img id="bannerImg" src="" style="display:none">
@@ -804,10 +848,9 @@ window.registerNewUser = async function() {
     const u = cred.user;
     const profile = { uid: u.uid, email, username: handle, displayName: name || handle, cookies: 100, vipStatus: 'Обычный', isAdmin: false, bio: 'Привет! Я в PulseCord.', createdAt: Date.now(), theme: 'dark', accent: 'purple', avatar: '', banner: '', messagesSent: 0, level: 1 };
     await setDoc(doc(db,'users',u.uid), profile);
-    localStorage.setItem('pulsecord_session', JSON.stringify({uid: u.uid}));
     userData = profile; currentUser = u;
     showToast('✅ Аккаунт создан! +100 🍪');
-    renderAll(); showApp();
+    applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos();
   } catch(e) { showToast('❌ ' + (e.message || 'Ошибка')); }
 };
 
@@ -819,7 +862,14 @@ window.loginUser = async function() {
     const cred = await signInWithEmailAndPassword(auth, email, pass);
     const u = cred.user;
     const docSnap = await getDoc(doc(db,'users',u.uid));
-    if (docSnap.exists()) { userData = docSnap.data(); localStorage.setItem('pulsecord_session', JSON.stringify({uid: u.uid})); }
+    if (!docSnap.exists()) {
+      userData = null;
+      currentUser = null;
+      await signOut(auth);
+      showToast('❌ Профиль аккаунта не найден. Обратитесь в поддержку.');
+      return;
+    }
+    userData = docSnap.data();
     currentUser = u;
     showToast('✅ Добро пожаловать!');
     applyUserTheme(); renderAll(); showApp();
@@ -840,7 +890,17 @@ window.checkRegHandle = async function() {
 };
 
 window.logoutUser = async function() {
-  try { await signOut(auth); localStorage.removeItem('pulsecord_session'); if (chatsUnsub) chatsUnsub(); if (messagesUnsub) messagesUnsub(); showToast('👋 Вышли'); showAuth(); } catch(e) { showToast('❌ Ошибка'); }
+  try {
+    await signOut(auth);
+    if (chatsUnsub) { chatsUnsub(); chatsUnsub = null; }
+    if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
+    currentUser = null;
+    userData = null;
+    userChats = [];
+    userCache = {};
+    showToast('👋 Вышли');
+    showAuth();
+  } catch(e) { showToast('❌ Ошибка'); }
 };
 window.resetAll = function() { if (confirm('Сбросить всё?')) { localStorage.clear(); location.reload(); } };
 window.changeTheme = function(v) { document.documentElement.setAttribute('data-theme', v); if (userData) updateDoc(doc(db,'users',currentUser.uid), {theme: v}).catch(()=>{}); };
@@ -949,6 +1009,7 @@ window.openUserChat = async function(chatId) {
 
 window.closeChatScreen = function() {
   document.getElementById('chatScreen').classList.remove('open');
+  closeGroupInfo();
   if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
   currentChatId = null; currentChatPartner = null; currentChatPartnerUid = null; currentGroupData = null;
 };
@@ -1021,10 +1082,73 @@ function loadMessages(chatId) {
 }
 
 // Клик по аватарке/имени в шапке чата
-window.openChatProfile = function() {
-  if (currentGroupData?.isGroup) { showToast('ℹ️ Инфо группы скоро в v2'); return; }
-  if (currentChatPartnerUid) openUserPopup(currentChatPartnerUid);
+window.openChatProfile = async function() {
+  if (currentGroupData?.isGroup) {
+    const chatId = currentChatId;
+    try {
+      const groupSnap = await getDoc(doc(db, 'groups', chatId));
+      if (!groupSnap.exists()) { showToast('❌ Информация о группе не найдена'); return; }
+      if (currentChatId !== chatId || !currentGroupData?.isGroup) return;
+
+      const group = groupSnap.data();
+      const members = Object.entries(group.members || {});
+      const profiles = await Promise.all(members.map(async ([uid, membership]) => ({
+        uid,
+        role: membership?.role || 'member',
+        user: await loadUser(uid)
+      })));
+      if (currentChatId !== chatId || !currentGroupData?.isGroup) return;
+
+      document.getElementById('groupInfoTitle').textContent = group.name || currentGroupData.groupName || 'Чат';
+      document.getElementById('groupInfoMeta').textContent = `${group.type === 'channel' ? '📢 Канал' : '💬 Группа'} • ${profiles.length} участн.`;
+      document.getElementById('groupInfoDescription').textContent = group.description || 'Нет описания';
+      document.getElementById('groupInfoMemberCount').textContent = profiles.length;
+
+      const memberList = document.getElementById('groupInfoMembers');
+      memberList.replaceChildren();
+      profiles.forEach(({uid, role, user}) => {
+        const row = document.createElement('div');
+        row.className = 'group-member-row';
+        const avatar = document.createElement('div');
+        avatar.className = 'group-member-avatar';
+        const name = user?.displayName || user?.username || 'Пользователь';
+        if (user?.avatar) {
+          const image = document.createElement('img');
+          image.src = user.avatar;
+          image.alt = '';
+          avatar.appendChild(image);
+        } else {
+          avatar.textContent = name.charAt(0).toUpperCase();
+        }
+
+        const info = document.createElement('div');
+        info.className = 'group-member-info';
+        const displayName = document.createElement('div');
+        displayName.className = 'group-member-name';
+        displayName.textContent = name;
+        const handle = document.createElement('div');
+        handle.className = 'group-member-handle';
+        handle.textContent = `@${user?.username || 'unknown'} • ${role === 'owner' ? 'Владелец' : role === 'admin' ? 'Админ' : 'Участник'}`;
+        info.append(displayName, handle);
+        row.append(avatar, info);
+        row.addEventListener('click', () => {
+          closeGroupInfo();
+          openUserPopup(uid);
+        });
+        memberList.appendChild(row);
+      });
+      document.getElementById('groupInfoModal').classList.add('open');
+    } catch(e) {
+      showToast('❌ Не удалось загрузить информацию о чате');
+    }
+    return;
+  }
+  if (currentChatPartnerUid) {
+    try { await openUserPopup(currentChatPartnerUid); }
+    catch(e) { showToast('❌ Не удалось загрузить профиль пользователя'); }
+  }
 };
+window.closeGroupInfo = function() { document.getElementById('groupInfoModal').classList.remove('open'); };
 
 window.sendMessage = async function() {
   const input = document.getElementById('chatMessageInput');
@@ -1121,6 +1245,7 @@ window.openUserPopup = async function(uid) {
   if (!uid || uid === 'bot') return;
   popupUid = uid;
   const u = await loadUser(uid);
+  if (popupUid !== uid) return;
   if (!u) { showToast('❌ Пользователь не найден'); return; }
   document.getElementById('upName').textContent = u.displayName || 'User';
   document.getElementById('upHandle').textContent = '@' + u.username;
@@ -1407,15 +1532,25 @@ window.handleBannerUpload = function(event) {
 };
 
 onAuthStateChanged(auth, async user => {
-  if (user) {
+  try {
+    if (user) {
+      currentUser = user;
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos(); }
+      else { userData = null; showAuth(); }
+    } else {
+      currentUser = null;
+      userData = null;
+      showAuth();
+    }
+  } catch(e) {
     currentUser = user;
-    const snap = await getDoc(doc(db, 'users', user.uid));
-    if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos(); }
-    else { showAuth(); }
-  } else {
-    const saved = localStorage.getItem('pulsecord_session');
-    if (saved) { try { const s = JSON.parse(saved); const snap = await getDoc(doc(db,'users',s.uid)); if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos(); return; } } catch(e) {} }
+    userData = null;
     showAuth();
+    showToast('❌ Не удалось загрузить профиль. Проверьте подключение и обновите страницу.');
+  } finally {
+    clearTimeout(window.startupTimeout);
+    document.getElementById('startupScreen').style.display = 'none';
   }
 });
 </script>
