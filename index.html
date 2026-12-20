@@ -128,6 +128,14 @@ a:hover{text-decoration:underline}
 .search-info{flex:1;min-width:0}
 .search-name{font-size:14px;font-weight:700}
 .search-username{font-size:12px;color:var(--accent)}
+.friend-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--bg-input);border-radius:var(--radius-sm);padding:4px;margin-bottom:14px}
+.friend-tab{padding:8px 4px;border-radius:8px;color:var(--text-secondary);font-size:12px;font-weight:700}
+.friend-tab.active{background:var(--accent);color:#fff}
+.friend-section-title{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 8px}
+.friend-actions{display:flex;gap:6px;flex-shrink:0}
+.friend-action{padding:7px 9px;border-radius:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+.friend-action.secondary{background:var(--bg-input);color:var(--text-secondary);border:1px solid var(--border)}
+.friend-empty{font-size:13px;color:var(--text-muted);text-align:center;padding:18px 8px}
 .settings-section{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px}
 .admin-badge{background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
 .shop-item{display:flex;align-items:center;gap:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
@@ -247,6 +255,12 @@ a:hover{text-decoration:underline}
 .group-member-info{flex:1;min-width:0}
 .group-member-name{font-size:13px;font-weight:700}
 .group-member-handle{font-size:11px;color:var(--text-muted)}
+.promo-redeem-intro{font-size:13px;line-height:1.5;color:var(--text-secondary);margin-bottom:16px}
+.promo-code-input{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;font-size:16px;letter-spacing:1px;text-transform:uppercase}
+.promo-code-input:focus{border-color:var(--accent)}
+.promo-modal-actions{display:flex;gap:10px;margin-top:16px}
+.promo-modal-actions button{flex:1}
+.promo-error{min-height:17px;margin-top:7px;font-size:12px;color:var(--danger)}
 </style>
 </head>
 <body>
@@ -485,13 +499,29 @@ window.startupTimeout = setTimeout(() => {
 <div class="modal-overlay" id="searchModal">
   <div class="modal-content">
     <div class="modal-header">
-      <div class="modal-title">🔍 Поиск</div>
+      <div class="modal-title">👥 Друзья</div>
       <button class="modal-close" onclick="closeSearchModal()">✕</button>
     </div>
-    <div class="field-group">
-      <input class="field-input" id="searchModalInput" type="text" placeholder="Введите @username..." oninput="searchUsers()">
+    <div class="friend-tabs">
+      <button class="friend-tab active" id="friendTabButton-friends" onclick="showFriendsTab('friends')">Друзья</button>
+      <button class="friend-tab" id="friendTabButton-requests" onclick="showFriendsTab('requests')">Заявки</button>
+      <button class="friend-tab" id="friendTabButton-search" onclick="showFriendsTab('search')">Поиск</button>
     </div>
-    <div id="searchResults"></div>
+    <div id="friendPane-friends">
+      <div id="friendsList"><div class="friend-empty">Загрузка друзей...</div></div>
+    </div>
+    <div id="friendPane-requests" style="display:none">
+      <div class="friend-section-title">Входящие</div>
+      <div id="incomingFriendRequests"><div class="friend-empty">Загрузка заявок...</div></div>
+      <div class="friend-section-title">Отправленные</div>
+      <div id="outgoingFriendRequests"><div class="friend-empty">Загрузка заявок...</div></div>
+    </div>
+    <div id="friendPane-search" style="display:none">
+      <div class="field-group">
+        <input class="field-input" id="searchModalInput" type="text" placeholder="Введите @username..." oninput="searchUsers()">
+      </div>
+      <div id="searchResults"></div>
+    </div>
   </div>
 </div>
 
@@ -569,6 +599,25 @@ window.startupTimeout = setTimeout(() => {
     <button class="btn-primary" onclick="createPromo()">Создать промокод</button>
     <div class="settings-section" style="margin-top:16px">Активные промокоды</div>
     <div id="promoList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="redeemPromoModal" onclick="if(event.target===this)closePromoInput()">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="redeemPromoTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="redeemPromoTitle">🎟️ Активировать промокод</div>
+      <button class="modal-close" onclick="closePromoInput()" aria-label="Закрыть">✕</button>
+    </div>
+    <p class="promo-redeem-intro">Введи промокод, чтобы получить награду на свой аккаунт.</p>
+    <form onsubmit="submitPromoCode(event)">
+      <label class="field-label" for="redeemPromoCode">Промокод</label>
+      <input class="promo-code-input" id="redeemPromoCode" type="text" placeholder="Например, WELCOME" autocomplete="off" autocapitalize="characters" maxlength="64" required>
+      <div class="promo-error" id="redeemPromoError" aria-live="polite"></div>
+      <div class="promo-modal-actions">
+        <button type="button" class="btn-secondary" onclick="closePromoInput()">Отмена</button>
+        <button type="submit" class="btn-primary" id="redeemPromoButton">Активировать</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -695,7 +744,7 @@ window.startupTimeout = setTimeout(() => {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, sendPasswordResetEmail, verifyBeforeUpdateEmail, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, updateDoc, addDoc, onSnapshot, orderBy, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAq3xVH768KLNl9Moig9AX9ydW506KKYoE",
@@ -726,6 +775,10 @@ let shopTimerInterval = null;
 let shopTimeLeft = 3600;
 let userCache = {};
 let popupUid = null;
+let friendIds = new Set();
+let incomingFriendRequests = [];
+let outgoingFriendRequests = [];
+let friendSearchVersion = 0;
 
 const TELEGRAM_LINK = 'https://t.me/studioijm';
 
@@ -745,10 +798,10 @@ let promos = [];
 
 const botResponses = {
   '/help': '🤖 **Команды:**\n/help — помощь\n/guide — гайд\n/cookies — печеньки\n/status — сторисы\n/chat — чаты\n/shop — магазин\n/vip — VIP\n/updates — канал обновлений',
-  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Чаты: нажми 👥 → найди друга → 💬 Чат\n\n3️⃣ Группы: нажми ＋ → выбери тип → создай\n\n4️⃣ Сторисы: вкладка ⭕ → + → фото/текст на 48ч\n\n5️⃣ Магазин: покупай темы за 🍪\n\n6️⃣ Промокоды: введи код в настройках\n\n7️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐\n\n8️⃣ Профиль: нажми на аватарку/ник в шапке чата или в группе',
+  '/guide': '📚 **Гайд PulseCord:**\n\n1️⃣ Регистрация по email + @username\n\n2️⃣ Друзья: нажми 👥 → найди пользователя → отправь заявку. После принятия можно открыть чат.\n\n3️⃣ Группы: нажми ＋ → выбери тип → создай\n\n4️⃣ Сторисы: вкладка ⭕ → + → фото/текст на 48ч\n\n5️⃣ Магазин: покупай темы за 🍪\n\n6️⃣ Промокоды: введи код в настройках\n\n7️⃣ Уровень растёт от сообщений: каждые 10 сообщений = +1 ⭐\n\n8️⃣ Профиль: нажми на аватарку/ник в шапке чата или в группе',
   '/cookies': '🍪 **Печеньки:**\n+100 при регистрации\n+25 за 10 сообщений\n+20 за сторис\n+15 за друга',
   '/status': '⭕ **Сторисы:**\nВкладка Сторисы → + → текст/фото → Опубликовать\nВидно 48 часов, потом в архив.',
-  '/chat': '💬 **Чаты:**\nНажми 👥 → введи @username → кнопка 💬 Чат\nИли нажми ＋ → создай группу/канал',
+  '/chat': '💬 **Друзья и чаты:**\nНажми 👥 → найди пользователя → отправь заявку в друзья. Принятая заявка появится в списке друзей — оттуда можно открыть чат.\n\nНажми ＋ → создай группу/канал',
   '/shop': '🛒 **Магазин:**\nВитрина обновляется каждый час!\nПокупай темы и аксессуары за 🍪',
   '/vip': '👑 **VIP:**\nОбычный → King → King+ → Toster → CopyCat (админ, ∞🍪)',
   '/updates': '📢 **Канал обновлений PulseCord!**\n\nСледи за новыми фичами, обновлениями и новостями разработки!\n\n👉 t.me/studioijm\n\nНажми на ссылку выше чтобы перейти в канал!'
@@ -898,6 +951,10 @@ window.logoutUser = async function() {
     userData = null;
     userChats = [];
     userCache = {};
+    friendIds = new Set();
+    incomingFriendRequests = [];
+    outgoingFriendRequests = [];
+    friendSearchVersion++;
     showToast('👋 Вышли');
     showAuth();
   } catch(e) { showToast('❌ Ошибка'); }
@@ -1211,34 +1268,299 @@ function addBotMessage(userText) {
   messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
-window.openSearchModal = function() { document.getElementById('searchModal').classList.add('open'); document.getElementById('searchModalInput').value = ''; document.getElementById('searchResults').innerHTML = ''; };
-window.closeSearchModal = function() { document.getElementById('searchModal').classList.remove('open'); };
-window.searchUsers = async function() {
-  const input = document.getElementById('searchModalInput').value.trim().replace('@','').toLowerCase();
-  const results = document.getElementById('searchResults');
-  if (input.length < 2) { results.innerHTML = ''; return; }
-  try {
-    const q = query(collection(db,'users'), where('username','>=',input), where('username','<=',input+'\uf8ff'));
-    const snap = await getDocs(q);
-    if (snap.empty) { results.innerHTML = '<p style="color:var(--text-secondary);text-align:center;padding:20px">Никого не найдено</p>'; return; }
-    results.innerHTML = snap.docs.map(d => {
-      const u = d.data();
-      if (u.uid === currentUser.uid) return '';
-      const avatar = u.avatar || '';
-      return `<div class="search-result"><div class="search-avatar">${avatar?`<img src="${avatar}">`:(u.displayName||'U').charAt(0).toUpperCase()}</div><div class="search-info"><div class="search-name">${u.displayName}</div><div class="search-username">@${u.username}</div></div><button class="btn-primary" style="width:auto;padding:6px 12px" onclick="startChatWith('${u.username}','${u.displayName}','${u.uid}','${avatar.replace(/'/g,"\\'")}')">💬 Чат</button></div>`;
-    }).join('');
-  } catch(e) { results.innerHTML = '<p style="color:var(--danger);text-align:center;padding:20px">Ошибка</p>'; }
+function getFriendshipId(uid1, uid2) { return [uid1, uid2].sort().join('_'); }
+function getFriendRequestId(fromUid, toUid) { return `${fromUid}_${toUid}`; }
+
+window.openSearchModal = function() {
+  document.getElementById('searchModal').classList.add('open');
+  document.getElementById('searchModalInput').value = '';
+  document.getElementById('searchResults').replaceChildren();
+  showFriendsTab('friends');
+  loadFriendCenter();
 };
+window.closeSearchModal = function() { document.getElementById('searchModal').classList.remove('open'); };
+window.showFriendsTab = function(tab) {
+  ['friends','requests','search'].forEach(name => {
+    document.getElementById(`friendPane-${name}`).style.display = name === tab ? 'block' : 'none';
+    document.getElementById(`friendTabButton-${name}`).classList.toggle('active', name === tab);
+  });
+  if (tab === 'search') document.getElementById('searchModalInput').focus();
+};
+
+function makeFriendRow(uid, user, detail, actions = []) {
+  const row = document.createElement('div');
+  row.className = 'search-result';
+  const avatar = document.createElement('div');
+  avatar.className = 'search-avatar';
+  const name = user?.displayName || user?.username || 'Пользователь';
+  if (user?.avatar) {
+    const image = document.createElement('img');
+    image.src = user.avatar;
+    image.alt = '';
+    avatar.appendChild(image);
+  } else {
+    avatar.textContent = name.charAt(0).toUpperCase();
+  }
+
+  const info = document.createElement('div');
+  info.className = 'search-info';
+  const displayName = document.createElement('div');
+  displayName.className = 'search-name';
+  displayName.textContent = name;
+  const handle = document.createElement('div');
+  handle.className = 'search-username';
+  handle.textContent = `@${user?.username || 'unknown'}${detail ? ` • ${detail}` : ''}`;
+  info.append(displayName, handle);
+  row.append(avatar, info);
+
+  if (actions.length) {
+    const actionGroup = document.createElement('div');
+    actionGroup.className = 'friend-actions';
+    actions.forEach(action => {
+      const button = document.createElement('button');
+      button.className = `friend-action${action.secondary ? ' secondary' : ''}`;
+      button.textContent = action.label;
+      button.disabled = Boolean(action.disabled);
+      if (action.disabled) button.style.opacity = '.6';
+      button.addEventListener('click', action.onClick);
+      actionGroup.appendChild(button);
+    });
+    row.appendChild(actionGroup);
+  }
+  if (user) row.addEventListener('click', event => {
+    if (!event.target.closest('button')) openUserPopup(uid);
+  });
+  return row;
+}
+
+function showFriendEmpty(container, text) {
+  container.replaceChildren();
+  const message = document.createElement('div');
+  message.className = 'friend-empty';
+  message.textContent = text;
+  container.appendChild(message);
+}
+
+async function loadFriendCenter() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  try {
+    const friendshipsQuery = query(collection(db, 'friendships'), where('memberUids', 'array-contains', uid));
+    const incomingQuery = query(collection(db, 'friendRequests'), where('toUid', '==', uid));
+    const outgoingQuery = query(collection(db, 'friendRequests'), where('fromUid', '==', uid));
+    const [friendshipsSnap, incomingSnap, outgoingSnap] = await Promise.all([
+      getDocs(friendshipsQuery), getDocs(incomingQuery), getDocs(outgoingQuery)
+    ]);
+    if (currentUser?.uid !== uid) return;
+
+    friendIds = new Set(friendshipsSnap.docs.flatMap(friendship => {
+      const members = friendship.data().memberUids || [];
+      return members.filter(memberUid => memberUid !== uid);
+    }));
+    incomingFriendRequests = incomingSnap.docs
+      .map(request => ({id: request.id, ...request.data()}))
+      .filter(request => request.status === 'pending');
+    outgoingFriendRequests = outgoingSnap.docs
+      .map(request => ({id: request.id, ...request.data()}))
+      .filter(request => request.status === 'pending');
+
+    const friends = await Promise.all([...friendIds].map(async friendUid => ({
+      uid: friendUid,
+      user: await loadUser(friendUid)
+    })));
+    if (currentUser?.uid !== uid) return;
+    const friendList = document.getElementById('friendsList');
+    friendList.replaceChildren();
+    if (!friends.length) showFriendEmpty(friendList, 'Пока нет друзей — найди пользователя и отправь заявку.');
+    friends.forEach(({uid: friendUid, user}) => {
+      friendList.appendChild(makeFriendRow(friendUid, user, '', [{
+        label: 'Чат',
+        onClick: () => startChatWith(user?.username || 'user', user?.displayName || 'Пользователь', friendUid, user?.avatar || '')
+      }]));
+    });
+
+    const incomingList = document.getElementById('incomingFriendRequests');
+    incomingList.replaceChildren();
+    if (!incomingFriendRequests.length) showFriendEmpty(incomingList, 'Новых заявок нет.');
+    const incomingProfiles = await Promise.all(incomingFriendRequests.map(async request => ({
+      request,
+      user: await loadUser(request.fromUid)
+    })));
+    incomingProfiles.forEach(({request, user}) => {
+      incomingList.appendChild(makeFriendRow(request.fromUid, user, 'Хочет добавить вас', [
+        {label: 'Принять', onClick: () => respondToFriendRequest(request.fromUid, true)},
+        {label: 'Отклонить', secondary: true, onClick: () => respondToFriendRequest(request.fromUid, false)}
+      ]));
+    });
+
+    const outgoingList = document.getElementById('outgoingFriendRequests');
+    outgoingList.replaceChildren();
+    if (!outgoingFriendRequests.length) showFriendEmpty(outgoingList, 'Отправленных заявок нет.');
+    const outgoingProfiles = await Promise.all(outgoingFriendRequests.map(async request => ({
+      request,
+      user: await loadUser(request.toUid)
+    })));
+    outgoingProfiles.forEach(({request, user}) => {
+      outgoingList.appendChild(makeFriendRow(request.toUid, user, 'Ожидает ответа', [{
+        label: 'Отменить',
+        secondary: true,
+        onClick: () => cancelFriendRequest(request.toUid)
+      }]));
+    });
+    const searchInput = document.getElementById('searchModalInput');
+    if (document.getElementById('friendPane-search').style.display !== 'none' && searchInput.value.trim().length >= 2) {
+      await searchUsers();
+    }
+  } catch(e) {
+    if (currentUser?.uid !== uid) return;
+    showFriendEmpty(document.getElementById('friendsList'), 'Не удалось загрузить друзей.');
+    showFriendEmpty(document.getElementById('incomingFriendRequests'), 'Не удалось загрузить заявки.');
+    showFriendEmpty(document.getElementById('outgoingFriendRequests'), 'Не удалось загрузить заявки.');
+    showToast('❌ Не удалось загрузить список друзей');
+  }
+}
+
+window.searchUsers = async function() {
+  const input = document.getElementById('searchModalInput').value.trim().replace(/^@/,'').toLowerCase();
+  const results = document.getElementById('searchResults');
+  const searchVersion = ++friendSearchVersion;
+  if (input.length < 2) { results.replaceChildren(); return; }
+  if (!currentUser) return;
+  const currentUid = currentUser.uid;
+  try {
+    const usersQuery = query(collection(db, 'users'), where('username', '>=', input), where('username', '<=', input + '\uf8ff'));
+    const snapshot = await getDocs(usersQuery);
+    if (searchVersion !== friendSearchVersion || currentUser?.uid !== currentUid) return;
+    const users = snapshot.docs
+      .map(userDoc => ({uid: userDoc.id, ...userDoc.data()}))
+      .filter(user => user.uid !== currentUid);
+    results.replaceChildren();
+    if (!users.length) { showFriendEmpty(results, 'Никого не найдено.'); return; }
+
+    users.forEach(user => {
+      const isFriend = friendIds.has(user.uid);
+      const outgoing = outgoingFriendRequests.some(request => request.toUid === user.uid);
+      const incoming = incomingFriendRequests.some(request => request.fromUid === user.uid);
+      let action;
+      if (isFriend) {
+        action = {label: 'Чат', onClick: () => startChatWith(user.username, user.displayName, user.uid, user.avatar || '')};
+      } else if (incoming) {
+        action = {label: 'Принять', onClick: () => respondToFriendRequest(user.uid, true)};
+      } else if (outgoing) {
+        action = {label: 'Отправлено', disabled: true, secondary: true, onClick: () => {}};
+      } else {
+        action = {label: 'В друзья', onClick: () => sendFriendRequest(user.uid)};
+      }
+      results.appendChild(makeFriendRow(user.uid, user, '', [action]));
+    });
+  } catch(e) {
+    if (searchVersion === friendSearchVersion) showFriendEmpty(results, 'Не удалось выполнить поиск.');
+  }
+};
+
+window.sendFriendRequest = async function(targetUid) {
+  if (!currentUser || !targetUid || targetUid === currentUser.uid) return;
+  const fromUid = currentUser.uid;
+  const outgoingRef = doc(db, 'friendRequests', getFriendRequestId(fromUid, targetUid));
+  const incomingRef = doc(db, 'friendRequests', getFriendRequestId(targetUid, fromUid));
+  const friendshipRef = doc(db, 'friendships', getFriendshipId(fromUid, targetUid));
+  const targetUserRef = doc(db, 'users', targetUid);
+  try {
+    await runTransaction(db, async transaction => {
+      const [outgoing, incoming, friendship, targetUser] = await Promise.all([
+        transaction.get(outgoingRef), transaction.get(incomingRef), transaction.get(friendshipRef), transaction.get(targetUserRef)
+      ]);
+      if (!targetUser.exists()) throw new Error('user-not-found');
+      if (friendship.exists()) throw new Error('already-friends');
+      if (outgoing.exists() && outgoing.data().status === 'pending') throw new Error('request-sent');
+      if (incoming.exists() && incoming.data().status === 'pending') throw new Error('request-received');
+      transaction.set(outgoingRef, {fromUid, toUid: targetUid, status: 'pending', createdAt: serverTimestamp()});
+    });
+    showToast('✅ Заявка в друзья отправлена');
+    await loadFriendCenter();
+  } catch(e) {
+    const messages = {
+      'user-not-found': 'Пользователь не найден',
+      'already-friends': 'Вы уже друзья',
+      'request-sent': 'Заявка уже отправлена',
+      'request-received': 'Этот пользователь уже отправил вам заявку — примите её во входящих'
+    };
+    showToast(messages[e.message] || '❌ Не удалось отправить заявку');
+  }
+};
+
+async function respondToFriendRequest(fromUid, accept) {
+  if (!currentUser) return;
+  const toUid = currentUser.uid;
+  const requestRef = doc(db, 'friendRequests', getFriendRequestId(fromUid, toUid));
+  const friendshipRef = doc(db, 'friendships', getFriendshipId(fromUid, toUid));
+  try {
+    await runTransaction(db, async transaction => {
+      const request = await transaction.get(requestRef);
+      const friendship = await transaction.get(friendshipRef);
+      if (!request.exists() || request.data().status !== 'pending' || request.data().toUid !== toUid) {
+        throw new Error('request-unavailable');
+      }
+      if (accept && !friendship.exists()) {
+        transaction.set(friendshipRef, {
+          memberUids: [fromUid, toUid].sort(),
+          createdAt: serverTimestamp()
+        });
+      }
+      transaction.update(requestRef, {status: accept ? 'accepted' : 'declined', respondedAt: serverTimestamp()});
+    });
+    showToast(accept ? '✅ Заявка принята' : 'Заявка отклонена');
+    await loadFriendCenter();
+  } catch(e) {
+    showToast('❌ Не удалось обработать заявку');
+  }
+}
+
+async function cancelFriendRequest(targetUid) {
+  if (!currentUser) return;
+  const requestRef = doc(db, 'friendRequests', getFriendRequestId(currentUser.uid, targetUid));
+  try {
+    await runTransaction(db, async transaction => {
+      const request = await transaction.get(requestRef);
+      if (!request.exists() || request.data().status !== 'pending' || request.data().fromUid !== currentUser.uid || request.data().toUid !== targetUid) {
+        throw new Error('request-unavailable');
+      }
+      transaction.update(requestRef, {status: 'cancelled', cancelledAt: serverTimestamp()});
+    });
+    await loadFriendCenter();
+  } catch(e) {
+    showToast('❌ Не удалось отменить заявку');
+  }
+}
+
 window.startChatWith = async function(username, displayName, partnerUid, avatar) {
   const chatId = getChatId(currentUser.uid, partnerUid);
   const chatRef = doc(db, 'chats', chatId);
-  const chatSnap = await getDoc(chatRef);
-  if (!chatSnap.exists()) {
-    await setDoc(chatRef, { participants: [currentUser.uid, partnerUid], participantNames: {[currentUser.uid]: userData.displayName, [partnerUid]: displayName}, participantUsernames: {[currentUser.uid]: userData.username, [partnerUid]: username}, participantAvatars: {[currentUser.uid]: userData.avatar||'', [partnerUid]: avatar||''}, lastMessage: '', lastMessageTime: serverTimestamp(), createdAt: serverTimestamp() });
+  const partnerData = {uid: partnerUid, username, displayName, avatar: avatar || ''};
+  try {
+    const chatSnap = await getDoc(chatRef);
+    if (!chatSnap.exists()) {
+      await setDoc(chatRef, {
+        participants: [currentUser.uid, partnerUid],
+        participantNames: {[currentUser.uid]: userData.displayName, [partnerUid]: displayName},
+        participantUsernames: {[currentUser.uid]: userData.username, [partnerUid]: username},
+        participantAvatars: {[currentUser.uid]: userData.avatar || '', [partnerUid]: avatar || ''},
+        lastMessage: '', lastMessageTime: serverTimestamp(), createdAt: serverTimestamp()
+      });
+    }
+    let chat = userChats.find(item => item.id === chatId);
+    if (!chat) {
+      chat = {id: chatId, partnerUid, partnerData, lastMessage: '', isGroup: false, type: 'group'};
+      userChats.unshift(chat);
+    } else {
+      chat.partnerData = partnerData;
+    }
+    closeSearchModal();
+    openUserChat(chatId);
+    showToast('💬 Чат с @' + username + ' открыт!');
+  } catch(e) {
+    showToast('❌ Не удалось открыть чат');
   }
-  closeSearchModal();
-  setTimeout(() => { openUserChat(chatId); }, 300);
-  showToast('💬 Чат с @' + username + ' открыт!');
 };
 
 window.openUserPopup = async function(uid) {
@@ -1375,26 +1697,77 @@ window.forceRefreshShop = function() {
   shopTimeLeft = 3600; renderShop(); showToast('🔄 Витрина обновлена!');
 };
 
-async function loadPromos() { try { const q = query(collection(db, 'promos')); const snap = await getDocs(q); promos = []; snap.forEach(doc => { promos.push({id: doc.id, ...doc.data()}); }); } catch(e) {} }
-window.openPromoInput = function() { const c = prompt('Введите промокод:'); if (!c) return; usePromo(c.trim().toUpperCase()); };
+async function loadPromos() { try { const q = query(collection(db, 'promos')); const snap = await getDocs(q); promos = []; snap.forEach(doc => { promos.push({id: doc.id, ...doc.data()}); }); return true; } catch(e) { return false; } }
+window.openPromoInput = function() {
+ const modal = document.getElementById('redeemPromoModal');
+ document.getElementById('redeemPromoCode').value = '';
+ document.getElementById('redeemPromoError').textContent = '';
+ document.getElementById('redeemPromoButton').disabled = false;
+ document.getElementById('redeemPromoButton').textContent = 'Активировать';
+ modal.classList.add('open');
+ requestAnimationFrame(() => document.getElementById('redeemPromoCode').focus());
+};
+window.closePromoInput = function() {
+ document.getElementById('redeemPromoModal').classList.remove('open');
+};
+document.getElementById('redeemPromoModal').addEventListener('keydown', event => {
+ if (event.key === 'Escape') closePromoInput();
+});
+window.submitPromoCode = async function(event) {
+ event.preventDefault();
+ const input = document.getElementById('redeemPromoCode');
+ const error = document.getElementById('redeemPromoError');
+ const button = document.getElementById('redeemPromoButton');
+ const code = input.value.trim().toUpperCase();
+ if (!code) {
+   error.textContent = 'Введи промокод.';
+   input.focus();
+   return;
+ }
+ button.disabled = true;
+ button.textContent = 'Проверяем...';
+ error.textContent = '';
+ try {
+   const redeemed = await usePromo(code);
+   if (redeemed) closePromoInput();
+   else input.focus();
+ } finally {
+   button.disabled = false;
+   button.textContent = 'Активировать';
+ }
+};
 async function usePromo(code) {
-  if (!promos.length) await loadPromos();
-  const p = promos.find(x => x.code === code);
-  if (!p) { showToast('❌ Промокод не найден'); return; }
-  if (p.maxUses > 0 && p.usedBy && p.usedBy.length >= p.maxUses) { showToast('❌ Лимит использований исчерпан'); return; }
-  if (p.usedBy && p.usedBy.includes(currentUser.uid)) { showToast('❌ Ты уже использовал этот промокод'); return; }
+ const error = document.getElementById('redeemPromoError');
+ if (!promos.length && !await loadPromos()) {
+   error.textContent = 'Не удалось загрузить промокоды. Проверь подключение и попробуй ещё раз.';
+   return false;
+ }
+ const p = promos.find(x => x.code === code);
+ if (!p) { error.textContent = 'Такого промокода нет. Проверь код и попробуй ещё раз.'; return false; }
+ if (p.maxUses > 0 && p.usedBy && p.usedBy.length >= p.maxUses) { error.textContent = 'Лимит использований этого промокода исчерпан.'; return false; }
+ if (p.usedBy && p.usedBy.includes(currentUser.uid)) { error.textContent = 'Ты уже активировал этот промокод.'; return false; }
+ const previousUserData = {...userData, owned: userData.owned ? [...userData.owned] : undefined};
+ let successMessage;
   try {
-    if (p.type === 'cookies') { userData.cookies = (userData.cookies === 999999 ? 999999 : userData.cookies) + p.amount; showToast('🍪 +' + formatNumber(p.amount)); }
+   if (p.type === 'cookies') { userData.cookies = (userData.cookies === 999999 ? 999999 : userData.cookies) + p.amount; successMessage = '🍪 +' + formatNumber(p.amount); }
     else if (p.type === 'admin') {
-      if (p.usedBy && p.usedBy.length >= 3) { showToast('❌ Лимит админов исчерпан (3/3)'); return; }
-      userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; showToast('👑 ADMIN активирован!');
-    } else if (p.type === 'vip') { userData.vipStatus = p.amount || 'VIP'; showToast('👑 VIP-статус получен!'); }
-    else { userData.owned = userData.owned || []; userData.owned.push(p.amount); showToast('✅ Предмет получен!'); }
+     if (p.usedBy && p.usedBy.length >= 3) { error.textContent = 'Лимит активаций этого кода исчерпан.'; return false; }
+     userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; successMessage = '👑 ADMIN активирован!';
+   } else if (p.type === 'vip') { userData.vipStatus = p.amount || 'VIP'; successMessage = '👑 VIP-статус получен!'; }
+   else { userData.owned = userData.owned || []; userData.owned.push(p.amount); successMessage = '✅ Предмет получен!'; }
     const usedBy = p.usedBy || []; usedBy.push(currentUser.uid);
     await updateDoc(doc(db, 'promos', p.id), { usedBy });
     await updateDoc(doc(db,'users',currentUser.uid), { cookies: userData.cookies, vipStatus: userData.vipStatus, isAdmin: userData.isAdmin, owned: userData.owned });
+   p.usedBy = usedBy;
     renderAll();
-  } catch(e) { showToast('❌ Ошибка активации'); }
+   showToast(successMessage);
+    return true;
+  } catch(e) {
+   userData = previousUserData;
+   await loadPromos();
+    error.textContent = 'Не удалось активировать промокод. Попробуй ещё раз.';
+    return false;
+  }
 }
 window.openCreatePromoModal = function() {
   if (!userData || !userData.isAdmin) { showToast('❌ Нужны права админа!'); return; }
@@ -1534,6 +1907,13 @@ window.handleBannerUpload = function(event) {
 onAuthStateChanged(auth, async user => {
   try {
     if (user) {
+      if (currentUser?.uid !== user.uid) {
+        userCache = {};
+        friendIds = new Set();
+        incomingFriendRequests = [];
+        outgoingFriendRequests = [];
+        friendSearchVersion++;
+      }
       currentUser = user;
       const snap = await getDoc(doc(db, 'users', user.uid));
       if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos(); }
@@ -1541,6 +1921,11 @@ onAuthStateChanged(auth, async user => {
     } else {
       currentUser = null;
       userData = null;
+      userCache = {};
+      friendIds = new Set();
+      incomingFriendRequests = [];
+      outgoingFriendRequests = [];
+      friendSearchVersion++;
       showAuth();
     }
   } catch(e) {
