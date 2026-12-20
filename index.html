@@ -255,6 +255,12 @@ a:hover{text-decoration:underline}
 .group-member-info{flex:1;min-width:0}
 .group-member-name{font-size:13px;font-weight:700}
 .group-member-handle{font-size:11px;color:var(--text-muted)}
+.promo-redeem-intro{font-size:13px;line-height:1.5;color:var(--text-secondary);margin-bottom:16px}
+.promo-code-input{width:100%;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;font-size:16px;letter-spacing:1px;text-transform:uppercase}
+.promo-code-input:focus{border-color:var(--accent)}
+.promo-modal-actions{display:flex;gap:10px;margin-top:16px}
+.promo-modal-actions button{flex:1}
+.promo-error{min-height:17px;margin-top:7px;font-size:12px;color:var(--danger)}
 </style>
 </head>
 <body>
@@ -593,6 +599,25 @@ window.startupTimeout = setTimeout(() => {
     <button class="btn-primary" onclick="createPromo()">Создать промокод</button>
     <div class="settings-section" style="margin-top:16px">Активные промокоды</div>
     <div id="promoList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="redeemPromoModal" onclick="if(event.target===this)closePromoInput()">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="redeemPromoTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="redeemPromoTitle">🎟️ Активировать промокод</div>
+      <button class="modal-close" onclick="closePromoInput()" aria-label="Закрыть">✕</button>
+    </div>
+    <p class="promo-redeem-intro">Введи промокод, чтобы получить награду на свой аккаунт.</p>
+    <form onsubmit="submitPromoCode(event)">
+      <label class="field-label" for="redeemPromoCode">Промокод</label>
+      <input class="promo-code-input" id="redeemPromoCode" type="text" placeholder="Например, WELCOME" autocomplete="off" autocapitalize="characters" maxlength="64" required>
+      <div class="promo-error" id="redeemPromoError" aria-live="polite"></div>
+      <div class="promo-modal-actions">
+        <button type="button" class="btn-secondary" onclick="closePromoInput()">Отмена</button>
+        <button type="submit" class="btn-primary" id="redeemPromoButton">Активировать</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1672,26 +1697,77 @@ window.forceRefreshShop = function() {
   shopTimeLeft = 3600; renderShop(); showToast('🔄 Витрина обновлена!');
 };
 
-async function loadPromos() { try { const q = query(collection(db, 'promos')); const snap = await getDocs(q); promos = []; snap.forEach(doc => { promos.push({id: doc.id, ...doc.data()}); }); } catch(e) {} }
-window.openPromoInput = function() { const c = prompt('Введите промокод:'); if (!c) return; usePromo(c.trim().toUpperCase()); };
+async function loadPromos() { try { const q = query(collection(db, 'promos')); const snap = await getDocs(q); promos = []; snap.forEach(doc => { promos.push({id: doc.id, ...doc.data()}); }); return true; } catch(e) { return false; } }
+window.openPromoInput = function() {
+ const modal = document.getElementById('redeemPromoModal');
+ document.getElementById('redeemPromoCode').value = '';
+ document.getElementById('redeemPromoError').textContent = '';
+ document.getElementById('redeemPromoButton').disabled = false;
+ document.getElementById('redeemPromoButton').textContent = 'Активировать';
+ modal.classList.add('open');
+ requestAnimationFrame(() => document.getElementById('redeemPromoCode').focus());
+};
+window.closePromoInput = function() {
+ document.getElementById('redeemPromoModal').classList.remove('open');
+};
+document.getElementById('redeemPromoModal').addEventListener('keydown', event => {
+ if (event.key === 'Escape') closePromoInput();
+});
+window.submitPromoCode = async function(event) {
+ event.preventDefault();
+ const input = document.getElementById('redeemPromoCode');
+ const error = document.getElementById('redeemPromoError');
+ const button = document.getElementById('redeemPromoButton');
+ const code = input.value.trim().toUpperCase();
+ if (!code) {
+   error.textContent = 'Введи промокод.';
+   input.focus();
+   return;
+ }
+ button.disabled = true;
+ button.textContent = 'Проверяем...';
+ error.textContent = '';
+ try {
+   const redeemed = await usePromo(code);
+   if (redeemed) closePromoInput();
+   else input.focus();
+ } finally {
+   button.disabled = false;
+   button.textContent = 'Активировать';
+ }
+};
 async function usePromo(code) {
-  if (!promos.length) await loadPromos();
-  const p = promos.find(x => x.code === code);
-  if (!p) { showToast('❌ Промокод не найден'); return; }
-  if (p.maxUses > 0 && p.usedBy && p.usedBy.length >= p.maxUses) { showToast('❌ Лимит использований исчерпан'); return; }
-  if (p.usedBy && p.usedBy.includes(currentUser.uid)) { showToast('❌ Ты уже использовал этот промокод'); return; }
+ const error = document.getElementById('redeemPromoError');
+ if (!promos.length && !await loadPromos()) {
+   error.textContent = 'Не удалось загрузить промокоды. Проверь подключение и попробуй ещё раз.';
+   return false;
+ }
+ const p = promos.find(x => x.code === code);
+ if (!p) { error.textContent = 'Такого промокода нет. Проверь код и попробуй ещё раз.'; return false; }
+ if (p.maxUses > 0 && p.usedBy && p.usedBy.length >= p.maxUses) { error.textContent = 'Лимит использований этого промокода исчерпан.'; return false; }
+ if (p.usedBy && p.usedBy.includes(currentUser.uid)) { error.textContent = 'Ты уже активировал этот промокод.'; return false; }
+ const previousUserData = {...userData, owned: userData.owned ? [...userData.owned] : undefined};
+ let successMessage;
   try {
-    if (p.type === 'cookies') { userData.cookies = (userData.cookies === 999999 ? 999999 : userData.cookies) + p.amount; showToast('🍪 +' + formatNumber(p.amount)); }
+   if (p.type === 'cookies') { userData.cookies = (userData.cookies === 999999 ? 999999 : userData.cookies) + p.amount; successMessage = '🍪 +' + formatNumber(p.amount); }
     else if (p.type === 'admin') {
-      if (p.usedBy && p.usedBy.length >= 3) { showToast('❌ Лимит админов исчерпан (3/3)'); return; }
-      userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; showToast('👑 ADMIN активирован!');
-    } else if (p.type === 'vip') { userData.vipStatus = p.amount || 'VIP'; showToast('👑 VIP-статус получен!'); }
-    else { userData.owned = userData.owned || []; userData.owned.push(p.amount); showToast('✅ Предмет получен!'); }
+     if (p.usedBy && p.usedBy.length >= 3) { error.textContent = 'Лимит активаций этого кода исчерпан.'; return false; }
+     userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; successMessage = '👑 ADMIN активирован!';
+   } else if (p.type === 'vip') { userData.vipStatus = p.amount || 'VIP'; successMessage = '👑 VIP-статус получен!'; }
+   else { userData.owned = userData.owned || []; userData.owned.push(p.amount); successMessage = '✅ Предмет получен!'; }
     const usedBy = p.usedBy || []; usedBy.push(currentUser.uid);
     await updateDoc(doc(db, 'promos', p.id), { usedBy });
     await updateDoc(doc(db,'users',currentUser.uid), { cookies: userData.cookies, vipStatus: userData.vipStatus, isAdmin: userData.isAdmin, owned: userData.owned });
+   p.usedBy = usedBy;
     renderAll();
-  } catch(e) { showToast('❌ Ошибка активации'); }
+   showToast(successMessage);
+    return true;
+  } catch(e) {
+   userData = previousUserData;
+   await loadPromos();
+    error.textContent = 'Не удалось активировать промокод. Попробуй ещё раз.';
+    return false;
+  }
 }
 window.openCreatePromoModal = function() {
   if (!userData || !userData.isAdmin) { showToast('❌ Нужны права админа!'); return; }
