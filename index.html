@@ -21,6 +21,13 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.startup-screen{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface)}
+.startup-brand{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:800}
+.startup-brand svg{width:38px;height:38px;color:var(--accent);filter:drop-shadow(0 0 10px var(--accent))}
+.startup-spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+.startup-message{font-size:13px;color:var(--text-secondary)}
+@media(prefers-reduced-motion:reduce){.startup-spinner{animation:none;border-color:var(--accent)}}
 .app-shell{position:relative;width:100%;max-width:520px;height:100dvh;margin:0 auto;background:var(--bg-surface);display:flex;flex-direction:column;overflow:hidden}
 .auth-screen{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at top,rgba(139,92,246,.22),transparent 55%),var(--bg-surface);display:flex;flex-direction:column;justify-content:center;padding:24px;overflow-y:auto}
 .auth-brand{text-align:center;margin-bottom:22px}
@@ -244,9 +251,25 @@ a:hover{text-decoration:underline}
 </head>
 <body>
 <div class="toast" id="toast"></div>
+<div class="startup-screen" id="startupScreen" role="status" aria-live="polite">
+  <div class="startup-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 12h4l2-6 4 12 3-8 2 2h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>PulseCord</span>
+  </div>
+  <div class="startup-spinner" id="startupSpinner" aria-hidden="true"></div>
+  <div class="startup-message" id="startupMessage">Подключаемся...</div>
+  <button class="btn-secondary" id="startupRetry" style="display:none" onclick="location.reload()">Повторить</button>
+</div>
+<script>
+window.startupTimeout = setTimeout(() => {
+  document.getElementById('startupSpinner').style.display = 'none';
+  document.getElementById('startupMessage').textContent = 'Не удалось подключиться';
+  document.getElementById('startupRetry').style.display = 'inline-block';
+}, 15000);
+</script>
 <div class="app-shell" id="appShell">
 
-<div class="auth-screen" id="authScreen">
+<div class="auth-screen" id="authScreen" style="display:none">
   <div class="auth-brand">
     <div class="auth-logo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 12h4l2-6 4 12 3-8 2 2h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1509,15 +1532,25 @@ window.handleBannerUpload = function(event) {
 };
 
 onAuthStateChanged(auth, async user => {
-  if (user) {
+  try {
+    if (user) {
+      currentUser = user;
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos(); }
+      else { userData = null; showAuth(); }
+    } else {
+      currentUser = null;
+      userData = null;
+      showAuth();
+    }
+  } catch(e) {
     currentUser = user;
-    const snap = await getDoc(doc(db, 'users', user.uid));
-    if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos(); }
-    else { userData = null; showAuth(); }
-  } else {
-    currentUser = null;
     userData = null;
     showAuth();
+    showToast('❌ Не удалось загрузить профиль. Проверьте подключение и обновите страницу.');
+  } finally {
+    clearTimeout(window.startupTimeout);
+    document.getElementById('startupScreen').style.display = 'none';
   }
 });
 </script>
