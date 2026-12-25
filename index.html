@@ -4,6 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta name="description" content="PulseCord — мессенджер с печеньками, сторисами и темами. От IJM STUDIO." />
+<meta name="theme-color" content="#09080c" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
 <title>PulseCord v1.0</title>
 <style>
 :root{--bg-app:#09080c;--bg-surface:#111017;--bg-elevated:#181622;--bg-card:#14121d;--bg-input:#1d1a29;--bg-hover:#211e30;--text-primary:#f6f5fb;--text-secondary:#a29db8;--text-muted:#6c6782;--border:rgba(255,255,255,.08);--accent:#8b5cf6;--accent-2:#a855f7;--accent-soft:rgba(139,92,246,.16);--accent-glow:0 0 24px rgba(139,92,246,.35);--success:#22c55e;--danger:#ef4444;--cookie:#fbbf24;--radius-lg:20px;--radius-md:14px;--radius-sm:10px;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -76,13 +80,25 @@ a:hover{text-decoration:underline}
 .badge-new{background:#14b8a6;color:#052e2b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
 .empty-state{text-align:center;padding:36px 18px;background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius-lg);margin-top:8px}
 .empty-state p{color:var(--text-secondary);font-size:13px;margin:8px 0 14px}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg-surface);border-top:1px solid var(--border);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:20}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg-surface);border-top:1px solid var(--border);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:20}
 .nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:var(--text-muted);font-size:11px;font-weight:600}
 .nav-btn.active{color:var(--accent)}
-.nav-btn span.ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
-.nav-icon{width:38px;height:38px;display:block;overflow:visible;filter:drop-shadow(0 0 8px rgba(139,92,246,.65))}
-.nav-icon-plus-button{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-radius:50%;box-shadow:var(--accent-glow)}
-.nav-icon-plus-button .nav-icon{filter:drop-shadow(0 0 5px rgba(255,255,255,.5))}
+.nav-btn span.ico{width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+.nav-icon{width:30px;height:30px;display:block;overflow:visible;filter:drop-shadow(0 0 8px rgba(139,92,246,.65))}
+.icon-round-btn{position:relative}
+.btn-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;margin-left:5px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:700}
+.custom-select{position:relative;display:inline-block;width:100%}
+.custom-select-btn{width:100%;min-width:120px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text-primary);font-size:14px;text-align:left}
+.custom-select-btn:hover{background:var(--bg-hover)}
+.custom-select-btn .chev{width:16px;height:16px;color:var(--text-secondary);transition:transform .15s;flex:none}
+.custom-select.open .custom-select-btn .chev{transform:rotate(180deg)}
+.custom-select-list{position:absolute;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:280px;max-height:260px;overflow-y:auto;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:0 12px 32px rgba(0,0,0,.45);z-index:90;display:none;padding:6px}
+.custom-select.open .custom-select-list{display:block}
+.custom-select-option{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:var(--radius-sm);color:var(--text-primary);font-size:14px;text-align:left}
+.custom-select-option:hover{background:var(--bg-hover)}
+.custom-select-option.selected{background:var(--accent-soft);color:var(--accent)}
+.custom-select-option .check{margin-left:auto;color:var(--accent);font-weight:700}
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
 .card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg-elevated);border:1px solid var(--accent);color:var(--text-primary);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
@@ -104,6 +120,29 @@ a:hover{text-decoration:underline}
 .chat-header-name{font-size:15px;font-weight:700}
 .chat-header-status{font-size:11px;color:var(--text-muted)}
 .chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.server-body{flex:1;overflow-y:auto;padding:12px 12px 24px}
+.server-category{margin-bottom:14px}
+.server-category-title{font-size:11px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.7px;padding:6px 8px}
+.server-channel{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:15px;font-weight:600;text-align:left}
+.server-channel:hover{background:var(--bg-hover);color:var(--text-primary)}
+.server-channel.active{background:var(--accent-soft);color:var(--accent)}
+.server-channel .hash{color:var(--text-muted);font-weight:800}
+.server-empty{font-size:12px;color:var(--text-muted);padding:4px 12px}
+.server-add{width:100%;margin-top:8px}
+.invite-link-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.invite-link-row .field-input{flex:1;font-size:12px}
+.member-manage-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.member-manage-info{flex:1;min-width:0}
+.member-manage-name{font-size:14px;font-weight:600}
+.member-manage-role{font-size:11px;color:var(--text-secondary)}
+.member-manage-actions{display:flex;gap:6px}
+.mini-btn{padding:6px 10px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-primary)}
+.mini-btn:hover{background:var(--bg-hover)}
+.mini-btn.danger{color:var(--danger)}
+.join-card{text-align:center}
+.join-emoji{font-size:42px}
+.join-name{font-size:18px;font-weight:800;margin:8px 0 4px}
+.join-meta{font-size:13px;color:var(--text-secondary);margin-bottom:16px}
 .message{max-width:82%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-break:break-word;animation:fadeIn .2s}
 .message.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-bottom-right-radius:4px}
 .message.them{align-self:flex-start;background:var(--bg-elevated);border:1px solid var(--border);border-bottom-left-radius:4px}
@@ -334,7 +373,7 @@ window.startupTimeout = setTimeout(() => {
 
   <div class="search-bar-wrap">
     <div class="search-box">🔍 <input id="searchInput" type="text" placeholder="Поиск по @юзеру..." oninput="handleSearch()"></div>
-    <button class="icon-round-btn" onclick="openSearchModal()">👥</button>
+    <button class="icon-round-btn" onclick="openSearchModal()" aria-label="Друзья">👥<span class="btn-badge" id="friendsBadge" style="display:none">0</span></button>
     <button class="icon-round-btn accent" onclick="handlePlusButton()">＋</button>
   </div>
 
@@ -440,8 +479,9 @@ window.startupTimeout = setTimeout(() => {
               </select>
             </div>
             <div class="admin-give-row">
-              <label>Количество / ID предмета</label>
-              <input id="giveAmount" type="number" placeholder="Например: 500">
+              <label>Количество / VIP-статус / ID предмета</label>
+              <input id="giveAmount" type="text" placeholder="500 🍪 / King / ID 0–7">
+              <div style="font-size:11px;color:var(--text-muted);margin-top:6px">ID: 0 Пинк · 1 Изумруд · 2 Янтарь · 3 Анимация · 4 Неон рамка · 5 Океан · 6 Пламя · 7 Сакура</div>
             </div>
             <div class="admin-give-row">
               <label>@username получателя</label>
@@ -505,13 +545,20 @@ window.startupTimeout = setTimeout(() => {
         <circle cx="32" cy="32" r="11" fill="#210d3e" stroke="#42127e" stroke-width="2"/>
       </svg></span>Профиль
     </button>
-    <button class="nav-btn nav-icon-plus-button" id="nav-create" onclick="handlePlusButton()" aria-label="Создать">
-      <span class="ico"><svg class="nav-icon" viewBox="0 0 64 64" role="img" aria-label="Создать">
-        <defs><linearGradient id="nav-plus-gradient" x1="17" y1="8" x2="47" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#d986ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
-        <path fill="url(#nav-plus-gradient)" stroke="#e2b2ff" stroke-width="1.2" d="M28 8a4 4 0 0 1 8 0v20h20a4 4 0 0 1 0 8H36v20a4 4 0 0 1-8 0V36H8a4 4 0 0 1 0-8h20Z"/>
-      </svg></span>
-    </button>
   </div>
+</div>
+
+<div class="chat-screen" id="serverScreen">
+  <div class="chat-header">
+    <button class="icon-round-btn" onclick="closeServerScreen()">←</button>
+    <div class="chat-header-info">
+      <div class="chat-header-name" id="serverName">Канал</div>
+      <div class="chat-header-status" id="serverMeta"></div>
+    </div>
+    <button class="icon-round-btn" onclick="copyServerInvite()" aria-label="Ссылка-приглашение">🔗</button>
+    <button class="icon-round-btn accent" id="serverManageBtn" onclick="openServerManage()" aria-label="Управление" style="display:none">＋</button>
+  </div>
+  <div class="server-body" id="serverBody"></div>
 </div>
 
 <div class="chat-screen" id="chatScreen">
@@ -538,7 +585,7 @@ window.startupTimeout = setTimeout(() => {
     </div>
     <div class="friend-tabs">
       <button class="friend-tab active" id="friendTabButton-friends" onclick="showFriendsTab('friends')">Друзья</button>
-      <button class="friend-tab" id="friendTabButton-requests" onclick="showFriendsTab('requests')">Заявки</button>
+      <button class="friend-tab" id="friendTabButton-requests" onclick="showFriendsTab('requests')">Заявки<span class="tab-badge" id="requestsTabBadge" style="display:none">0</span></button>
       <button class="friend-tab" id="friendTabButton-search" onclick="showFriendsTab('search')">Поиск</button>
     </div>
     <div id="friendPane-friends">
@@ -623,8 +670,8 @@ window.startupTimeout = setTimeout(() => {
       </select>
     </div>
     <div class="admin-give-row">
-      <label>Количество / ID предмета</label>
-      <input id="newPromoAmount" type="number" placeholder="Например: 500">
+      <label>Количество / VIP-статус / ID предмета</label>
+      <input id="newPromoAmount" type="text" placeholder="500 🍪 / King / ID 0–7">
     </div>
     <div class="admin-give-row">
       <label>Максимум использований (0 = без лимита)</label>
@@ -679,7 +726,7 @@ window.startupTimeout = setTimeout(() => {
       <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">
         <b>Скоро в v2.0:</b><br>
         🔜 Голосовые и видео звонки<br>
-        🔜 Групповые чаты<br>
+        🔜 Push-уведомления<br>
         🔜 Голосовые сообщения<br>
         🔜 Реакции на сообщения
       </div>
@@ -727,8 +774,53 @@ window.startupTimeout = setTimeout(() => {
     </div>
     <div class="group-info-meta" id="groupInfoMeta"></div>
     <p class="group-info-description" id="groupInfoDescription"></p>
+    <div class="settings-section">🔗 Приглашение</div>
+    <div class="invite-link-row">
+      <input class="field-input" id="groupInviteLink" readonly placeholder="Ссылка-приглашение">
+      <button class="btn-primary" id="groupCopyInviteBtn" style="width:auto;padding:10px 14px" onclick="copyGroupInvite()">Копировать</button>
+    </div>
+    <button class="btn-secondary" id="groupInviteGenBtn" style="display:none;margin-bottom:8px" onclick="generateGroupInvite()">🔗 Создать ссылку-приглашение</button>
+    <button class="btn-secondary" id="groupAddFriendsBtn" style="display:none" onclick="openAddFriendsModal()">👥 Добавить друзей</button>
     <div class="settings-section">Участники (<span id="groupInfoMemberCount">0</span>)</div>
     <div id="groupInfoMembers"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="serverManageModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Управление каналом</div>
+      <button class="modal-close" onclick="closeServerManage()">✕</button>
+    </div>
+    <div class="settings-section">Новая категория</div>
+    <div class="field-group"><input class="field-input" id="newCategoryName" placeholder="Название категории"></div>
+    <button class="btn-primary" onclick="createCategory()">Создать категорию</button>
+    <div class="settings-section">Новый канал</div>
+    <div class="field-group"><input class="field-input" id="newChannelName" placeholder="например: announcements"></div>
+    <div class="field-group"><select class="field-select" id="newChannelCategory"></select></div>
+    <button class="btn-primary" onclick="createSubChannel()">Создать канал</button>
+    <div class="settings-section">Участники и роли</div>
+    <div id="serverMembersList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addFriendsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">👥 Добавить друзей</div>
+      <button class="modal-close" onclick="closeAddFriendsModal()">✕</button>
+    </div>
+    <div id="addFriendsList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="joinModal">
+  <div class="modal-content join-card">
+    <div class="join-emoji">📨</div>
+    <div class="join-name" id="joinName">Чат</div>
+    <div class="join-meta" id="joinMeta"></div>
+    <button class="btn-primary" onclick="confirmJoin()">Присоединиться</button>
+    <button class="btn-secondary" style="margin-top:8px" onclick="closeJoinModal()">Отмена</button>
   </div>
 </div>
 
@@ -801,6 +893,16 @@ let currentChatId = null;
 let currentChatPartner = null;
 let currentChatPartnerUid = null;
 let currentGroupData = null;
+let currentServerId = null;
+let currentSubChannelId = null;
+let serverData = null;
+let serverUnsub = null;
+let joinTarget = null;
+let pendingJoinCode = new URLSearchParams(location.search).get('join') || localStorage.getItem('pendingJoin') || null;
+if (new URLSearchParams(location.search).get('join')) {
+  localStorage.setItem('pendingJoin', pendingJoinCode);
+  history.replaceState(null, '', location.pathname);
+}
 let messagesUnsub = null;
 let chatsUnsub = null;
 let userChats = [];
@@ -810,6 +912,9 @@ let shopTimeLeft = 3600;
 let userCache = {};
 let popupUid = null;
 let friendIds = new Set();
+let friendsUnsub = null;
+let incomingUnsub = null;
+let outgoingUnsub = null;
 let incomingFriendRequests = [];
 let outgoingFriendRequests = [];
 let friendSearchVersion = 0;
@@ -817,17 +922,20 @@ let friendSearchVersion = 0;
 const TELEGRAM_LINK = 'https://t.me/studioijm';
 
 const allShopItems = [
-  {icon:'💗',name:'Кибер Пинк',desc:'Розовый акцент',price:51,accent:'pink'},
-  {icon:'💚',name:'Изумруд',desc:'Зелёный акцент',price:60,accent:'emerald'},
-  {icon:'🧡',name:'Янтарь',desc:'Жёлтый акцент',price:60,accent:'amber'},
-  {icon:'✨',name:'Анимация',desc:'Свечение аватара',price:80},
-  {icon:'🔮',name:'Неон рамка',desc:'Редкая рамка',price:119},
-  {icon:'🌊',name:'Океан',desc:'Голубой акцент',price:55,accent:'cyan'},
-  {icon:'🔥',name:'Пламя',desc:'Красный акцент',price:70},
-  {icon:'🌸',name:'Сакура',desc:'Нежно-розовый',price:65}
+  {id:0,icon:'💗',name:'Кибер Пинк',desc:'Розовый акцент',price:51,accent:'pink'},
+  {id:1,icon:'💚',name:'Изумруд',desc:'Зелёный акцент',price:60,accent:'emerald'},
+  {id:2,icon:'🧡',name:'Янтарь',desc:'Жёлтый акцент',price:60,accent:'amber'},
+  {id:3,icon:'✨',name:'Анимация',desc:'Свечение аватара',price:80},
+  {id:4,icon:'🔮',name:'Неон рамка',desc:'Редкая рамка',price:119},
+  {id:5,icon:'🌊',name:'Океан',desc:'Голубой акцент',price:55,accent:'cyan'},
+  {id:6,icon:'🔥',name:'Пламя',desc:'Красный акцент',price:70},
+  {id:7,icon:'🌸',name:'Сакура',desc:'Нежно-розовый',price:65}
 ];
 
 let shopItems = [];
+let shopOffset = 0;
+let shopUnsub = null;
+let lastShopBucket = Math.floor(Date.now() / 3600000);
 let promos = [];
 
 const botResponses = {
@@ -842,7 +950,7 @@ const botResponses = {
 };
 
 function showToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
-function escapeHtml(text){const div=document.createElement('div');div.textContent=text;return div.innerHTML}
+function escapeHtml(text){return String(text ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function calcLevel(msgCount){ return Math.floor((msgCount || 0) / 10) + 1; }
 function getLevelProgress(msgCount){ return (msgCount || 0) % 10; }
 
@@ -919,13 +1027,22 @@ window.handlePlusButton = function() {
   else showToast('⚙️ Раздел в разработке');
 };
 
+window.handleSearch = function() {
+  const value = document.getElementById('searchInput').value.trim();
+  const modal = document.getElementById('searchModal');
+  if (!modal.classList.contains('open')) openSearchModal();
+  showFriendsTab('search');
+  document.getElementById('searchModalInput').value = value;
+  searchUsers();
+};
+
 window.registerNewUser = async function() {
   const email = document.getElementById('regEmail').value.trim();
   const handle = document.getElementById('regHandle').value.trim().replace('@','').toLowerCase();
   const name = document.getElementById('regName').value.trim();
   const pass = document.getElementById('regPass').value;
   if (!email || !handle || !pass) { showToast('❌ Заполни все поля!'); return; }
-  if (handle.length < 3) { showToast('❌ Ник мин. 3 символа!'); return; }
+  if (!/^[a-z0-9_]{3,20}$/.test(handle)) { showToast('❌ Ник: 3–20 символов, только латиница, цифры и _'); return; }
   if (pass.length < 6) { showToast('❌ Пароль мин. 6 символов!'); return; }
   try {
     const q = query(collection(db,'users'), where('username','==',handle));
@@ -937,7 +1054,7 @@ window.registerNewUser = async function() {
     await setDoc(doc(db,'users',u.uid), profile);
     userData = profile; currentUser = u;
     showToast('✅ Аккаунт создан! +100 🍪');
-    applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos();
+    applyUserTheme(); renderAll(); showApp(); subscribeShop(); subscribeFriends(); loadPromos(); processPendingJoin();
   } catch(e) { showToast('❌ ' + (e.message || 'Ошибка')); }
 };
 
@@ -1005,6 +1122,7 @@ function applyUserTheme() {
   const as = document.getElementById('accentSelect');
   if (ts) ts.value = userData.theme || 'dark';
   if (as) as.value = userData.accent || 'purple';
+  refreshCustomSelects();
 }
 
 function renderAll() {
@@ -1064,7 +1182,7 @@ function renderChats() {
     const avatar = chat.partnerData?.avatar || '';
     const time = chat.lastMessageTime ? formatTime(chat.lastMessageTime) : '';
     const typeBadge = chat.isGroup ? `<span class="group-type-badge ${chat.type}">${chat.type === 'channel' ? '📢' : '💬'}</span>` : '';
-    return `<div class="chat-item" onclick="openUserChat('${chat.id}')"><div class="chat-avatar">${avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase()}</div><div class="chat-info"><div class="chat-name">${name} ${typeBadge}</div><div class="chat-last-msg">${chat.lastMessage || 'Нет сообщений'}</div></div><div class="chat-time">${time}</div></div>`;
+    return `<div class="chat-item" onclick="openUserChat('${chat.id}')"><div class="chat-avatar">${avatar ? `<img src="${escapeHtml(avatar)}">` : escapeHtml(name.charAt(0).toUpperCase())}</div><div class="chat-info"><div class="chat-name">${escapeHtml(name)} ${typeBadge}</div><div class="chat-last-msg">${escapeHtml(chat.lastMessage || 'Нет сообщений')}</div></div><div class="chat-time">${time}</div></div>`;
   }).join('');
 }
 
@@ -1081,9 +1199,10 @@ function formatTime(ts) {
 
 function getChatId(uid1, uid2) { return [uid1, uid2].sort().join('_'); }
 
-window.openUserChat = async function(chatId) {
-  const chat = userChats.find(c => c.id === chatId);
+window.openUserChat = async function(chatId, fallback) {
+  const chat = userChats.find(c => c.id === chatId) || fallback;
   if (!chat) return;
+  if (chat.isGroup && chat.type === 'channel') { openServerScreen(chatId); return; }
   currentChatId = chatId;
   currentChatPartner = chat.partnerData;
   currentChatPartnerUid = chat.isGroup ? null : chat.partnerUid;
@@ -1091,7 +1210,7 @@ window.openUserChat = async function(chatId) {
   const name = chat.isGroup ? chat.groupName : (chat.partnerData?.displayName || 'Пользователь');
   const avatar = chat.partnerData?.avatar || '';
   document.getElementById('chatScreenName').textContent = name;
-  document.getElementById('chatScreenAvatar').innerHTML = avatar ? `<img src="${avatar}">` : name.charAt(0).toUpperCase();
+  document.getElementById('chatScreenAvatar').innerHTML = avatar ? `<img src="${escapeHtml(avatar)}">` : escapeHtml(name.charAt(0).toUpperCase());
   document.getElementById('chatScreenStatus').textContent = chat.isGroup ? (chat.type === 'channel' ? '📢 Канал' : '💬 Группа') : '@' + (chat.partnerData?.username || 'user');
   document.getElementById('chatScreen').classList.add('open');
   document.getElementById('chatInputBar').style.display = 'flex';
@@ -1103,6 +1222,7 @@ window.closeChatScreen = function() {
   closeGroupInfo();
   if (messagesUnsub) { messagesUnsub(); messagesUnsub = null; }
   currentChatId = null; currentChatPartner = null; currentChatPartnerUid = null; currentGroupData = null;
+  if (currentSubChannelId) { currentSubChannelId = null; if (serverData) renderServerView(); }
 };
 
 async function loadUser(uid) {
@@ -1112,9 +1232,11 @@ async function loadUser(uid) {
   return null;
 }
 
-function loadMessages(chatId) {
+function loadMessages(chatId, subChannelId) {
   if (messagesUnsub) messagesUnsub();
-  const messagesRef = collection(db, 'chats', chatId, 'messages');
+  const messagesRef = (subChannelId && subChannelId !== 'general')
+    ? collection(db, 'groups', chatId, 'channels', subChannelId, 'messages')
+    : collection(db, 'chats', chatId, 'messages');
   const q = query(messagesRef, orderBy('timestamp', 'asc'));
   messagesUnsub = onSnapshot(q, async (snapshot) => {
     const messagesDiv = document.getElementById('chatMessages');
@@ -1153,13 +1275,13 @@ function loadMessages(chatId) {
         const av = u?.avatar || '';
         const nm = msg.senderName || u?.displayName || 'Пользователь';
         headHtml = `<div class="msg-head" onclick="openUserPopup('${msg.senderId}')">
-          <div class="msg-avatar">${av ? `<img src="${av}">` : (nm.charAt(0).toUpperCase())}</div>
+          <div class="msg-avatar">${av ? `<img src="${escapeHtml(av)}">` : escapeHtml(nm.charAt(0).toUpperCase())}</div>
           <div class="message-sender ${role}">${escapeHtml(nm)} <span class="role-badge ${role}">${role === 'owner' ? '👑' : role === 'admin' ? '🛡️' : '👤'}</span></div>
         </div>`;
       }
 
       if (isBot) {
-        let text = msg.text || '';
+        let text = escapeHtml(msg.text || '');
         text = text.replace(/\n/g, '<br>');
         text = text.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank">$1</a>');
         msgDiv.innerHTML = `${headHtml}<div>${text}</div><div class="message-time">${time}</div>`;
@@ -1194,6 +1316,14 @@ window.openChatProfile = async function() {
       document.getElementById('groupInfoMeta').textContent = `${group.type === 'channel' ? '📢 Канал' : '💬 Группа'} • ${profiles.length} участн.`;
       document.getElementById('groupInfoDescription').textContent = group.description || 'Нет описания';
       document.getElementById('groupInfoMemberCount').textContent = profiles.length;
+      const myRole = group.members?.[currentUser.uid]?.role || 'member';
+      const canManageGroup = myRole === 'owner' || myRole === 'admin';
+      const inviteInput = document.getElementById('groupInviteLink');
+      inviteInput.value = group.inviteCode ? getInviteLink(group.inviteCode) : '';
+      inviteInput.placeholder = canManageGroup ? 'Ссылки пока нет — создайте её' : 'Ссылку может создать владелец или админ';
+      document.getElementById('groupInviteGenBtn').style.display = (canManageGroup && !group.inviteCode) ? 'block' : 'none';
+      document.getElementById('groupCopyInviteBtn').style.display = group.inviteCode ? 'block' : 'none';
+      document.getElementById('groupAddFriendsBtn').style.display = canManageGroup ? 'block' : 'none';
 
       const memberList = document.getElementById('groupInfoMembers');
       memberList.replaceChildren();
@@ -1252,13 +1382,22 @@ window.sendMessage = async function() {
   }
   input.value = '';
   if (currentChatId === 'bot') { addBotMessage(text); return; }
-  await addDoc(collection(db, 'chats', currentChatId, 'messages'), { text: text, senderId: currentUser.uid, senderName: userData.displayName, timestamp: serverTimestamp() });
+  const messagesRef = (currentSubChannelId && currentSubChannelId !== 'general')
+    ? collection(db, 'groups', currentChatId, 'channels', currentSubChannelId, 'messages')
+    : collection(db, 'chats', currentChatId, 'messages');
+  await addDoc(messagesRef, { text: text, senderId: currentUser.uid, senderName: userData.displayName, timestamp: serverTimestamp() });
   await updateDoc(doc(db, 'chats', currentChatId), { lastMessage: text, lastMessageTime: serverTimestamp() });
   userData.messagesSent = (userData.messagesSent || 0) + 1;
   const newLevel = calcLevel(userData.messagesSent);
   const oldLevel = calcLevel(userData.messagesSent - 1);
   if (newLevel > oldLevel) showToast(`⭐ Уровень повышен! Теперь ${newLevel}`);
-  updateDoc(doc(db,'users',currentUser.uid), {messagesSent: userData.messagesSent}).catch(()=>{});
+  const updates = { messagesSent: userData.messagesSent };
+  if (userData.messagesSent % 10 === 0 && userData.cookies !== 999999) {
+    userData.cookies = (userData.cookies || 0) + 25;
+    updates.cookies = userData.cookies;
+    showToast('🍪 +25 за 10 сообщений!');
+  }
+  updateDoc(doc(db,'users',currentUser.uid), updates).catch(()=>{});
   renderAll();
 };
 
@@ -1386,7 +1525,6 @@ async function loadFriendCenter() {
       getDocs(friendshipsQuery), getDocs(incomingQuery), getDocs(outgoingQuery)
     ]);
     if (currentUser?.uid !== uid) return;
-
     friendIds = new Set(friendshipsSnap.docs.flatMap(friendship => {
       const members = friendship.data().memberUids || [];
       return members.filter(memberUid => memberUid !== uid);
@@ -1397,7 +1535,18 @@ async function loadFriendCenter() {
     outgoingFriendRequests = outgoingSnap.docs
       .map(request => ({id: request.id, ...request.data()}))
       .filter(request => request.status === 'pending');
+    updateFriendsBadge();
+    await renderFriendLists();
+  } catch(e) {
+    if (currentUser?.uid !== uid) return;
+    showFriendLoadError();
+  }
+}
 
+async function renderFriendLists() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  try {
     const friends = await Promise.all([...friendIds].map(async friendUid => ({
       uid: friendUid,
       user: await loadUser(friendUid)
@@ -1405,13 +1554,31 @@ async function loadFriendCenter() {
     if (currentUser?.uid !== uid) return;
     const friendList = document.getElementById('friendsList');
     friendList.replaceChildren();
-    if (!friends.length) showFriendEmpty(friendList, 'Пока нет друзей — найди пользователя и отправь заявку.');
+    if (!friends.length && !outgoingFriendRequests.length) showFriendEmpty(friendList, 'Пока нет друзей. Найди пользователя через поиск и отправь заявку — она появится здесь со статусом «ждёт ответа».');
     friends.forEach(({uid: friendUid, user}) => {
       friendList.appendChild(makeFriendRow(friendUid, user, '', [{
         label: 'Чат',
         onClick: () => startChatWith(user?.username || 'user', user?.displayName || 'Пользователь', friendUid, user?.avatar || '')
       }]));
     });
+    if (outgoingFriendRequests.length) {
+      const pendingTitle = document.createElement('div');
+      pendingTitle.className = 'friend-section-title';
+      pendingTitle.textContent = 'Ждут ответа';
+      friendList.appendChild(pendingTitle);
+      const pendingProfiles = await Promise.all(outgoingFriendRequests.map(async request => ({
+        request,
+        user: await loadUser(request.toUid)
+      })));
+      if (currentUser?.uid !== uid) return;
+      pendingProfiles.forEach(({request, user}) => {
+        friendList.appendChild(makeFriendRow(request.toUid, user, 'Ожидает ответа', [{
+          label: 'Отменить',
+          secondary: true,
+          onClick: () => cancelFriendRequest(request.toUid)
+        }]));
+      });
+    }
 
     const incomingList = document.getElementById('incomingFriendRequests');
     incomingList.replaceChildren();
@@ -1420,6 +1587,7 @@ async function loadFriendCenter() {
       request,
       user: await loadUser(request.fromUid)
     })));
+    if (currentUser?.uid !== uid) return;
     incomingProfiles.forEach(({request, user}) => {
       incomingList.appendChild(makeFriendRow(request.fromUid, user, 'Хочет добавить вас', [
         {label: 'Принять', onClick: () => respondToFriendRequest(request.fromUid, true)},
@@ -1434,6 +1602,7 @@ async function loadFriendCenter() {
       request,
       user: await loadUser(request.toUid)
     })));
+    if (currentUser?.uid !== uid) return;
     outgoingProfiles.forEach(({request, user}) => {
       outgoingList.appendChild(makeFriendRow(request.toUid, user, 'Ожидает ответа', [{
         label: 'Отменить',
@@ -1447,11 +1616,52 @@ async function loadFriendCenter() {
     }
   } catch(e) {
     if (currentUser?.uid !== uid) return;
-    showFriendEmpty(document.getElementById('friendsList'), 'Не удалось загрузить друзей.');
-    showFriendEmpty(document.getElementById('incomingFriendRequests'), 'Не удалось загрузить заявки.');
-    showFriendEmpty(document.getElementById('outgoingFriendRequests'), 'Не удалось загрузить заявки.');
-    showToast('❌ Не удалось загрузить список друзей');
+    showFriendLoadError();
   }
+}
+
+function showFriendLoadError() {
+  showFriendEmpty(document.getElementById('friendsList'), 'Не удалось загрузить друзей.');
+  showFriendEmpty(document.getElementById('incomingFriendRequests'), 'Не удалось загрузить заявки.');
+  showFriendEmpty(document.getElementById('outgoingFriendRequests'), 'Не удалось загрузить заявки.');
+  showToast('❌ Не удалось загрузить список друзей');
+}
+
+function subscribeFriends() {
+  if (!currentUser) return;
+  const uid = currentUser.uid;
+  unsubscribeFriends();
+  friendsUnsub = onSnapshot(query(collection(db, 'friendships'), where('memberUids', 'array-contains', uid)), snap => {
+    friendIds = new Set(snap.docs.flatMap(friendship => (friendship.data().memberUids || []).filter(memberUid => memberUid !== uid)));
+    friendsStateChanged();
+  }, () => {});
+  incomingUnsub = onSnapshot(query(collection(db, 'friendRequests'), where('toUid', '==', uid)), snap => {
+    incomingFriendRequests = snap.docs.map(request => ({id: request.id, ...request.data()})).filter(request => request.status === 'pending');
+    friendsStateChanged();
+  }, () => {});
+  outgoingUnsub = onSnapshot(query(collection(db, 'friendRequests'), where('fromUid', '==', uid)), snap => {
+    outgoingFriendRequests = snap.docs.map(request => ({id: request.id, ...request.data()})).filter(request => request.status === 'pending');
+    friendsStateChanged();
+  }, () => {});
+}
+
+function unsubscribeFriends() {
+  if (friendsUnsub) { friendsUnsub(); friendsUnsub = null; }
+  if (incomingUnsub) { incomingUnsub(); incomingUnsub = null; }
+  if (outgoingUnsub) { outgoingUnsub(); outgoingUnsub = null; }
+}
+
+function friendsStateChanged() {
+  updateFriendsBadge();
+  if (document.getElementById('searchModal').classList.contains('open')) renderFriendLists();
+}
+
+function updateFriendsBadge() {
+  const count = incomingFriendRequests.length;
+  const badge = document.getElementById('friendsBadge');
+  if (badge) { badge.textContent = count; badge.style.display = count ? 'flex' : 'none'; }
+  const tabBadge = document.getElementById('requestsTabBadge');
+  if (tabBadge) { tabBadge.textContent = count; tabBadge.style.display = count ? 'inline-flex' : 'none'; }
 }
 
 window.searchUsers = async function() {
@@ -1543,7 +1753,13 @@ async function respondToFriendRequest(fromUid, accept) {
       }
       transaction.update(requestRef, {status: accept ? 'accepted' : 'declined', respondedAt: serverTimestamp()});
     });
-    showToast(accept ? '✅ Заявка принята' : 'Заявка отклонена');
+    const rewarded = accept && userData && userData.cookies !== 999999;
+    if (rewarded) {
+      userData.cookies = (userData.cookies || 0) + 15;
+      updateDoc(doc(db,'users',currentUser.uid), {cookies: userData.cookies}).catch(()=>{});
+      renderAll();
+    }
+    showToast(accept ? (rewarded ? '✅ Заявка принята! +15 🍪' : '✅ Заявка принята') : 'Заявка отклонена');
     await loadFriendCenter();
   } catch(e) {
     showToast('❌ Не удалось обработать заявку');
@@ -1647,11 +1863,17 @@ window.createGroup = async function() {
   const desc = document.getElementById('groupDesc').value.trim();
   if (!name) { showToast('❌ Введите название!'); return; }
   try {
-    const groupRef = await addDoc(collection(db, 'groups'), {
+    const groupData = {
       name, description: desc, type, ownerId: currentUser.uid,
       members: { [currentUser.uid]: { role: 'owner', joinedAt: Date.now() } },
+      inviteCode: generateInviteCode(),
       createdAt: serverTimestamp()
-    });
+    };
+    if (type === 'channel') {
+      groupData.categories = [{id: 'cat_default', name: 'Текстовые каналы'}];
+      groupData.channels = [{id: 'general', name: 'general', categoryId: 'cat_default'}];
+    }
+    const groupRef = await addDoc(collection(db, 'groups'), groupData);
     await setDoc(doc(db, 'chats', groupRef.id), {
       isGroup: true, type, groupName: name, participants: [currentUser.uid],
       lastMessage: '', lastMessageTime: serverTimestamp(), createdAt: serverTimestamp()
@@ -1668,10 +1890,45 @@ window.publishStatus = async function() {
   const imageFile = document.getElementById('statusImage').files[0];
   if (!text && !imageFile) { showToast('❌ Текст или фото!'); return; }
   let imageData = null;
-  if (imageFile) { imageData = await new Promise((resolve) => { const reader = new FileReader(); reader.onload = (e) => resolve(e.target.result); reader.readAsDataURL(imageFile); }); }
-  await addDoc(collection(db, 'statuses'), { userId: currentUser.uid, username: userData.username, displayName: userData.displayName, avatar: userData.avatar||'', text: text, image: imageData, timestamp: serverTimestamp(), expiresAt: Date.now() + (48*60*60*1000) });
-  closeAddStatus(); showToast('✅ Сторис опубликован!'); loadStatuses();
+  if (imageFile) {
+    try { imageData = await compressStoryImage(imageFile); }
+    catch(e) { showToast('❌ Не удалось обработать фото. Попробуй другое.'); return; }
+  }
+  try {
+    await addDoc(collection(db, 'statuses'), { userId: currentUser.uid, username: userData.username, displayName: userData.displayName, avatar: userData.avatar||'', text: text, image: imageData, timestamp: serverTimestamp(), expiresAt: Date.now() + (48*60*60*1000) });
+  } catch(e) { showToast('❌ Не удалось опубликовать сторис. Проверь подключение.'); return; }
+  const rewarded = userData.cookies !== 999999;
+  if (rewarded) {
+    userData.cookies = (userData.cookies || 0) + 20;
+    updateDoc(doc(db,'users',currentUser.uid), {cookies: userData.cookies}).catch(()=>{});
+  }
+  closeAddStatus(); showToast(rewarded ? '✅ Сторис опубликован! +20 🍪' : '✅ Сторис опубликован!'); loadStatuses(); renderAll();
 };
+function compressStoryImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read-failed'));
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('bad-image'));
+      img.onload = () => {
+        const maxDim = 1280;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        let quality = 0.85;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length > 900000 && quality > 0.3) { quality -= 0.15; dataUrl = canvas.toDataURL('image/jpeg', quality); }
+        if (dataUrl.length > 900000) { reject(new Error('too-large')); return; }
+        resolve(dataUrl);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 async function loadStatuses() {
   const feed = document.getElementById('statusesFeed'); const strip = document.getElementById('statusesStrip'); const empty = document.getElementById('statusesEmpty');
   if (!feed) return;
@@ -1680,28 +1937,43 @@ async function loadStatuses() {
   statuses = []; snap.forEach(doc => { const s = doc.data(); if (s.expiresAt > Date.now()) statuses.push({id: doc.id, ...s}); });
   if (statuses.length === 0) { feed.innerHTML = ''; empty.style.display = 'block'; return; }
   empty.style.display = 'none';
-  strip.innerHTML = '<div class="status-item" onclick="openAddStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>' + statuses.filter(s => s.userId === currentUser.uid).map(s => `<div class="status-item" onclick="viewStatus('${s.id}')"><div class="status-ring"><div class="status-ring-inner">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(s.displayName||'U').charAt(0).toUpperCase()}</div></div><div class="status-label">Вы</div></div>`).join('');
-  feed.innerHTML = statuses.map(s => { const hoursLeft = Math.floor((s.expiresAt - Date.now())/(60*60*1000)); return `<div class="status-card" onclick="viewStatus('${s.id}')"><div class="status-card-header"><div class="status-card-avatar">${s.avatar?`<img src="${s.avatar}">`:(s.displayName||'U').charAt(0).toUpperCase()}</div><div style="flex:1"><div class="status-card-name">${s.displayName} ${s.userId===currentUser.uid?'(Вы)':''}</div><div class="status-card-time">@${s.username} • ${hoursLeft}ч</div></div></div>${s.text?`<div class="status-card-content">${escapeHtml(s.text)}</div>`:''}${s.image?`<div class="status-card-content"><img src="${s.image}"></div>`:''}</div>`; }).join('');
+  strip.innerHTML = '<div class="status-item" onclick="openAddStatus()"><div class="status-ring add">+</div><div class="status-label">Добавить</div></div>' + statuses.filter(s => s.userId === currentUser.uid).map(s => `<div class="status-item" onclick="viewStatus('${s.id}')"><div class="status-ring"><div class="status-ring-inner">${s.avatar?`<img src="${escapeHtml(s.avatar)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:escapeHtml((s.displayName||'U').charAt(0).toUpperCase())}</div></div><div class="status-label">Вы</div></div>`).join('');
+  feed.innerHTML = statuses.map(s => { const hoursLeft = Math.floor((s.expiresAt - Date.now())/(60*60*1000)); return `<div class="status-card" onclick="viewStatus('${s.id}')"><div class="status-card-header"><div class="status-card-avatar">${s.avatar?`<img src="${escapeHtml(s.avatar)}">`:escapeHtml((s.displayName||'U').charAt(0).toUpperCase())}</div><div style="flex:1"><div class="status-card-name">${escapeHtml(s.displayName)} ${s.userId===currentUser.uid?'(Вы)':''}</div><div class="status-card-time">@${escapeHtml(s.username)} • ${hoursLeft}ч</div></div></div>${s.text?`<div class="status-card-content">${escapeHtml(s.text)}</div>`:''}${s.image?`<div class="status-card-content"><img src="${escapeHtml(s.image)}"></div>`:''}</div>`; }).join('');
 }
 window.viewStatus = function(id) {
   const s = statuses.find(x => x.id === id); if (!s) return;
   const viewer = document.createElement('div'); viewer.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column';
-  viewer.innerHTML = `<div style="padding:16px;display:flex;align-items:center;gap:12px;color:#fff"><div style="width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden">${s.avatar?`<img src="${s.avatar}" style="width:100%;height:100%;object-fit:cover">`:(s.displayName||'U').charAt(0).toUpperCase()}</div><div><div style="font-weight:700">${s.displayName}</div><div style="font-size:11px;opacity:.7">@${s.username}</div></div><button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px">✕</button></div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">${s.image?`<img src="${s.image}" style="max-width:100%;max-height:100%">`:''}${s.text?`<p style="color:#fff;font-size:18px;text-align:center;max-width:400px">${escapeHtml(s.text)}</p>`:''}</div>`;
+  viewer.innerHTML = `<div style="padding:16px;display:flex;align-items:center;gap:12px;color:#fff"><div style="width:40px;height:40px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden">${s.avatar?`<img src="${escapeHtml(s.avatar)}" style="width:100%;height:100%;object-fit:cover">`:escapeHtml((s.displayName||'U').charAt(0).toUpperCase())}</div><div><div style="font-weight:700">${escapeHtml(s.displayName)}</div><div style="font-size:11px;opacity:.7">@${escapeHtml(s.username)}</div></div><button onclick="this.parentElement.parentElement.remove()" style="margin-left:auto;background:rgba(255,255,255,.2);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px">✕</button></div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto">${s.image?`<img src="${escapeHtml(s.image)}" style="max-width:100%;max-height:100%">`:''}${s.text?`<p style="color:#fff;font-size:18px;text-align:center;max-width:400px">${escapeHtml(s.text)}</p>`:''}</div>`;
   document.body.appendChild(viewer);
 };
 
-function shuffleArray(array) { const arr = [...array]; for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function seededShuffle(array, seed) {
+  const arr = [...array]; let s = seed >>> 0;
+  const rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
 function initShop() {
-  const saved = localStorage.getItem('shopItems'); const savedTime = localStorage.getItem('shopTime'); const now = Date.now();
-  if (saved && savedTime) { shopItems = JSON.parse(saved); const elapsed = Math.floor((now - parseInt(savedTime)) / 1000); shopTimeLeft = Math.max(0, 3600 - elapsed); }
-  else { shopItems = shuffleArray(allShopItems).slice(0, 5); localStorage.setItem('shopItems', JSON.stringify(shopItems)); localStorage.setItem('shopTime', now.toString()); shopTimeLeft = 3600; }
+  lastShopBucket = Math.floor(Date.now() / 3600000);
+  shopItems = seededShuffle(allShopItems, lastShopBucket + shopOffset * 7919).slice(0, 5);
+  shopTimeLeft = 3600 - Math.floor(Date.now() / 1000) % 3600;
+  renderShop();
+}
+function subscribeShop() {
+  if (shopUnsub) shopUnsub();
+  initShop();
+  shopUnsub = onSnapshot(doc(db, 'shop', 'config'), snap => {
+    shopOffset = snap.exists() ? (snap.data().offset || 0) : 0;
+    initShop();
+  }, () => {});
 }
 function startShopTimer() {
   if (shopTimerInterval) clearInterval(shopTimerInterval);
   updateShopTimerDisplay();
   shopTimerInterval = setInterval(() => {
-    shopTimeLeft--;
-    if (shopTimeLeft <= 0) { shopItems = shuffleArray(allShopItems).slice(0, 5); localStorage.setItem('shopItems', JSON.stringify(shopItems)); localStorage.setItem('shopTime', Date.now().toString()); shopTimeLeft = 3600; showToast('🔄 Витрина обновлена!'); }
+    const bucket = Math.floor(Date.now() / 3600000);
+    if (bucket !== lastShopBucket) { initShop(); showToast('🔄 Витрина обновлена!'); }
+    shopTimeLeft = 3600 - Math.floor(Date.now() / 1000) % 3600;
     updateShopTimerDisplay();
   }, 1000);
 }
@@ -1711,27 +1983,27 @@ function updateShopTimerDisplay() {
 }
 function renderShop() {
   const box = document.getElementById('shopItems'); if (!box) return;
-  box.innerHTML = shopItems.map((it,i) => { const owned = userData?.owned?.includes(i); return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':formatNumber(it.price)+' 🍪'}</button></div>`; }).join('');
+  box.innerHTML = shopItems.map((it,i) => { const owned = userData?.owned?.includes(it.id); return `<div class="shop-item"><div class="shop-icon">${it.icon}</div><div class="shop-info"><h3>${it.name}</h3><p>${it.desc}</p></div><button class="buy-btn ${owned?'owned':''}" onclick="buyItem(${i})">${owned?'Активировать':formatNumber(it.price)+' 🍪'}</button></div>`; }).join('');
 }
 window.buyItem = function(i) {
-  if (!userData) return; const it = shopItems[i];
-  if (userData.owned?.includes(i)) { if (it.accent) changeAccent(it.accent); showToast('✅ Активировано: '+it.name); return; }
+  if (!userData) return; const it = shopItems[i]; if (!it) return;
+  if (userData.owned?.includes(it.id)) { if (it.accent) changeAccent(it.accent); showToast('✅ Активировано: '+it.name); return; }
   if (userData.cookies !== 999999 && userData.cookies < it.price) { showToast('❌ Не хватает 🍪!'); return; }
   if (userData.cookies !== 999999) userData.cookies -= it.price;
-  userData.owned = userData.owned || []; userData.owned.push(i);
+  userData.owned = userData.owned || []; userData.owned.push(it.id);
   updateDoc(doc(db,'users',currentUser.uid), {cookies: userData.cookies, owned: userData.owned}).catch(()=>{});
   if (it.accent) changeAccent(it.accent);
   showToast('✅ Куплено: '+it.name); renderAll();
 };
-window.forceRefreshShop = function() {
+window.forceRefreshShop = async function() {
   if (!userData || !userData.isAdmin) { showToast('❌ Нужны права админа!'); return; }
-  shopItems = shuffleArray(allShopItems).slice(0, 5);
-  localStorage.setItem('shopItems', JSON.stringify(shopItems));
-  localStorage.setItem('shopTime', Date.now().toString());
-  shopTimeLeft = 3600; renderShop(); showToast('🔄 Витрина обновлена!');
+  try {
+    await setDoc(doc(db, 'shop', 'config'), { offset: shopOffset + 1, updatedAt: serverTimestamp() }, { merge: true });
+    showToast('🔄 Витрина обновлена у всех!');
+  } catch(e) { showToast('❌ Не удалось обновить витрину'); }
 };
 
-async function loadPromos() { try { const q = query(collection(db, 'promos')); const snap = await getDocs(q); promos = []; snap.forEach(doc => { promos.push({id: doc.id, ...doc.data()}); }); return true; } catch(e) { return false; } }
+async function loadPromos() { try { const q = query(collection(db, 'promos'), where('type', '!=', 'admin')); const snap = await getDocs(q); promos = []; snap.forEach(doc => { promos.push({id: doc.id, ...doc.data()}); }); return true; } catch(e) { return false; } }
 window.openPromoInput = function() {
  const modal = document.getElementById('redeemPromoModal');
  document.getElementById('redeemPromoCode').value = '';
@@ -1778,30 +2050,42 @@ async function usePromo(code) {
  }
  const p = promos.find(x => x.code === code);
  if (!p) { error.textContent = 'Такого промокода нет. Проверь код и попробуй ещё раз.'; return false; }
- if (p.maxUses > 0 && p.usedBy && p.usedBy.length >= p.maxUses) { error.textContent = 'Лимит использований этого промокода исчерпан.'; return false; }
- if (p.usedBy && p.usedBy.includes(currentUser.uid)) { error.textContent = 'Ты уже активировал этот промокод.'; return false; }
- const previousUserData = {...userData, owned: userData.owned ? [...userData.owned] : undefined};
  let successMessage;
-  try {
-   if (p.type === 'cookies') { userData.cookies = (userData.cookies === 999999 ? 999999 : userData.cookies) + p.amount; successMessage = '🍪 +' + formatNumber(p.amount); }
-    else if (p.type === 'admin') {
-     if (p.usedBy && p.usedBy.length >= 3) { error.textContent = 'Лимит активаций этого кода исчерпан.'; return false; }
-     userData.isAdmin = true; userData.cookies = 999999; userData.vipStatus = 'CopyCat'; successMessage = '👑 ADMIN активирован!';
-   } else if (p.type === 'vip') { userData.vipStatus = p.amount || 'VIP'; successMessage = '👑 VIP-статус получен!'; }
-   else { userData.owned = userData.owned || []; userData.owned.push(p.amount); successMessage = '✅ Предмет получен!'; }
-    const usedBy = p.usedBy || []; usedBy.push(currentUser.uid);
-    await updateDoc(doc(db, 'promos', p.id), { usedBy });
-    await updateDoc(doc(db,'users',currentUser.uid), { cookies: userData.cookies, vipStatus: userData.vipStatus, isAdmin: userData.isAdmin, owned: userData.owned });
-   p.usedBy = usedBy;
-    renderAll();
+ try {
+   await runTransaction(db, async transaction => {
+     const promoRef = doc(db, 'promos', p.id);
+     const userRef = doc(db, 'users', currentUser.uid);
+     const [promoSnap, userSnap] = await Promise.all([transaction.get(promoRef), transaction.get(userRef)]);
+     if (!promoSnap.exists()) throw new Error('promo-gone');
+     if (!userSnap.exists()) throw new Error('no-profile');
+     const pd = promoSnap.data();
+     const ud = userSnap.data();
+     const usedBy = pd.usedBy || [];
+     if (usedBy.includes(currentUser.uid)) throw new Error('already-used');
+     if (pd.maxUses > 0 && usedBy.length >= pd.maxUses) throw new Error('limit');
+     const updates = {};
+     if (pd.type === 'cookies') { updates.cookies = ud.cookies === 999999 ? 999999 : (ud.cookies || 0) + pd.amount; successMessage = '🍪 +' + formatNumber(pd.amount); }
+     else if (pd.type === 'vip') { updates.vipStatus = pd.amount || 'VIP'; successMessage = '👑 VIP-статус получен!'; }
+     else { const owned = ud.owned ? [...ud.owned] : []; if (!owned.includes(pd.amount)) owned.push(pd.amount); updates.owned = owned; successMessage = '✅ Предмет получен!'; }
+     transaction.update(userRef, updates);
+     transaction.update(promoRef, { usedBy: [...usedBy, currentUser.uid] });
+     userData = { ...ud, ...updates };
+   });
+   p.usedBy = [...(p.usedBy || []), currentUser.uid];
+   renderAll();
    showToast(successMessage);
-    return true;
-  } catch(e) {
-   userData = previousUserData;
+   return true;
+ } catch(e) {
+   const messages = {
+     'already-used': 'Ты уже активировал этот промокод.',
+     'limit': 'Лимит использований этого промокода исчерпан.',
+     'promo-gone': 'Этот промокод больше не доступен.',
+     'no-profile': 'Профиль не найден. Перезайди в аккаунт.'
+   };
+   error.textContent = messages[e.message] || 'Не удалось активировать промокод. Попробуй ещё раз.';
    await loadPromos();
-    error.textContent = 'Не удалось активировать промокод. Попробуй ещё раз.';
-    return false;
-  }
+   return false;
+ }
 }
 window.openCreatePromoModal = function() {
   if (!userData || !userData.isAdmin) { showToast('❌ Нужны права админа!'); return; }
@@ -1814,10 +2098,11 @@ window.createPromo = async function() {
   if (!userData || !userData.isAdmin) { showToast('❌ Нужны права админа!'); return; }
   const code = document.getElementById('newPromoCode').value.trim().toUpperCase();
   const type = document.getElementById('newPromoType').value;
-  const amount = parseInt(document.getElementById('newPromoAmount').value) || 0;
+  const rawAmount = document.getElementById('newPromoAmount').value.trim();
+  const amount = type === 'vip' ? rawAmount : (parseInt(rawAmount) || 0);
   const maxUses = parseInt(document.getElementById('newPromoMaxUses').value) || 0;
   if (!code) { showToast('❌ Введите код!'); return; }
-  if (amount <= 0 && type !== 'admin') { showToast('❌ Введите количество!'); return; }
+  if (type === 'vip' ? !amount : amount <= 0) { showToast(type === 'vip' ? '❌ Введите название VIP-статуса!' : '❌ Введите количество!'); return; }
   try {
     await addDoc(collection(db, 'promos'), { code, type, amount, maxUses, usedBy: [], createdBy: currentUser.uid, createdAt: Date.now() });
     showToast('✅ Промокод ' + code + ' создан!');
@@ -1832,7 +2117,7 @@ async function loadPromoList() {
   list.innerHTML = promos.map(p => {
     const uses = p.usedBy ? p.usedBy.length : 0;
     const maxText = p.maxUses > 0 ? `/${p.maxUses}` : '';
-    const typeLabel = p.type === 'cookies' ? `🍪 ${p.amount}` : p.type === 'admin' ? '👑 Админ' : p.type === 'vip' ? `👑 ${p.amount}` : `🎁 ID:${p.amount}`;
+    const typeLabel = p.type === 'cookies' ? `🍪 ${p.amount}` : p.type === 'vip' ? `👑 ${p.amount}` : `🎁 ID:${p.amount}`;
     return `<div class="promo-list-item"><div><div class="promo-code">${p.code}</div><div class="promo-info">${typeLabel} • Использовано: ${uses}${maxText}</div></div></div>`;
   }).join('');
 }
@@ -1847,9 +2132,17 @@ window.giveItem = async function() {
     const snap = await getDocs(q);
     if (snap.empty) { showToast('❌ Пользователь не найден!'); return; }
     const userDoc = snap.docs[0]; const userData2 = userDoc.data(); const updates = {};
-    if (type === 'cookies') { updates.cookies = (userData2.cookies === 999999 ? 999999 : userData2.cookies) + parseInt(amount); }
+    if (type === 'cookies') {
+      const n = parseInt(amount);
+      if (isNaN(n) || n <= 0) { showToast('❌ Количество печеньек — положительное число!'); return; }
+      updates.cookies = (userData2.cookies === 999999 ? 999999 : userData2.cookies) + n;
+    }
     else if (type === 'vip') { updates.vipStatus = amount; }
-    else { const owned = userData2.owned || []; owned.push(parseInt(amount)); updates.owned = owned; }
+    else {
+      const itemId = parseInt(amount);
+      if (!Number.isInteger(itemId) || itemId < 0 || itemId >= allShopItems.length) { showToast('❌ ID предмета — число от 0 до ' + (allShopItems.length - 1)); return; }
+      const owned = userData2.owned || []; if (!owned.includes(itemId)) owned.push(itemId); updates.owned = owned;
+    }
     await updateDoc(doc(db,'users',userDoc.id), updates);
     showToast(`✅ Выдано: ${amount} ${type} для @${username}`);
     document.getElementById('giveAmount').value = ''; document.getElementById('giveUser').value = '';
@@ -1938,6 +2231,389 @@ window.handleBannerUpload = function(event) {
   }; reader.readAsDataURL(file);
 };
 
+function generateInviteCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  const arr = new Uint32Array(10);
+  crypto.getRandomValues(arr);
+  let code = '';
+  for (let i = 0; i < 10; i++) code += chars[arr[i] % chars.length];
+  return code;
+}
+function randomId() { return Math.random().toString(36).slice(2, 10); }
+function getInviteLink(code) { return location.origin + location.pathname.replace(/index\.html$/, '') + '?join=' + code; }
+function serverCategories(g) { return (g.categories && g.categories.length) ? g.categories : [{id: 'cat_default', name: 'Текстовые каналы'}]; }
+function serverChannels(g) { return (g.channels && g.channels.length) ? g.channels : [{id: 'general', name: 'general', categoryId: 'cat_default'}]; }
+function myServerRole(g) { return g.members?.[currentUser.uid]?.role || 'member'; }
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); showToast('✅ Ссылка скопирована!'); }
+  catch(e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('✅ Ссылка скопирована!'); }
+    catch(e2) { showToast('❌ Не удалось скопировать — скопируй вручную'); }
+    ta.remove();
+  }
+}
+
+window.openServerScreen = async function(groupId) {
+  try {
+    const snap = await getDoc(doc(db, 'groups', groupId));
+    if (!snap.exists()) { showToast('❌ Канал не найден'); return; }
+    currentServerId = groupId;
+    currentSubChannelId = null;
+    serverData = {id: groupId, ...snap.data()};
+    renderServerView();
+    document.getElementById('serverScreen').classList.add('open');
+    if (serverUnsub) serverUnsub();
+    serverUnsub = onSnapshot(doc(db, 'groups', groupId), s => {
+      if (!s.exists()) return;
+      serverData = {id: groupId, ...s.data()};
+      renderServerView();
+      if (document.getElementById('serverManageModal').classList.contains('open')) fillServerManage();
+    }, () => {});
+  } catch(e) { showToast('❌ Не удалось открыть канал'); }
+};
+window.closeServerScreen = function() {
+  document.getElementById('serverScreen').classList.remove('open');
+  if (serverUnsub) { serverUnsub(); serverUnsub = null; }
+  currentServerId = null; serverData = null; currentSubChannelId = null;
+};
+function renderServerView() {
+  const g = serverData; if (!g) return;
+  const body = document.getElementById('serverBody');
+  const cats = serverCategories(g);
+  const chans = serverChannels(g);
+  const role = myServerRole(g);
+  const canManage = role === 'owner' || role === 'admin';
+  document.getElementById('serverManageBtn').style.display = canManage ? 'flex' : 'none';
+  document.getElementById('serverName').textContent = g.name || 'Канал';
+  document.getElementById('serverMeta').textContent = `📢 ${Object.keys(g.members || {}).length} участников • ${role === 'owner' ? '👑 Владелец' : role === 'admin' ? '🛡️ Админ' : '👤 Участник'}`;
+  body.innerHTML = cats.map(cat => {
+    const items = chans.filter(c => c.categoryId === cat.id);
+    return `<div class="server-category"><div class="server-category-title">▾ ${escapeHtml(cat.name)}</div>` +
+      (items.length ? items.map(c => `<button class="server-channel ${c.id === currentSubChannelId ? 'active' : ''}" onclick="openSubChannel('${c.id}')"><span class="hash">#</span>${escapeHtml(c.name)}</button>`).join('') : '<div class="server-empty">Пока нет каналов</div>') +
+      '</div>';
+  }).join('') + (canManage ? '<button class="btn-secondary server-add" onclick="openServerManage()">＋ Категория или канал</button>' : '');
+}
+window.openSubChannel = function(channelId) {
+  const g = serverData; if (!g) return;
+  const ch = serverChannels(g).find(c => c.id === channelId); if (!ch) return;
+  currentSubChannelId = channelId;
+  currentChatId = g.id;
+  currentGroupData = {id: g.id, isGroup: true, type: 'channel', groupName: g.name};
+  currentChatPartner = null; currentChatPartnerUid = null;
+  document.getElementById('chatScreenName').textContent = '# ' + ch.name;
+  document.getElementById('chatScreenAvatar').textContent = '📢';
+  document.getElementById('chatScreenStatus').textContent = g.name;
+  document.getElementById('chatScreen').classList.add('open');
+  loadMessages(g.id, channelId);
+};
+window.copyServerInvite = async function() {
+  if (!serverData) return;
+  if (!serverData.inviteCode) {
+    const role = myServerRole(serverData);
+    if (role !== 'owner' && role !== 'admin') { showToast('❌ Ссылку может создать владелец или админ'); return; }
+    try {
+      const code = generateInviteCode();
+      await updateDoc(doc(db, 'groups', currentServerId), {inviteCode: code});
+      serverData.inviteCode = code;
+    } catch(e) { showToast('❌ Не удалось создать ссылку'); return; }
+  }
+  await copyText(getInviteLink(serverData.inviteCode));
+};
+
+window.openServerManage = function() {
+  if (!serverData) return;
+  const role = myServerRole(serverData);
+  if (role !== 'owner' && role !== 'admin') { showToast('❌ Только владелец и админы'); return; }
+  fillServerManage();
+  document.getElementById('serverManageModal').classList.add('open');
+  loadServerMemberProfiles();
+};
+window.closeServerManage = function() { document.getElementById('serverManageModal').classList.remove('open'); };
+function fillServerManage() {
+  const g = serverData; if (!g) return;
+  const cats = serverCategories(g);
+  const sel = document.getElementById('newChannelCategory');
+  const prev = sel.value;
+  sel.replaceChildren();
+  cats.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; sel.appendChild(o); });
+  if (prev && cats.some(c => c.id === prev)) sel.value = prev;
+  if (sel._syncCustom) sel._syncCustom();
+  const role = myServerRole(g);
+  const list = document.getElementById('serverMembersList');
+  list.replaceChildren();
+  Object.entries(g.members || {}).forEach(([uid, m]) => {
+    const u = userCache[uid];
+    const row = document.createElement('div');
+    row.className = 'member-manage-row';
+    const info = document.createElement('div');
+    info.className = 'member-manage-info';
+    const name = document.createElement('div');
+    name.className = 'member-manage-name';
+    name.textContent = u?.displayName || u?.username || uid.slice(0, 8);
+    const roleEl = document.createElement('div');
+    roleEl.className = 'member-manage-role';
+    roleEl.textContent = m.role === 'owner' ? '👑 Владелец' : m.role === 'admin' ? '🛡️ Админ' : '👤 Участник';
+    info.append(name, roleEl);
+    row.appendChild(info);
+    if (role === 'owner' && uid !== currentUser.uid && m.role !== 'owner') {
+      const actions = document.createElement('div');
+      actions.className = 'member-manage-actions';
+      const promote = document.createElement('button');
+      promote.className = 'mini-btn';
+      promote.textContent = m.role === 'admin' ? 'Снять админа' : 'Сделать админом';
+      promote.addEventListener('click', () => setMemberRole(uid, m.role === 'admin' ? 'member' : 'admin'));
+      const kick = document.createElement('button');
+      kick.className = 'mini-btn danger';
+      kick.textContent = 'Исключить';
+      kick.addEventListener('click', () => kickMember(uid));
+      actions.append(promote, kick);
+      row.appendChild(actions);
+    }
+    list.appendChild(row);
+  });
+}
+async function loadServerMemberProfiles() {
+  const g = serverData; if (!g) return;
+  await Promise.all(Object.keys(g.members || {}).map(uid => loadUser(uid)));
+  if (document.getElementById('serverManageModal').classList.contains('open')) fillServerManage();
+}
+window.createCategory = async function() {
+  if (!serverData || !currentServerId) return;
+  const role = myServerRole(serverData);
+  if (role !== 'owner' && role !== 'admin') { showToast('❌ Только владелец и админы'); return; }
+  const name = document.getElementById('newCategoryName').value.trim();
+  if (!name) { showToast('❌ Введите название категории'); return; }
+  const categories = [...serverCategories(serverData), {id: 'cat_' + randomId(), name}];
+  const channels = serverChannels(serverData);
+  try {
+    await updateDoc(doc(db, 'groups', currentServerId), {categories, channels});
+    document.getElementById('newCategoryName').value = '';
+    showToast('✅ Категория создана!');
+  } catch(e) { showToast('❌ Не удалось создать категорию'); }
+};
+window.createSubChannel = async function() {
+  if (!serverData || !currentServerId) return;
+  const role = myServerRole(serverData);
+  if (role !== 'owner' && role !== 'admin') { showToast('❌ Только владелец и админы'); return; }
+  const name = document.getElementById('newChannelName').value.trim().replace(/^#/, '');
+  if (!name) { showToast('❌ Введите название канала'); return; }
+  const categoryId = document.getElementById('newChannelCategory').value || serverCategories(serverData)[0].id;
+  const channels = [...serverChannels(serverData), {id: 'ch_' + randomId(), name, categoryId}];
+  try {
+    await updateDoc(doc(db, 'groups', currentServerId), {channels});
+    document.getElementById('newChannelName').value = '';
+    showToast('✅ Канал создан!');
+  } catch(e) { showToast('❌ Не удалось создать канал'); }
+};
+window.setMemberRole = async function(uid, role) {
+  if (!serverData || !currentServerId) return;
+  if (myServerRole(serverData) !== 'owner') { showToast('❌ Только владелец'); return; }
+  try {
+    const members = {...serverData.members};
+    members[uid] = {...members[uid], role};
+    await updateDoc(doc(db, 'groups', currentServerId), {members});
+    showToast(role === 'admin' ? '🛡️ Назначен админ' : '👤 Админ снят');
+  } catch(e) { showToast('❌ Не удалось изменить роль'); }
+};
+window.kickMember = async function(uid) {
+  if (!serverData || !currentServerId) return;
+  if (myServerRole(serverData) !== 'owner') { showToast('❌ Только владелец'); return; }
+  try {
+    const members = {...serverData.members};
+    delete members[uid];
+    await updateDoc(doc(db, 'groups', currentServerId), {members});
+    const chatRef = doc(db, 'chats', currentServerId);
+    const chatSnap = await getDoc(chatRef);
+    if (chatSnap.exists()) {
+      const participants = (chatSnap.data().participants || []).filter(p => p !== uid);
+      await updateDoc(chatRef, {participants});
+    }
+    showToast('Участник исключён');
+  } catch(e) { showToast('❌ Не удалось исключить'); }
+};
+
+window.copyGroupInvite = async function() {
+  const input = document.getElementById('groupInviteLink');
+  if (!input.value) { showToast('❌ Ссылки пока нет'); return; }
+  await copyText(input.value);
+};
+window.generateGroupInvite = async function() {
+  if (!currentChatId) return;
+  try {
+    const code = generateInviteCode();
+    await updateDoc(doc(db, 'groups', currentChatId), {inviteCode: code});
+    document.getElementById('groupInviteLink').value = getInviteLink(code);
+    document.getElementById('groupInviteGenBtn').style.display = 'none';
+    document.getElementById('groupCopyInviteBtn').style.display = 'block';
+    showToast('✅ Ссылка создана!');
+  } catch(e) { showToast('❌ Не удалось создать ссылку (нужны права владельца/админа)'); }
+};
+window.openAddFriendsModal = async function() {
+  if (!currentChatId) return;
+  const list = document.getElementById('addFriendsList');
+  list.replaceChildren();
+  document.getElementById('addFriendsModal').classList.add('open');
+  try {
+    const gSnap = await getDoc(doc(db, 'groups', currentChatId));
+    if (!gSnap.exists()) return;
+    const members = gSnap.data().members || {};
+    const friends = await Promise.all([...friendIds].map(uid => loadUser(uid).then(u => ({uid, u}))));
+    const candidates = friends.filter(({uid}) => !members[uid]);
+    if (!candidates.length) { showFriendEmpty(list, 'Все друзья уже в чате.'); return; }
+    candidates.forEach(({uid, u}) => {
+      list.appendChild(makeFriendRow(uid, u, '', [{label: 'Добавить', onClick: () => addFriendToGroup(uid)}]));
+    });
+  } catch(e) { showFriendEmpty(list, 'Не удалось загрузить друзей.'); }
+};
+window.closeAddFriendsModal = function() { document.getElementById('addFriendsModal').classList.remove('open'); };
+window.addFriendToGroup = async function(uid) {
+  if (!currentChatId) return;
+  try {
+    const gRef = doc(db, 'groups', currentChatId);
+    const gSnap = await getDoc(gRef);
+    if (!gSnap.exists()) return;
+    const g = gSnap.data();
+    const role = g.members?.[currentUser.uid]?.role;
+    if (role !== 'owner' && role !== 'admin') { showToast('❌ Только владелец и админы'); return; }
+    if (g.members?.[uid]) { showToast('Уже в чате'); return; }
+    const members = {...(g.members || {}), [uid]: {role: 'member', joinedAt: Date.now()}};
+    await updateDoc(gRef, {members});
+    const chatRef = doc(db, 'chats', currentChatId);
+    const chatSnap = await getDoc(chatRef);
+    const participants = chatSnap.exists() ? [...(chatSnap.data().participants || [])] : [];
+    if (!participants.includes(uid)) participants.push(uid);
+    await updateDoc(chatRef, {participants});
+    showToast('✅ Добавлен!');
+    closeAddFriendsModal();
+  } catch(e) { showToast('❌ Не удалось добавить'); }
+};
+
+async function processPendingJoin() {
+  if (!pendingJoinCode || !currentUser || !userData) return;
+  const code = pendingJoinCode;
+  pendingJoinCode = null;
+  localStorage.removeItem('pendingJoin');
+  try {
+    const snap = await getDocs(query(collection(db, 'groups'), where('inviteCode', '==', code)));
+    if (snap.empty) { showToast('❌ Ссылка-приглашение недействительна'); return; }
+    const g = {id: snap.docs[0].id, ...snap.docs[0].data()};
+    if (g.members?.[currentUser.uid]) { openGroupOrServer(g); return; }
+    joinTarget = g;
+    document.getElementById('joinName').textContent = g.name || 'Чат';
+    document.getElementById('joinMeta').textContent = `${g.type === 'channel' ? '📢 Канал' : '💬 Группа'} • ${Object.keys(g.members || {}).length} участников`;
+    document.getElementById('joinModal').classList.add('open');
+  } catch(e) { showToast('❌ Не удалось проверить ссылку'); }
+}
+function openGroupOrServer(g) {
+  if (g.type === 'channel') { openServerScreen(g.id); return; }
+  openUserChat(g.id, {id: g.id, isGroup: true, type: g.type || 'group', groupName: g.name, partnerUid: null, partnerData: null});
+}
+window.confirmJoin = async function() {
+  const g = joinTarget;
+  if (!g || !currentUser) return;
+  try {
+    const members = {...(g.members || {}), [currentUser.uid]: {role: 'member', joinedAt: Date.now()}};
+    await updateDoc(doc(db, 'groups', g.id), {members});
+    const chatRef = doc(db, 'chats', g.id);
+    const chatSnap = await getDoc(chatRef);
+    const participants = chatSnap.exists() ? [...(chatSnap.data().participants || [])] : [];
+    if (!participants.includes(currentUser.uid)) participants.push(currentUser.uid);
+    await setDoc(chatRef, {participants}, {merge: true});
+    closeJoinModal();
+    showToast('✅ Вы присоединились!');
+    openGroupOrServer(g);
+  } catch(e) { showToast('❌ Не удалось присоединиться'); }
+};
+window.closeJoinModal = function() { document.getElementById('joinModal').classList.remove('open'); joinTarget = null; };
+
+function closeAllCustomSelects() {
+  document.querySelectorAll('.custom-select.open').forEach(wrap => {
+    wrap.classList.remove('open');
+    const btn = wrap.querySelector('.custom-select-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
+}
+function enhanceSelects() {
+  document.querySelectorAll('select').forEach(select => {
+    if (select.dataset.enhanced) return;
+    select.dataset.enhanced = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-select';
+    wrap.style.width = select.style.width || '100%';
+    select.style.display = 'none';
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(select);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'custom-select-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    const label = document.createElement('span');
+    const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chev.setAttribute('viewBox', '0 0 24 24');
+    chev.setAttribute('class', 'chev');
+    chev.setAttribute('fill', 'none');
+    chev.setAttribute('stroke', 'currentColor');
+    chev.setAttribute('stroke-width', '2.4');
+    const chevPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    chevPath.setAttribute('d', 'M6 9l6 6 6-6');
+    chevPath.setAttribute('stroke-linecap', 'round');
+    chevPath.setAttribute('stroke-linejoin', 'round');
+    chev.appendChild(chevPath);
+    btn.append(label, chev);
+    const list = document.createElement('div');
+    list.className = 'custom-select-list';
+    list.setAttribute('role', 'listbox');
+    const sync = () => {
+      const opt = select.options[select.selectedIndex];
+      label.textContent = opt ? opt.textContent : '';
+      list.replaceChildren();
+      [...select.options].forEach((opt, i) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'custom-select-option';
+        item.setAttribute('role', 'option');
+        const selected = i === select.selectedIndex;
+        if (selected) item.classList.add('selected');
+        item.setAttribute('aria-selected', String(selected));
+        const txt = document.createElement('span');
+        txt.textContent = opt.textContent;
+        const check = document.createElement('span');
+        check.className = 'check';
+        check.textContent = '✓';
+        check.style.visibility = selected ? 'visible' : 'hidden';
+        item.append(txt, check);
+        item.addEventListener('click', () => {
+          select.selectedIndex = i;
+          select.dispatchEvent(new Event('change', {bubbles: true}));
+          sync();
+          closeAllCustomSelects();
+        });
+        list.appendChild(item);
+      });
+    };
+    btn.addEventListener('click', event => {
+      event.stopPropagation();
+      const wasOpen = wrap.classList.contains('open');
+      closeAllCustomSelects();
+      if (!wasOpen) { wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+    });
+    wrap.append(btn, list);
+    select._syncCustom = sync;
+    sync();
+  });
+}
+function refreshCustomSelects() {
+  document.querySelectorAll('select[data-enhanced]').forEach(select => { if (select._syncCustom) select._syncCustom(); });
+}
+document.addEventListener('click', event => { if (!event.target.closest('.custom-select')) closeAllCustomSelects(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeAllCustomSelects(); });
+enhanceSelects();
+
 onAuthStateChanged(auth, async user => {
   try {
     if (user) {
@@ -1950,7 +2626,7 @@ onAuthStateChanged(auth, async user => {
       }
       currentUser = user;
       const snap = await getDoc(doc(db, 'users', user.uid));
-      if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); initShop(); loadPromos(); }
+      if (snap.exists()) { userData = snap.data(); applyUserTheme(); renderAll(); showApp(); subscribeShop(); subscribeFriends(); loadPromos(); processPendingJoin(); }
       else { userData = null; showAuth(); }
     } else {
       currentUser = null;
@@ -1960,6 +2636,14 @@ onAuthStateChanged(auth, async user => {
       incomingFriendRequests = [];
       outgoingFriendRequests = [];
       friendSearchVersion++;
+      if (shopUnsub) { shopUnsub(); shopUnsub = null; }
+      if (shopTimerInterval) { clearInterval(shopTimerInterval); shopTimerInterval = null; }
+      unsubscribeFriends();
+      updateFriendsBadge();
+      if (serverUnsub) { serverUnsub(); serverUnsub = null; }
+      currentServerId = null; serverData = null; currentSubChannelId = null;
+      document.getElementById('chatScreen').classList.remove('open');
+      document.getElementById('serverScreen').classList.remove('open');
       showAuth();
     }
   } catch(e) {
@@ -1972,6 +2656,9 @@ onAuthStateChanged(auth, async user => {
     document.getElementById('startupScreen').style.display = 'none';
   }
 });
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
 </script>
 </body>
 </html>
