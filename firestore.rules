@@ -7,6 +7,9 @@ service cloud.firestore {
       return signedIn() &&
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
     }
+    function groupRole(groupId) {
+      return get(/databases/$(database)/documents/groups/$(groupId)).data.members[request.auth.uid].role;
+    }
 
     match /users/{uid} {
       allow get, list: if signedIn();
@@ -21,8 +24,17 @@ service cloud.firestore {
       allow get: if signedIn() && (resource == null || request.auth.uid in resource.data.participants);
       allow list: if signedIn() && request.auth.uid in resource.data.participants;
       allow create: if signedIn() && request.auth.uid in request.resource.data.participants;
-      allow update: if signedIn() && request.auth.uid in resource.data.participants
-        && request.resource.data.participants == resource.data.participants;
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.participants
+          && request.resource.data.participants == resource.data.participants)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants'])
+          && !(request.auth.uid in resource.data.participants)
+          && request.auth.uid in request.resource.data.participants
+          && request.resource.data.participants.size() == resource.data.participants.size() + 1
+          && exists(/databases/$(database)/documents/groups/$(chatId)))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants'])
+          && groupRole(chatId) in ['owner', 'admin'])
+      );
       allow delete: if false;
 
       match /messages/{messageId} {
@@ -30,8 +42,13 @@ service cloud.firestore {
           return signedIn() &&
             request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
         }
+        function canPost() {
+          return !exists(/databases/$(database)/documents/groups/$(chatId))
+            || get(/databases/$(database)/documents/groups/$(chatId)).data.type != 'channel'
+            || groupRole(chatId) in ['owner', 'admin'];
+        }
         allow read: if isParticipant();
-        allow create: if isParticipant() && request.resource.data.senderId == request.auth.uid;
+        allow create: if isParticipant() && request.resource.data.senderId == request.auth.uid && canPost();
         allow update, delete: if false;
       }
     }
@@ -39,8 +56,26 @@ service cloud.firestore {
     match /groups/{groupId} {
       allow read: if signedIn();
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && (
+        (resource.data.members[request.auth.uid].role in ['owner', 'admin']
+          && request.resource.data.ownerId == resource.data.ownerId)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && !(request.auth.uid in resource.data.members)
+          && request.auth.uid in request.resource.data.members
+          && request.resource.data.members[request.auth.uid].role == 'member')
+      );
       allow delete: if false;
+
+      match /channels/{channelId}/messages/{messageId} {
+        function isGroupMember() {
+          return signedIn() &&
+            request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.members;
+        }
+        allow read: if isGroupMember();
+        allow create: if isGroupMember() && request.resource.data.senderId == request.auth.uid
+          && groupRole(groupId) in ['owner', 'admin'];
+        allow update, delete: if false;
+      }
     }
 
     match /statuses/{statusId} {
