@@ -68,6 +68,7 @@ a:hover{text-decoration:underline}
 .search-box input{width:100%;background:none;font-size:14px}
 .icon-round-btn{width:40px;height:40px;border-radius:50%;background:var(--bg-input);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
 .icon-round-btn.accent{background:var(--accent);color:#fff;border:none;box-shadow:var(--accent-glow)}
+.icon-round-btn svg{width:22px;height:22px;display:block}
 .main-scroll{flex:1;overflow-y:auto;padding:0 16px 120px}
 .section-title{font-size:13px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px;display:flex;align-items:center;justify-content:space-between}
 .bot-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;cursor:pointer}
@@ -75,10 +76,13 @@ a:hover{text-decoration:underline}
 .badge-new{background:#14b8a6;color:#052e2b;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
 .empty-state{text-align:center;padding:36px 18px;background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius-lg);margin-top:8px}
 .empty-state p{color:var(--text-secondary);font-size:13px;margin:8px 0 14px}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg-surface);border-top:1px solid var(--border);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:20}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg-surface);border-top:1px solid var(--border);padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:20}
 .nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;color:var(--text-muted);font-size:11px;font-weight:600}
 .nav-btn.active{color:var(--accent)}
-.nav-btn span.ico{font-size:18px}
+.nav-btn span.ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.nav-icon{width:38px;height:38px;display:block;overflow:visible;filter:drop-shadow(0 0 8px rgba(139,92,246,.65))}
+.nav-icon-plus-button{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-radius:50%;box-shadow:var(--accent-glow)}
+.nav-icon-plus-button .nav-icon{filter:drop-shadow(0 0 5px rgba(255,255,255,.5))}
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin-bottom:12px}
 .card-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg-elevated);border:1px solid var(--accent);color:var(--text-primary);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
@@ -473,10 +477,40 @@ window.startupTimeout = setTimeout(() => {
   </div>
 
   <div class="bottom-nav">
-    <button class="nav-btn" id="nav-chats" onclick="switchScreen('chats')"><span class="ico">💬</span>Чаты</button>
-    <button class="nav-btn" id="nav-statuses" onclick="switchScreen('statuses')"><span class="ico">⭕</span>Сторисы</button>
-    <button class="nav-btn" id="nav-shop" onclick="switchScreen('shop')"><span class="ico">🍪</span>Магазин</button>
-    <button class="nav-btn" id="nav-settings" onclick="switchScreen('settings')"><span class="ico">⚙️</span>Профиль</button>
+    <button class="nav-btn" id="nav-chats" onclick="switchScreen('chats')">
+      <span class="ico"><svg class="nav-icon" viewBox="0 0 64 64" role="img" aria-label="Чаты">
+        <defs><linearGradient id="nav-chat-gradient" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        <path fill="url(#nav-chat-gradient)" stroke="#d8a0ff" stroke-width="1.4" d="M32 7.5c-14 0-25 9.2-25 21 0 7 3.9 13.1 10 16.7v10.1c0 1.7 2 2.5 3.3 1.4l8.3-7c1.1.2 2.2.3 3.4.3 14 0 25-9.2 25-21S46 7.5 32 7.5Z"/>
+        <circle cx="21" cy="29" r="3.5" fill="#42127e"/><circle cx="32" cy="29" r="3.5" fill="#42127e"/><circle cx="43" cy="29" r="3.5" fill="#42127e"/>
+      </svg></span>Чаты
+    </button>
+    <button class="nav-btn" id="nav-statuses" onclick="switchScreen('statuses')">
+      <span class="ico"><svg class="nav-icon" viewBox="0 0 64 64" role="img" aria-label="Сторис">
+        <defs><linearGradient id="nav-status-gradient" x1="15" y1="8" x2="49" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        <path d="M48.7 47.7A23 23 0 1 1 51 18" fill="none" stroke="url(#nav-status-gradient)" stroke-width="11" stroke-linecap="round"/>
+        <path d="M47.8 47.4 54 53" fill="none" stroke="#a855f7" stroke-width="10" stroke-linecap="round"/>
+      </svg></span>Сторисы
+    </button>
+    <button class="nav-btn" id="nav-shop" onclick="switchScreen('shop')">
+      <span class="ico"><svg class="nav-icon" viewBox="0 0 64 64" role="img" aria-label="Магазин">
+        <defs><linearGradient id="nav-shop-gradient" x1="17" y1="8" x2="47" y2="59" gradientUnits="userSpaceOnUse"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        <path fill="url(#nav-shop-gradient)" stroke="#d8a0ff" stroke-width="1.2" d="M32 5c4.4 0 7.8 2.1 9.7 5.7 4.1-.2 7.6 2.2 8.8 6 3.8 1.3 6 4.7 5.7 8.8 3.6 2 5.7 5.3 5.7 9.7s-2.1 7.8-5.7 9.7c.2 4.1-2 7.5-5.7 8.8-1.3 3.8-4.7 6-8.8 5.7-2 3.6-5.3 5.7-9.7 5.7s-7.8-2.1-9.7-5.7c-4.1.2-7.5-2-8.8-5.7-3.8-1.3-6-4.7-5.7-8.8C4.1 37.8 2 34.4 2 30s2.1-7.8 5.7-9.7c-.2-4.1 2-7.5 5.7-8.8 1.3-3.8 4.7-6 8.8-5.7C24.2 7.1 27.6 5 32 5Z" transform="translate(3 0) scale(.91)"/>
+        <g fill="#42127e"><circle cx="22" cy="22" r="2.8"/><circle cx="32" cy="17" r="2.8"/><circle cx="42" cy="22" r="2.8"/><circle cx="18" cy="32" r="2.8"/><circle cx="29" cy="30" r="2.8"/><circle cx="45" cy="32" r="2.8"/><circle cx="22" cy="43" r="2.8"/><circle cx="32" cy="47" r="2.8"/><circle cx="42" cy="43" r="2.8"/></g>
+      </svg></span>Магазин
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchScreen('settings')">
+      <span class="ico"><svg class="nav-icon" viewBox="0 0 64 64" role="img" aria-label="Настройки">
+        <defs><linearGradient id="nav-settings-gradient" x1="14" y1="7" x2="50" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        <path fill="url(#nav-settings-gradient)" stroke="#d8a0ff" stroke-width="1.2" stroke-linejoin="round" d="M25 4h14l2 8a22 22 0 0 1 5 3l8-3 7 12-6 6v5l6 6-7 12-8-3a22 22 0 0 1-5 3l-2 8H25l-2-8a22 22 0 0 1-5-3l-8 3-7-12 6-6v-5l-6-6 7-12 8 3a22 22 0 0 1 5-3Z" transform="translate(3 0) scale(.91)"/>
+        <circle cx="32" cy="32" r="11" fill="#210d3e" stroke="#42127e" stroke-width="2"/>
+      </svg></span>Профиль
+    </button>
+    <button class="nav-btn nav-icon-plus-button" id="nav-create" onclick="handlePlusButton()" aria-label="Создать">
+      <span class="ico"><svg class="nav-icon" viewBox="0 0 64 64" role="img" aria-label="Создать">
+        <defs><linearGradient id="nav-plus-gradient" x1="17" y1="8" x2="47" y2="57" gradientUnits="userSpaceOnUse"><stop stop-color="#d986ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        <path fill="url(#nav-plus-gradient)" stroke="#e2b2ff" stroke-width="1.2" d="M28 8a4 4 0 0 1 8 0v20h20a4 4 0 0 1 0 8H36v20a4 4 0 0 1-8 0V36H8a4 4 0 0 1 0-8h20Z"/>
+      </svg></span>
+    </button>
   </div>
 </div>
 
